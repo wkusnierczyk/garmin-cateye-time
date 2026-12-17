@@ -15,7 +15,7 @@ body{margin:0;background:#000000}
 </helmet>
 <div style="width: 416px; height: 416px; position: relative; border-radius: 50%; overflow: hidden; background: #000000; font-family: 'Fredoka', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif">
 <sc-for list="{{ticks}}" as="t" hint-placeholder-count="12">
-<div style="position: absolute; left: {{t.left}}px; top: {{t.top}}px; width: {{t.size}}px; height: {{t.size}}px; border-radius: 50%; background: #4A4540"></div>
+<div style="position: absolute; left: {{t.left}}px; top: {{t.top}}px; width: {{t.width}}px; height: 6px; background: #B8AEA0; transform: rotate({{t.rot}}deg)"></div>
 </sc-for>
 <sc-for list="{{paws}}" as="p" hint-placeholder-count="8">
 <div style="position: absolute; left: {{p.left}}px; top: {{p.top}}px; width: 16px; height: 16px; opacity: {{p.op}}; transform: rotate({{p.rot}}deg) scale({{p.scale}})">
@@ -87,10 +87,11 @@ class Component extends DCLogic {
     if (showTicks) {
       for (let q = 0; q < 12; q++) {
         const th = q * 30 * Math.PI / 180;
-        const size = q === 0 ? 5 : 3;
-        const x = C + 201 * Math.sin(th);
-        const y = C - 201 * Math.cos(th);
-        ticks.push({ left: (x - size / 2).toFixed(1), top: (y - size / 2).toFixed(1), size: size });
+        // Hour ticks: radial lines from 201 to 207, the one at 12 o'clock wider.
+        const width = q === 0 ? 4 : 2.5;
+        const x = C + 204 * Math.sin(th);
+        const y = C - 204 * Math.cos(th);
+        ticks.push({ left: (x - width / 2).toFixed(1), top: (y - 3).toFixed(1), width: width, rot: q * 30 });
       }
     }
     return { hh, mm, date: days[d.getDay()] + ' ' + d.getDate(), paws, ticks, accent };

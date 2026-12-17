@@ -14,7 +14,9 @@ import Toybox.Lang;
 // second. What does not change from one second to the next is in a Scene, prepared once.
 class Face extends WatchUi.WatchFace {
 
-    private const TICK_COLOUR = 0x4A4540;
+    private const TICK_COLOUR = 0xB8AEA0;
+    // The ticks' glyphs, one per hour from 12 o'clock, each turned to its hour.
+    private const TICK_GLYPHS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"] as Array<String>;
     private const NOSE_COLOUR = 0x4A3A36;
 
     // Null before the first update, since its places are worked out from the screen's Dc, and
@@ -112,11 +114,11 @@ class Face extends WatchUi.WatchFace {
             dc.setColor(NOSE_COLOUR, Graphics.COLOR_TRANSPARENT);
             scene.nose.draw(dc, 0, "A");
         }
-        if (settings.ticks && !settings.ring) {
+        // Outside the trail and the minute paws on either layout, touching neither (§3.1, §4.3).
+        if (settings.ticks) {
             dc.setColor(TICK_COLOUR, Graphics.COLOR_TRANSPARENT);
             for (var i = 0; i < 12; i++) {
-                // The one at 12 o'clock is larger.
-                scene.ticks.draw(dc, i, i == 0 ? "B" : "A");
+                scene.ticks.draw(dc, i, TICK_GLYPHS[i]);
             }
         }
 

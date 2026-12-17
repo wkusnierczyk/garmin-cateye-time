@@ -60,7 +60,9 @@ At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresse
 - Track radius R = 180 px. The prints alternate across the track like a walking gait: even slots at R + 5, odd slots at R − 5.
 - Each print points along the direction of travel (toes clockwise): rotation = slot × 6° + 90°, then splayed outward by 10° (−10° on the outer foot, +10° on the inner).
 - Print size 16 px. The print is drawn from a 24-unit path: a main pad and four toe beans (see `design/canvas/Main.dc.html`).
-- Optional 5-second ticks: 12 dots at radius 201 px, 3 px, the 12 o'clock dot 5 px, colour `#4A4540`.
+- **Hour ticks** (owner, 18 December 2026, issue #29; the *Hour ticks* setting, on by default): 12 short radial lines from radius 201 to 207 px, 2.5 px wide, the one at 12 o'clock 4 px wide, colour `#B8AEA0`, drawn behind the trail and the paws. They replace the first build's 5-second dots (3 px at radius 201, 5 px at 12, `#4A4540`), too small and too dark to see on the watch.
+  - The owner's pick, from a mock-up, drew them from 198 to 207, the one at 12 o'clock from 195. Measured on every supported resolution, the minute paw on a 5-minute mark reaches out to 200 px, and on the *Inner ring* layout (§4.3) the outer prints to 199; lines starting at 198 shared from 3 to 62 pixels with them, over the twelve ticks. Starting at 201 they share none (one pixel at 2 % coverage on the Venu Sq 2), on either layout, so the ticks keep a pixel's gap from everything. The 12 o'clock one could start a pixel further in at most before it touches the minute paw at :00, so it keeps the others' length and stands out by its width.
+  - 207 is the outer end because the face's edge is at 208: the tips' smooth edges stay on the screen, round or, as the inscribed circle, rectangular (§2).
 
 ### 3.2 Fade and length
 
@@ -94,7 +96,7 @@ At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresse
 
 Kept on the canvas as the `Inner ring` setting, not the current direction:
 
-- The seconds trail moves out to R = 186; the 5-second ticks are hidden (the trail sits where they were).
+- The seconds trail moves out to R = 186. The hour ticks stay where they are, from 201 to 207 (§3.1): the outer prints reach 199, so the ticks still touch nothing, and they read as the rim of the dial outside the walk. The gap between the trail's inner prints (from about 174) and the paws' ring (to about 171) has no room for them (owner, 18 December 2026: the ticks show on this layout too; issue #29).
 - The hour and minute paws sit on their own ring at radius 162, without the gait offset: hour 1.25 ×, minute 0.9 ×, minute drawn over hour.
 - With large eyes, the hour paw can nearly touch the outer eye corners at 3 and 9 o'clock.
 
@@ -300,7 +302,7 @@ Watch settings for the current direction (F, On trail). Values as in the mockup.
 | Pupil | Slit, Narrow, Medium, Wide | Medium |
 | Lap blink | Half, Full, Off | Half |
 | Casual blink | Off, 3, 6, 10, 20, 30 s | 10 s |
-| 5-second ticks | on, off | on |
+| Hour ticks | on, off | on (owner, 18 December 2026) |
 | Nose | on, off | on |
 | Seconds style | Rim, Wandering (temperament) | Rim; Wandering is a later setting (#8) |
 
@@ -320,6 +322,7 @@ Lite and Premium split: to be decided (playbook, `premium.md`). 0.1.0 ships Lite
 | Always-on face | Open, later | the stand-in ships in 0.1.0; §10, #25 (owner, 17 December 2026) |
 | Other devices and display policy | Partly decided | AMOLED, round and rectangular, without the Instinct Crossover (§2); MIP open (issue #22) |
 | Faint trail end in daylight | Accepted for now | §3.3 |
+| Hour ticks | Decided: short radial lines, wider at 12, on both layouts | §3.1, §4.3, #29 (owner, 18 December 2026) |
 
 ## 13. Mockups
 
@@ -356,6 +359,7 @@ Per the playbook (`reference/mocks.md`), the next mock should be a standalone HT
 | Minute change blinks the right eye, hour change both | ties the eyes to the time |
 | Blinks shown as whole one-second frames in the mockups | that is what the watch can draw |
 | Always-on mode deferred | focus on the awake face first |
+| Hour ticks as short radial lines from 201 to 207, on both layouts | the first build's dots were too small and dark to read the time by; the lines keep a pixel clear of the trail and the paws on every resolution (owner, 18 Dec 2026; §3.1) |
 | On a rectangular screen, the largest circle that fits, centred; the corners black | the face is a ring at the rim: stretched to the screen it would be an oval, and nothing on it belongs in a corner (§2; the rectangular watches are in by the owner's decision, 17 Dec 2026) |
 | Instinct Crossover AMOLED left out | its physical hands pass over the face (owner, 17 Dec 2026) |
 
@@ -370,8 +374,9 @@ The sizes of §3 to §5 as the build states them, in fractions of the face's sid
 | Hour paw in, minute paw out | 0.02163 | 9 |
 | Inner ring: trail radius | 0.44712 | 186 |
 | Inner ring: hour and minute paws' radius | 0.38942 | 162 |
-| Ticks' radius | 0.48317 | 201 |
-| Tick, and the one at 12 o'clock | 0.00721, 0.01202 | 3, 5 |
+| Hour ticks' middle | 0.49038 | 204 (from 201 to 207) |
+| Hour tick, long | 0.01442 | 6 |
+| Hour tick, wide, and the one at 12 o'clock | 0.00601, 0.00962 | 2.5, 4 |
 | Seconds print | 0.03846 | 16 |
 | Eye centre, from the middle | 0.21875 | 91 (gap 182) |
 | Eye centre, from the top | 0.46635 | 194 |
