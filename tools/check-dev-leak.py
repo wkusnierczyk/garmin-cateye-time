@@ -6,8 +6,9 @@ switch between Lite and Premium and the instruments the store builds leave out. 
 reach the Lite or the Premium binary. Three checks. Adapted from garmin-sauna-app's, itself from
 Heartrate Time's, with its fix for strings inside arrays of literals.
 
-  1. The jungles, which need no build: each jungle excludes exactly the annotations it must
-     (an exclusion lost or swapped compiles the wrong edition, and everything still builds:
+  1. The jungles, which need no build: each jungle excludes exactly the annotations it must,
+     on its base line and on any line of a product or a family, which replaces base's list
+     there (an exclusion lost or swapped compiles the wrong edition, and everything still builds:
      lite.jungle excluding lite instead of premium built Lite as Premium, garmin-sauna-app);
      lite.jungle, premium.jungle and monkey.jungle, which every build shares, name nothing
      under dev/; dev.jungle has dev/source on its sourcePath.
@@ -78,7 +79,20 @@ def setting(text, key):
     return [line.split('=', 1)[1].strip() for line in lines if re.match(r'\s*' + re.escape(key) + r'\s*=', line)]
 
 
-# What each build leaves out, exactly.
+def exclusions(text):
+    """[(qualifier, the annotations named)] for every <qualifier>.excludeAnnotations line of a
+    jungle, base and per product or family alike, comments and $(...) references dropped."""
+    out = []
+    for line in text.splitlines():
+        line = line.split('#', 1)[0]
+        found = re.match(r'\s*([\w.-]+)\.excludeAnnotations\s*=(.*)', line)
+        if found:
+            named = {a.strip() for a in found.group(2).split(';')}
+            out.append((found.group(1), {a for a in named if a and not a.startswith('$(')}))
+    return out
+
+
+# What each build leaves out, exactly, on every line of its jungle.
 EXCLUSIONS = {'lite.jungle': {'premium', 'dev'}, 'premium.jungle': {'lite', 'dev'},
               'dev.jungle': {'lite', 'premium', 'store'}, 'monkey.jungle': set()}
 # The folders of the builds that are never released, which no store build may name.
@@ -93,12 +107,18 @@ def check_jungles():
     for name, want in EXCLUSIONS.items():
         if not os.path.isfile(name):
             continue
-        got = {a for v in setting(open(name).read(), 'base.excludeAnnotations') for a in v.split(';')}
-        got -= {'$(base.excludeAnnotations)', ''}
-        check(got == want, f'{name} must exclude exactly {sorted(want)}' + ('' if got == want else f', not {sorted(got)}'))
+        lines = exclusions(open(name).read())
+        if want:
+            check('base' in [q for q, _ in lines], f'{name} must set base.excludeAnnotations')
+        # Every line, a product's or a family's too: one of those replaces base's list for its
+        # products, so fr965.excludeAnnotations = lite;dev in lite.jungle would build Premium's
+        # declarations into Lite on the fr965 alone, and the base line would still be right.
+        for qualifier, got in lines:
+            check(got == want, f'{name}: {qualifier}.excludeAnnotations must exclude exactly {sorted(want)}'
+                  + ('' if got == want else f', not {sorted(got)}'))
     for name in ('monkey.jungle', *STORE):
         code = '\n'.join(line.split('#', 1)[0] for line in open(name).read().splitlines())
-        values = [p for line in code.splitlines() if re.match(r'\s*\w+\.(source|resource)Path\s*=', line)
+        values = [p for line in code.splitlines() if re.match(r'\s*[\w.-]+\.(source|resource)Path\s*=', line)
                   for p in line.split('=', 1)[1].split(';')]
         named = sorted({p.strip().split('/')[0] for p in values} & set(PRIVATE))
         check(not named and 'dev.jungle' not in code and 'manifest-dev' not in code,
