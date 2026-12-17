@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the face's artwork, for every resolution the manifests' products have.
+"""Draw the face's artwork, for every resolution the manifests' products have, and for the trial's.
 
 The paw prints, the eyelids, the pupils, the ticks and the nose are glyphs of bitmap fonts:
 the watch blends a glyph's smooth edge in any colour, so one set of shapes serves every colour
@@ -46,10 +46,11 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-# The screens of the manifests' products, as Connect IQ's device families name them: shape,
-# width, height (docs/devices.md). A product with another has no fonts, and its build fails.
-# round 280 x 280 is in no manifest: it is the fenix 7X Solar's, for the MIP trial build
-# (make sideload TRIAL=fenix7x, issue #22), and goes when MIP is decided against.
+# The screens drawn, as Connect IQ's device families name them: shape, width, height
+# (docs/devices.md). Every manifest product's screen is here, or that product has no fonts and
+# its build fails. Not every screen here is a manifest product's: round 280 x 280 is the fenix
+# 7X Solar's alone, for the MIP trial build (make sideload TRIAL=fenix7x, issue #22), and goes
+# when MIP is decided against.
 SCREENS = (('round', 280, 280), ('round', 360, 360), ('round', 390, 390), ('round', 416, 416),
            ('round', 454, 454), ('round', 466, 466), ('rectangle', 320, 360), ('rectangle', 448, 486))
 

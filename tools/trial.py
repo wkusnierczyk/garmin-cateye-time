@@ -78,22 +78,58 @@ def manifest(text, product):
                   text, flags=re.M)
 
 
+# What dev.jungle may set. The keys whose values are paths, which monkeyc resolves from the
+# jungle's own directory, are rewritten to reach the same place from trial/: a key ending in one
+# of PATH_KEYS, whatever its qualifier (base., a product, a device family), and a language's
+# resources (<qualifier>.lang.<code>). PLAIN_KEYS and project.* hold no path and are copied. Any
+# other key is refused rather than copied with a path that would point elsewhere.
+PATH_KEYS = ('sourcePath', 'resourcePath', 'barrelPath', 'personality')
+PLAIN_KEYS = ('excludeAnnotations', 'annotations')
+ASSIGNMENT_RE = re.compile(r'^\s*([\w.-]+)\s*=\s*(.*?)\s*$')
+
+
+def path_valued(key):
+    parts = key.split('.')
+    if parts[0] == 'project':
+        return False
+    if parts[-1] in PATH_KEYS or 'lang' in parts[:-1]:
+        return True
+    if parts[-1] in PLAIN_KEYS:
+        return False
+    refuse(f'{JUNGLE}: tools/trial.py does not know whether {key} holds paths;'
+           ' teach it (PATH_KEYS, PLAIN_KEYS) before a trial build.')
+
+
+def moved(value):
+    """A list of paths, each relative to here, made relative to trial/."""
+    # A reference to another key, $(...), is that key's, already resolved where it was set.
+    parts = [p.strip() for p in value.split(';') if p.strip()]
+    return ';'.join(p if p.startswith('$(') or os.path.isabs(p) else f'{UP}/{p}' for p in parts)
+
+
 def jungle(text, product, icon):
     """dev.jungle naming the trial's manifest, its paths reached from trial/."""
-    named = re.findall(r'^project\.manifest = (\S+)$', text, re.M)
+    out = []
+    named = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith('#'):
+            out.append(line + '\n')
+            continue
+        if line.rstrip().endswith('\\'):
+            refuse(f'{JUNGLE}:{number}: a value continued on the next line; tools/trial.py takes one to a line.')
+        body, hash_, comment = line.partition('#')
+        match = ASSIGNMENT_RE.match(body)
+        if not match:
+            refuse(f'{JUNGLE}:{number}: not a "key = value" line: {line}')
+        key, value = match.groups()
+        if key == 'project.manifest':
+            named.append(value)
+            value = f'{UP}/{TRIAL_MANIFEST}'
+        elif path_valued(key):
+            value = moved(value)
+        out.append(f'{key} = {value}' + (f' {hash_}{comment}' if hash_ else '') + '\n')
     if named != [MANIFEST]:
         refuse(f'{JUNGLE}: expected one line "project.manifest = {MANIFEST}", found {named}.')
-    out = []
-    for line in text.splitlines(keepends=True):
-        if line.startswith('project.manifest = '):
-            line = f'project.manifest = {UP}/{TRIAL_MANIFEST}\n'
-        elif re.match(r'^\w+\.(sourcePath|resourcePath)\s*=', line):
-            key, value = line.split('=', 1)
-            # Every path but a reference to another key, $(...), is relative to the jungle.
-            parts = [p.strip() for p in value.strip().split(';')]
-            parts = [p if p.startswith('$(') or os.path.isabs(p) else f'{UP}/{p}' for p in parts]
-            line = f'{key.rstrip()} = {";".join(parts)}\n'
-        out.append(line)
     out.append(f'\n# The launcher icon of the size {product} asks for, as monkey.jungle maps the '
                'manifests\' products.\n')
     out.append(f'{product}.resourcePath = $({product}.resourcePath);{UP}/resources-icon-{icon}\n')

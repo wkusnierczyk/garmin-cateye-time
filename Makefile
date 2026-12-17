@@ -65,16 +65,27 @@ JUNGLES := monkey.jungle;$(EDITION).jungle
 # The manifests stay as they are, so nothing of it reaches a store build: tools/trial.py writes
 # manifest-trial.xml, manifest-dev.xml with the product added, and trial/trial.jungle, dev.jungle
 # naming it, before build, test and sideload, which then take them. The application is the
-# development build's, with its id, its name and its device log. DEVICE defaults to the product.
-# From the command line only, like EDITION.
+# development build's, with its id, its name and its device log. DEVICE is the product, and
+# sideload refuses any other watch, as for an explicit DEVICE. From the command line only, like
+# EDITION, and for the targets that build to run or install alone (TRIAL_GOALS): a check or an
+# export on the trial's product would prove nothing about the products that ship.
 ## A product to make the development build for on trial, though no manifest lists it
 TRIAL ?=
 ifneq ($(findstring environment,$(origin TRIAL)),)
   override TRIAL :=
 endif
+TRIAL_GOALS := all build run test sim sideload trial clean help
 ifneq ($(TRIAL),)
   ifneq ($(EDITION),dev)
     $(error TRIAL makes the development build alone, not EDITION=$(EDITION))
+  endif
+  ifneq ($(filter-out $(TRIAL_GOALS),$(MAKECMDGOALS)),)
+    $(error TRIAL is for $(filter-out all clean help,$(TRIAL_GOALS)) alone, not $(filter-out $(TRIAL_GOALS),$(MAKECMDGOALS)))
+  endif
+  ifneq ($(origin DEVICE),file)
+    ifneq ($(DEVICE),$(TRIAL))
+      $(error TRIAL=$(TRIAL) builds for $(TRIAL), not DEVICE=$(DEVICE): drop DEVICE)
+    endif
   endif
   MANIFEST := manifest-trial.xml
   JUNGLES := monkey.jungle;trial/trial.jungle
@@ -239,7 +250,8 @@ test:
 #     GarminDevice.xml, no device definition for its part number): the build is for
 #     DEVICE, at once and unconfirmed, which is the way out those errors advertise;
 #   - no watch answers (exit 2): retried, then fatal whatever DEVICE says.
-# Without DEVICE both failures are retried with the backoff.
+# Without DEVICE both failures are retried with the backoff. TRIAL counts as an explicit DEVICE:
+# a trial build goes to the trial's product alone, never to the watch that happens to be plugged in.
 #
 # The development build then gets its device log (wkusnierczyk/garmin-heartrate-time#68): a
 # sideloaded app's System.println lines reach GARMIN/Apps/LOGS/<program>.TXT (DEVICE_LOG,
@@ -252,7 +264,7 @@ sideload:
 	$(require_sdk)
 	$(require_key)
 	@tools/sideload.sh wait "$(WAIT)" "$(EVERY)" || exit 1
-	@n=1; gap=$(BACKOFF); asked=; test "$(origin DEVICE)" = file || asked="$(DEVICE)"; \
+	@n=1; gap=$(BACKOFF); asked=$(TRIAL); test "$(origin DEVICE)" = file || asked="$(DEVICE)"; \
 	while :; do \
 	  watch=$$(CIQ_HOME="$(CIQ_HOME)" tools/sideload.sh detect) && rc=0 || rc=$$?; \
 	  test $$rc -ne 0 || break; \
@@ -263,11 +275,11 @@ sideload:
 	done; \
 	if [ -z "$$watch" ]; then \
 	  watch=$$asked; \
-	  echo "Building for DEVICE=$$watch as asked; the watch could not confirm it."; \
+	  echo "Building for $(if $(TRIAL),TRIAL,DEVICE)=$$watch as asked; the watch could not confirm it."; \
 	elif [ -n "$$asked" ] && [ "$$watch" != "$$asked" ]; then \
-	  echo "DEVICE=$$asked was asked for, but the watch is a $$watch."; \
+	  echo "$(if $(TRIAL),TRIAL,DEVICE)=$$asked was asked for, but the watch is a $$watch."; \
 	  echo "A .prg built for another product fails on the watch, not at install time,"; \
-	  echo "so this is refused. Drop DEVICE to build for the watch."; \
+	  echo "so this is refused. $(if $(TRIAL),Plug in the $(TRIAL) or drop TRIAL,Drop DEVICE) to build for the watch."; \
 	  exit 1; \
 	else \
 	  echo "Watch detected: $$watch"; \

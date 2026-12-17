@@ -94,7 +94,9 @@ make sideload TRIAL=fenix7x
 The manifests stay as they are, so nothing of the trial reaches a store build: `tools/trial.py` writes
 `manifest-trial.xml`, `manifest-dev.xml` with the product added, and `trial/trial.jungle`, `dev.jungle`
 naming it with the product's launcher icon; `make build`, `test`, `run` and `sideload` take them, and
-`DEVICE` defaults to the product. Both files are build output, which `make clean` removes. It is the
+refuse another `DEVICE`. `make sideload` refuses a watch that is not the product, as for an explicit
+`DEVICE`, and the other targets refuse `TRIAL`. CI builds the fēnix 7X's trial, so a change that breaks
+it fails there. Both files are build output, which `make clean` removes. It is the
 same app, **Catpaw Time Dev**, with its log. The product needs its artwork
 (`tools/make-artwork.py`'s screens) and an icon of its size; `tools/trial.py` refuses it without them.
 `make sideload` without `TRIAL`, with such a watch plugged in, says the manifest does not list it.
