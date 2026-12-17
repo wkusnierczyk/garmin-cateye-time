@@ -14,10 +14,13 @@ Heartrate Time's, with its fix for strings inside arrays of literals.
      under dev/; dev.jungle has dev/source on its sourcePath.
 
   2. The sources, which need no build either, since a class without a string of its own
-     (DevPerf) leaves no string a search of the binaries could find: every top-level name
-     declared under dev/ starts Dev; no file a store build compiles (source/, premium/,
-     resources*/) is named Dev*, declares a Dev* name or names one declared under dev/, comments
-     and string literals aside; (:dev) declarations outside dev/ are only where DEV_ANNOTATED
+     (DevPerf) leaves no string a search of the binaries could find. The directories are the
+     jungles': what a store build compiles is every sourcePath and resourcePath of monkey.jungle,
+     lite.jungle and premium.jungle, base's and every product's or family's, with monkeyc's own
+     resources*/; the development build's own is what dev.jungle adds to them. Every top-level
+     name declared in the development build's own starts Dev; no file a store build compiles is
+     named Dev*, declares a Dev* name or names one the development build declares, comments and
+     string literals aside; (:dev) declarations outside dev/ are only where DEV_ANNOTATED
      says (Edition.isPremium's switch and its test), which the store jungles exclude; and no such
      file declares or names DEV_IDS, the development build's property, setting and string ids,
      a fixed list (string literals too, but in DEV_ANNOTATED's files), which holds every id
@@ -149,8 +152,8 @@ def check_jungles():
           'dev.jungle must have dev/source on its sourcePath')
 
 
-# The files a store build compiles: the shared sources and resources, and Premium's.
-STORE_TREES = ('source', 'premium', 'resources*')
+# The jungles the store builds read, whose source and resource paths are what they compile.
+STORE_JUNGLES = ('monkey.jungle', 'lite.jungle', 'premium.jungle')
 # Files outside dev/ that may carry (:dev) declarations, which lite.jungle and premium.jungle
 # exclude: Edition.isPremium's switch and its test. Each must still have one.
 DEV_ANNOTATED = {'source/Edition.mc', 'source/tests/EditionTest.mc'}
@@ -190,13 +193,44 @@ def top_level(code):
     return names
 
 
+def jungle_paths(names):
+    """Every directory the jungles `names` put on a sourcePath or a resourcePath, base's and every
+    product's or family's, $(...) references dropped; with no base.sourcePath, the project's root,
+    which monkeyc then compiles whole."""
+    paths, based = set(), False
+    for name in names:
+        for line in open(name, encoding='utf-8').read().splitlines():
+            found = re.match(r'\s*([\w.-]+)\.(sourcePath|resourcePath)\s*=(.*)', line.split('#', 1)[0])
+            if found:
+                based |= found.group(1) == 'base' and found.group(2) == 'sourcePath'
+                paths |= {os.path.normpath(p.strip()) for p in found.group(3).split(';')
+                          if p.strip() and not p.strip().startswith('$(')}
+    return paths if based else paths | {'.'}
+
+
+def store_dirs():
+    """What a store build compiles, read from the store jungles; and monkeyc's own resource
+    directories, resources/ and every resources-<qualifier>/, which it reads with no jungle line."""
+    return sorted(jungle_paths(STORE_JUNGLES) | {'resources'} | set(glob.glob('resources-*')))
+
+
+def dev_dirs():
+    """The directories dev.jungle adds that no store jungle has: the development build's alone."""
+    shared = set(store_dirs())
+    return sorted(p for p in jungle_paths(('dev.jungle',)) - shared
+                  if not any(p == s or p.startswith(s.rstrip('/') + '/') for s in shared if s != '.'))
+
+
+def files_under(dirs, extensions=('.mc', '.xml', '.json')):
+    out = set()
+    for top in dirs:
+        out |= {os.path.normpath(p) for p in glob.glob(os.path.join(glob.escape(top), '**', '*'), recursive=True)
+                if os.path.isfile(p) and p.endswith(extensions) and not p.startswith(('.dev/', '.git/'))}
+    return sorted(out)
+
+
 def store_files():
-    out = []
-    for tree in STORE_TREES:
-        for top in sorted(glob.glob(tree)):
-            out += sorted(p for p in glob.glob(f'{top}/**/*', recursive=True)
-                          if os.path.isfile(p) and p.endswith(('.mc', '.xml', '.json')))
-    return out
+    return files_under(store_dirs())
 
 
 def check_sources():
@@ -206,8 +240,11 @@ def check_sources():
     compiles is named PREFIX*, declares a PREFIX* name, or names one declared under dev/; and
     (:dev) declarations outside dev/ are in DEV_ANNOTATED alone."""
     print('The sources:')
+    dev_paths = dev_dirs()
+    check('dev/source' in dev_paths and 'dev/resources-base' in dev_paths,
+          f'dev.jungle must add dev/source and dev/resources-base, which no store jungle has (its own: {dev_paths})')
     dev_names, misnamed = set(), []
-    for path in sorted(glob.glob('dev/**/*.mc', recursive=True)):
+    for path in files_under(dev_paths, ('.mc',)):
         for name in top_level(code_of(path)):
             dev_names.add(name)
             if not name.startswith(PREFIX):
@@ -229,7 +266,7 @@ def check_sources():
             code = re.sub(r'<!--.*?-->', '', open(path, encoding='utf-8').read(), flags=re.S)
         names += [f'{path}: {n}' for n in sorted(dev_names) if re.search(r'\b' + re.escape(n) + r'\b', code)]
     print(f'  --    {len(dev_names)} names of the development build ({", ".join(sorted(dev_names))}), '
-          f'looked for in the {len(files)} files of {", ".join(STORE_TREES)}')
+          f'looked for in the {len(files)} files of {", ".join(store_dirs())}')
     check(not named_dev, f'no file a store build compiles may be named {PREFIX}*' + (f': {named_dev}' if named_dev else ''))
     check(not declares, f'no file a store build compiles may declare a {PREFIX}* name' + (f': {declares}' if declares else ''))
     check(not names, 'no file a store build compiles may name what dev/ declares' + (f': {names}' if names else ''))
@@ -237,7 +274,7 @@ def check_sources():
     check(not stray, 'only ' + ', '.join(sorted(DEV_ANNOTATED)) + ' may hold (:dev) declarations outside dev/'
           + (f', not {stray}' if stray else ''))
     declared, ids_named = set(), []
-    for path in sorted(glob.glob('dev/**/*.xml', recursive=True)):
+    for path in files_under(dev_paths, ('.xml',)):
         text = re.sub(r'<!--.*?-->', '', open(path, encoding='utf-8').read(), flags=re.S)
         declared.update(re.findall(r'<(?:property|string)\s+id="([^"]+)"', text))
         declared.update(re.findall(r'propertyKey="@Properties\.([^"]+)"', text))
@@ -260,12 +297,12 @@ def check_sources():
 
 def markers():
     found = set()
-    sources = [p for p in sorted(glob.glob('dev/source/**/*.mc', recursive=True)) if '/tests/' not in p]
+    sources = [p for p in files_under(dev_dirs(), ('.mc',)) if '/tests/' not in p]
     for path in sources:
         code = '\n'.join(re.sub(r'//.*', '', line) for line in open(path, encoding='utf-8').read().splitlines())
         found.update(re.findall(r'^\s*(?:static\s+)?const\s+\w+\s*=\s*"([^"\\]+)"\s*;', code, re.M))
         found.update(s for s in re.findall(r'"([^"\\]*)"', code) if len(s) >= MIN_LENGTH)
-    resources = sorted(glob.glob('dev/**/*.xml', recursive=True))
+    resources = files_under(dev_dirs(), ('.xml',))
     for path in resources:
         text = re.sub(r'<!--.*?-->', '', open(path, encoding='utf-8').read(), flags=re.S)
         found.update(re.findall(r'<string\s+id="[^"]*"\s*>([^<]+)</string>', text))
@@ -278,7 +315,7 @@ def id_markers():
     """The ids the development build's resources declare and a store build's settings JSON or
     manifest would name: its properties, and its strings but those it overrides (AppName)."""
     ids = set()
-    for path in sorted(glob.glob('dev/**/*.xml', recursive=True)):
+    for path in files_under(dev_dirs(), ('.xml',)):
         text = re.sub(r'<!--.*?-->', '', open(path, encoding='utf-8').read(), flags=re.S)
         ids.update(re.findall(r'<property\s+id="([^"]+)"', text))
         ids.update(re.findall(r'<string\s+id="([^"]+)"', text))
@@ -304,7 +341,7 @@ def in_text(text, strings, names):
 
 
 def dev_names():
-    return sorted({n for p in glob.glob('dev/**/*.mc', recursive=True) for n in top_level(code_of(p))})
+    return sorted({n for p in files_under(dev_dirs(), ('.mc',)) for n in top_level(code_of(p))})
 
 
 def built(prg):
