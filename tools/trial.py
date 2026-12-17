@@ -102,6 +102,10 @@ def path_valued(key):
 
 def moved(value):
     """A list of paths, each relative to here, made relative to trial/."""
+    # Quoted paths and grouped barrels ([a;b]) are not parsed: refused rather than rebased wrong.
+    if any(c in value for c in '"\'[]'):
+        refuse(f'{JUNGLE}: a quoted path or a barrel group ({value}); tools/trial.py rebases plain'
+               ' paths only: teach it before a trial build.')
     # A reference to another key, $(...), is that key's, already resolved where it was set.
     parts = [p.strip() for p in value.split(';') if p.strip()]
     return ';'.join(p if p.startswith('$(') or os.path.isabs(p) else f'{UP}/{p}' for p in parts)
