@@ -52,6 +52,8 @@ class BlinkTest {
         Test.assertEqual(casual(Blink.OPEN, Blink.OPEN), "1,1");
         Test.assertEqual(casual(Blink.OPEN, Blink.SHUT), "1,2");
         Test.assertEqual(casual(Blink.HALF, Blink.HALF), "1,1");
+        Test.assertEqual(casual(Blink.SHUT, Blink.SHUT), "2,2");
+        Test.assertEqual(casual(Blink.SHUT, Blink.OPEN), "2,1");
         return true;
     }
 
