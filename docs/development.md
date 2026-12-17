@@ -44,3 +44,17 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 
 `make check-lite` proves that nothing of Premium reaches Lite: it builds Lite with and without the
 Premium files and compares the two byte for byte.
+
+## CI and releases
+
+[`build.yml`](../.github/workflows/build.yml) runs on every push to `main` or a `dev-*` branch and on every
+pull request: the checks, both editions for every resolution, both store bundles, and the unit tests at
+every resolution.
+
+A `v*` tag on `main` starts [`release.yml`](../.github/workflows/release.yml), which signs both editions'
+bundles and drafts a GitHub release with them. It refuses a tag unless the manifests, a dated section in
+`CHANGELOG.md` and the store texts (`store/<edition>/description.txt` and `whats-new-<version>.txt`) are
+in place; `make check-release VERSION=x.y.z` says beforehand what is missing.
+
+The key is the `DEVELOPER_KEY` secret of the `release` environment, the DER file in base64, and only a
+`v*` tag can reach it. Uploading a bundle to the Connect IQ store is done by hand, and publishes at once.

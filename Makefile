@@ -67,6 +67,13 @@ override APP_VERSION = $(shell tr '\n\r\t' '   ' < "$(MANIFEST)" \
 # EXPORT_DIR=.dev/scratchpad/<x> (wkusnierczyk/garmin-matrix-time#181).
 ## The directory export writes the bundle to
 EXPORT_DIR ?= export
+# From the command line only, like EDITION: VERSION is a likely name for an environment
+# variable, and a stale one would be checked in place of the release meant.
+## The release check-release checks: x.y.z, without the tag's v
+VERSION ?=
+ifneq ($(findstring environment,$(origin VERSION)),)
+  override VERSION :=
+endif
 EXPORT = $(EXPORT_DIR)/$(APP)-$(APP_VERSION).iq
 
 # monkeyc names the .prg files inside a bundle after the bundle, so it is built as
@@ -122,7 +129,7 @@ TEST_FLAGS   := $(BUILD_FLAGS) --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite test-sideload \
-        artwork check-artwork check-settings icons check-icons \
+        artwork check-artwork check-settings icons check-icons check-release test-release \
         clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
@@ -260,6 +267,20 @@ check-settings:
 	@echo "Checking the settings..."
 	@python3 tools/check-settings.py
 
+# What release.yml checks before it builds anything, run here before the tag exists: the
+# manifests, CHANGELOG.md's dated section and the store texts. Prints the release's notes.
+## Check that VERSION (x.y.z, no v) can be tagged: the manifests, CHANGELOG.md and the store texts [VERSION]
+check-release:
+	@test -n "$(VERSION)" || { echo "Name the release:  make check-release VERSION=x.y.z"; exit 1; }
+	@python3 tools/release-notes.py "v$(VERSION)"
+
+# release.yml runs on tags alone, so no pull request exercises its check: its refusals are
+# tested here, on made-up trees.
+## Test the refusals of the release check, tools/release-notes.py
+test-release:
+	@echo "Testing the release check..."
+	@python3 tools/test-release-notes.py
+
 # tools/sideload.sh's log step, played against stubs of the libmtp tools on a made-up
 # listing, so no watch is reached. Needs sh, awk and perl; no SDK.
 ## Test sideload's device log step against a made-up watch
@@ -268,8 +289,8 @@ test-sideload:
 	@python3 tools/test-sideload.py
 
 # Every check that needs no SDK, so it runs on a bare clone.
-## Run the consistency checks: the manifests, the settings, sideload's device log step, and the help
-check: check-manifests check-settings test-sideload check-help
+## Run the consistency checks: the manifests, the settings, the release check, sideload's device log step, and the help
+check: check-manifests check-settings test-release test-sideload check-help
 
 # The paws, the eyes and the rest of what the face draws, as fonts and bitmaps in
 # resources-round-<W>x<H>/ (docs/graphics.md). tools/make-artwork.py draws them from the

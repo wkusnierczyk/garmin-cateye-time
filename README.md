@@ -1,5 +1,8 @@
 # Catpaw Time
 
+[![build](https://github.com/wkusnierczyk/garmin-catpaw-time/actions/workflows/build.yml/badge.svg)](https://github.com/wkusnierczyk/garmin-catpaw-time/actions/workflows/build.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 A Garmin Connect IQ watch face with a cat and no digits. The seconds are a trail of paw prints walking
 round the rim and fading behind the newest one, the hour and the minute are two coloured paws on that
 trail, and two cat eyes in the centre blink as the time changes.
