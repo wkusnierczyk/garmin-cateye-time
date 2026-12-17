@@ -7,7 +7,7 @@ them, and passes without a word when it does not -- as on CI's checks job, which
 product mapped to the wrong size then passes, and the watch scales the icon. This check needs the
 definitions, and fails without them: CI runs it in the tester image, which has them.
 
-For each product in manifest.xml, the size its resourcePath in monkey.jungle names
+For each product in the manifests, the size its resourcePath in monkey.jungle names
 (resources-icon-<size>) must be the launcherIcon of its Devices/<product>/compiler.json, and that
 directory must hold the icon. The definitions are looked for where tools/ci-devices.py looks, or
 in DEVICES_DIR when it is set.
@@ -21,8 +21,11 @@ import json
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 
-MANIFEST = 'manifest.xml'
+# Every edition's: make check-manifests keeps their product lists the same, and this does not lean on it.
+MANIFESTS = ['manifest.xml', 'manifest-premium.xml', 'manifest-dev.xml']
+IQ = '{http://www.garmin.com/xml/connectiq}'
 JUNGLE = 'monkey.jungle'
 # As tools/ci-devices.py: macOS, then Linux (the tester image keeps them in root's home).
 DEVICE_DIRS = [
@@ -44,7 +47,13 @@ def devices_dir():
 
 def main():
     root = devices_dir()
-    products = re.findall(r'<iq:product id="([^"]+)"', open(MANIFEST, encoding='utf-8').read())
+    # Parsed as XML, so no layout of an element (an attribute on its own line) hides a product.
+    products = []
+    for manifest in MANIFESTS:
+        found = [e.get('id') for e in ET.parse(manifest).getroot().iter(f'{IQ}product')]
+        if not found:
+            sys.exit(f'FAIL  {manifest} lists no products: nothing would be checked')
+        products += [p for p in found if p not in products]
     mapped = {p: int(s) for p, s in MAPPING_RE.findall(open(JUNGLE, encoding='utf-8').read())}
     wrong = []
     for product in products:
