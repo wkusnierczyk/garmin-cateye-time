@@ -67,7 +67,9 @@ OUTPUT  := $(if $(BUILD_DIR),$(BUILD_DIR)/)$(APP).prg
 # creates on the watch if it is not there. Named after the program installed, OUTPUT's file
 # name, which tools/sideload.sh install keeps on the watch: with OUTPUT=x.prg the watch writes
 # x.TXT, not the app's name.
-override DEVICE_LOG := $(if $(LOGGED),$(basename $(notdir $(OUTPUT))).TXT)
+# make's text functions split on spaces, so the file name is the last word of OUTPUT's: a
+# BUILD_DIR with a space in it keeps its log's name.
+override DEVICE_LOG := $(if $(LOGGED),$(basename $(lastword $(notdir $(OUTPUT)))).TXT)
 # Held in a variable so that make -n does not run the sub-make.
 SUBMAKE := $(MAKE)
 # A release build embeds neither the build path nor line numbers, so two of them can be
@@ -164,7 +166,7 @@ build:
 	$(require_key)
 	@echo "Building $(EDITION) for $(DEVICE)..."
 	@$(if $(BUILD_DIR),mkdir -p "$(BUILD_DIR)",:)
-	@$(MONKEYC) $(BUILD_FLAGS) -o $(OUTPUT)
+	@$(MONKEYC) $(BUILD_FLAGS) -o "$(OUTPUT)"
 	@echo "Build complete: $(OUTPUT)"
 
 # The simulator listens on the first free port from 1234 up, so tools/sim.sh looks on 1234 to
@@ -178,7 +180,7 @@ sim:
 
 ## Build and load into the simulator (stays attached; Ctrl-C to stop) [DEVICE EDITION DEV_KEY]
 run: build sim
-	@$(MONKEYDO) $(OUTPUT) $(DEVICE)
+	@$(MONKEYDO) "$(OUTPUT)" $(DEVICE)
 
 # monkeydo exits 1 whether the suite passes or fails, so its status carries nothing: the
 # summary line in the first column, "PASSED (passed=N, ...)", is the signal
@@ -241,7 +243,7 @@ sideload:
 	grep -q '<iq:product id="'"$$watch"'"/>' $(MANIFEST) || { echo "$(MANIFEST) does not list $$watch."; exit 1; }; \
 	$(SUBMAKE) --no-print-directory build DEVICE=$$watch || exit 1; \
 	n=1; gap=$(BACKOFF); \
-	until tools/sideload.sh install $(OUTPUT); do \
+	until tools/sideload.sh install "$(OUTPUT)"; do \
 	  test $$n -lt $(TRIES) || { echo "Install failed after $(TRIES) attempts."; exit 1; }; \
 	  echo "Install attempt $$n of $(TRIES) failed; trying again in $${gap}s."; \
 	  sleep $$gap; n=$$((n+1)); gap=$$((gap*2)); \
