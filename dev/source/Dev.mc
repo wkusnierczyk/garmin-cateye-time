@@ -17,23 +17,32 @@ import Toybox.Lang;
 // What it costs in always-on, where the face itself draws once a minute but updates every few
 // seconds: each update, three System.getTimer calls, System.getDisplayMode and a histogram
 // count (DevFace); once a minute (by System.getTimer, which allocates nothing) a
-// System.getSystemStats for the battery; every SAVE_MINUTES five Storage.setValue calls, about
+// System.getSystemStats for the battery; every SAVE_MINUTES six Storage.setValue calls, about
 // 18 ms each on the watch (playbook, reference/storage.md), inside whichever update is running
 // and in no histogram; every LOG_MINUTES a summary line. Nothing is drawn in always-on.
 //
-// Stored as one value per histogram (DevPerf.PART bytes) and the state, never a value of more
-// than a few hundred bytes. Each save has a generation, stamped on every histogram's value and
-// kept in the state, which is written last: load() takes the figures only when every value is of
-// the state's generation, so a save cut short is never read as a mix of two, and each write only with MARGIN bytes free: an Out Of Memory inside
-// Storage.setValue cannot be caught (playbook, reference/storage.md). A save without the room is
-// skipped, counted (SKIPPED, on screen 3) and logged, and the next one writes everything.
+// Stored as one value per histogram (DevPerf.PART bytes) and one for the state, never a value of
+// more than a few hundred bytes, each written only with MARGIN bytes free: an Out Of Memory
+// inside Storage.setValue cannot be caught. A save without the room stops, is counted (SKIPPED,
+// on screen 3) and logged, and the next one writes everything.
+//
+// Two complete sets of those values, a and b, and a header written last that names the set to
+// read and its generation (Foodie Time's VenueStore; playbook, reference/storage.md): a save
+// writes the set the stored header does not name, then the header. A save cut short leaves the
+// header on the other set, still whole, so a restart reads the last complete save, never a mix
+// and never nothing. Every value of a set carries the generation, which the header's next
+// save takes from the stored header plus one, or from the clock when there is none, so a
+// generation is never used twice, a failed load and a reset between included.
 module Dev {
 
     // The device log's prefix, so that its lines are found among others'.
     const LOG = "CTD ";
-    // A histogram's key is this and its number, DevPerf.AWAKE to DevPerf.BUILD.
+    // A histogram's key is this, the set's letter and its number, DevPerf.AWAKE to DevPerf.BUILD;
+    // the state's this and the set's letter; the header, [set, generation], this.
     const PERF_KEY = "devPerf";
     const STATE_KEY = "devState";
+    const HEAD_KEY = "devHead";
+    const SETS = ["a", "b"] as Array<String>;
 
     // The figures besides the histograms, in this order in STATE_KEY's array.
     enum {
@@ -48,7 +57,7 @@ module Dev {
         MEMORY,         // the memory the app has, in bytes
         CHARGED,        // 1 once the battery was charged since the reset, else 0
         SKIPPED,        // the saves skipped for want of free memory
-        GENERATION,     // the last save's, stamped on each histogram's stored value
+        GENERATION,     // the save's that stored it, as each histogram's stored value carries it
         STATE
     }
 
@@ -68,6 +77,8 @@ module Dev {
     var _minute as Number = 0;
     var _saved as Number = 0;
     var _logged as Number = 0;
+    // The stored header as last read or written, [set, generation]; null for none.
+    var _head as Array<Number>? = null;
 
     // The figures as stored, or a new day if there are none or they are not this version's.
     function start() as Void {
@@ -92,11 +103,7 @@ module Dev {
     function reset() as Void {
         var battery = batteryTenths();
         perf = DevPerf.empty();
-        // The generations go on counting across a reset, so that no value of the day before can
-        // pass for one of the new day's.
-        var generation = state[GENERATION];
         state = fresh(Time.now().value(), battery);
-        state[GENERATION] = generation;
         state[MEMORY] = System.getSystemStats().totalMemory;
         _logged = System.getTimer();
         log("reset " + editionName());
@@ -145,17 +152,21 @@ module Dev {
         }
     }
 
-    // Every histogram, then the state, each only with MARGIN bytes free.
+    // A whole save: the set the stored header does not name, then the header.
     function save() as Void {
-        store(DevPerf.HISTS + 1);
+        store(DevPerf.HISTS + 2);
     }
 
-    // The first `count` values of a save, of a new generation: the histograms, then the state.
-    // Less than all of them is a save cut short (the tests make one).
+    // The first `count` writes of a save: the other set's histograms, its state, then the header
+    // naming it. Fewer than all of them is a save cut short (the tests make them); the header
+    // still names the set it named, which is whole.
     function store(count as Number) as Void {
         _saved = System.getTimer();
-        state[GENERATION] += 1;
-        for (var h = 0; h < count && h <= DevPerf.HISTS; h++) {
+        var head = _head;
+        var set = (head != null && head[0] == 0) ? 1 : 0;
+        var generation = head != null ? head[1] + 1 : Time.now().value();
+        state[GENERATION] = generation;
+        for (var i = 0; i < count && i < DevPerf.HISTS + 2; i++) {
             var free = System.getSystemStats().freeMemory;
             if (free < MARGIN) {
                 state[SKIPPED] += 1;
@@ -163,10 +174,14 @@ module Dev {
                 return;
             }
             try {
-                if (h < DevPerf.HISTS) {
-                    Storage.setValue(PERF_KEY + h, DevPerf.part(perf, h, state[GENERATION]));
+                if (i < DevPerf.HISTS) {
+                    Storage.setValue(PERF_KEY + SETS[set] + i, DevPerf.part(perf, i, generation));
+                } else if (i == DevPerf.HISTS) {
+                    Storage.setValue(STATE_KEY + SETS[set], state as Array<Storage.ValueType>);
                 } else {
-                    Storage.setValue(STATE_KEY, state as Array<Storage.ValueType>);
+                    var written = [set, generation] as Array<Number>;
+                    Storage.setValue(HEAD_KEY, written as Array<Storage.ValueType>);
+                    _head = written;
                 }
             } catch (e) {
                 log("save failed");
@@ -175,23 +190,50 @@ module Dev {
         }
     }
 
-    // The figures as save() stored them; false, and nothing changed, when any is missing, is not
-    // this version's, or is not of the stored state's generation.
-    function load() as Boolean {
+    // The stored header, [set, generation], or null for none this version can read.
+    function header() as Array<Number>? {
         try {
-            var stored = Storage.getValue(STATE_KEY);
+            var head = Storage.getValue(HEAD_KEY);
+            if (head instanceof Array && head.size() == 2) {
+                var set = head[0];
+                var generation = head[1];
+                if (set instanceof Number && generation instanceof Number && (set == 0 || set == 1)) {
+                    return [set, generation] as Array<Number>;
+                }
+            }
+        } catch (e) {
+        }
+        return null;
+    }
+
+    // The figures of the set the stored header names; false, and nothing changed but the header
+    // known, when the set is missing a value, is not this version's, or is not all of the header's
+    // generation.
+    function load() as Boolean {
+        var head = header();
+        _head = head;
+        if (head == null) {
+            return false;
+        }
+        try {
+            var set = SETS[head[0]];
+            var stored = Storage.getValue(STATE_KEY + set);
             if (!(stored instanceof Array) || stored.size() != STATE) {
+                return false;
+            }
+            var generation = stored[GENERATION];
+            if (!(generation instanceof Number) || generation != head[1]) {
                 return false;
             }
             var parts = [] as Array<ByteArray>;
             for (var h = 0; h < DevPerf.HISTS; h++) {
-                var part = Storage.getValue(PERF_KEY + h);
+                var part = Storage.getValue(PERF_KEY + set + h);
                 if (!(part instanceof ByteArray)) {
                     return false;
                 }
                 parts.add(part);
             }
-            var joined = DevPerf.join(parts, (stored as Array<Number>)[GENERATION]);
+            var joined = DevPerf.join(parts, head[1]);
             if (joined == null) {
                 return false;
             }

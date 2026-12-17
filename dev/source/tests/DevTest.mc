@@ -1,3 +1,4 @@
+using Toybox.Application.Storage;
 using Toybox.Test;
 using Toybox.Time;
 
@@ -78,27 +79,92 @@ class DevTest {
         return true;
     }
 
-    // A save cut short after its first value, as the memory margin can: the stored state is the
-    // earlier save's, the first histogram the new one's, and the two are not taken together.
+    // A day of figures to save: its reset's time, and one awake update of `ms`.
+    private static function day(since as Number, ms as Number) as Void {
+        Dev.perf = DevPerf.empty();
+        DevPerf.add(Dev.perf, DevPerf.AWAKE, ms);
+        Dev.state = Dev.fresh(since, 500);
+    }
+
+    // What a restart reads: the reset's time and the awake update's time, or [] for nothing.
+    private static function restart() as Array<Number> {
+        Dev.perf = DevPerf.empty();
+        Dev.state = Dev.fresh(0, 0);
+        if (!Dev.load()) {
+            return [] as Array<Number>;
+        }
+        return [Dev.state[Dev.SINCE], DevPerf.figures(Dev.perf, DevPerf.AWAKE)[DevPerf.TOP]] as Array<Number>;
+    }
+
+    // A save cut short, after its first value or after every value but the header, as the memory
+    // margin can: a restart reads the last whole save.
     (:test)
-    static function aSaveCutShortIsNotRead(logger as Test.Logger) as Boolean {
+    static function aSaveCutShortLeavesTheLastWholeOne(logger as Test.Logger) as Boolean {
         var was = Dev.state;
         var wasPerf = Dev.perf;
         try {
-            Dev.perf = DevPerf.empty();
-            Dev.state = Dev.fresh(111, 500);
+            Dev.load();
+            day(111, 27);
             Dev.save();
-            Test.assertMessage(Dev.load(), "a whole save loads");
-            DevPerf.add(Dev.perf, DevPerf.AWAKE, 99);
-            Dev.state[Dev.SINCE] = 222;
+            day(222, 99);
             Dev.store(1);
-            Dev.state = Dev.fresh(0, 0);
-            Test.assertMessage(!Dev.load(), "a save cut short does not load");
-            Test.assertEqual(Dev.state[Dev.SINCE], 0);
-            Dev.state = Dev.fresh(333, 500);
+            Test.assertEqual(restart().toString(), [111, 27].toString());
+            day(333, 55);
+            Dev.store(DevPerf.HISTS + 1);
+            Test.assertEqual(restart().toString(), [111, 27].toString());
+            day(444, 44);
             Dev.save();
-            Test.assertMessage(Dev.load(), "the next whole save loads");
-            Test.assertEqual(Dev.state[Dev.SINCE], 333);
+            Test.assertEqual(restart().toString(), [444, 44].toString());
+        } finally {
+            Dev.state = was;
+            Dev.perf = wasPerf;
+        }
+        return true;
+    }
+
+    // Two saves cut short in a row, a restart between them and after: never a mix of days.
+    (:test)
+    static function twoCutSavesAcrossARestartNeverMix(logger as Test.Logger) as Boolean {
+        var was = Dev.state;
+        var wasPerf = Dev.perf;
+        try {
+            Dev.load();
+            day(111, 27);
+            Dev.save();
+            day(222, 99);
+            Dev.store(DevPerf.HISTS);
+            Test.assertEqual(restart().toString(), [111, 27].toString());
+            day(333, 55);
+            Dev.store(2);
+            Test.assertEqual(restart().toString(), [111, 27].toString());
+            day(444, 44);
+            Dev.store(DevPerf.HISTS + 1);
+            Test.assertEqual(restart().toString(), [111, 27].toString());
+        } finally {
+            Dev.state = was;
+            Dev.perf = wasPerf;
+        }
+        return true;
+    }
+
+    // A set that fails to load, and the reset after it: the new day's save has a generation of
+    // its own, above the stored header's, and loads.
+    (:test)
+    static function aGenerationIsNeverUsedTwice(logger as Test.Logger) as Boolean {
+        var was = Dev.state;
+        var wasPerf = Dev.perf;
+        try {
+            Dev.load();
+            day(111, 27);
+            Dev.save();
+            var head = Dev.header() as Array<Number>;
+            Storage.deleteValue(Dev.PERF_KEY + Dev.SETS[head[0]] + 0);
+            Test.assertMessage(!Dev.load(), "a set missing a value does not load");
+            Dev.reset();
+            var after = Dev.header() as Array<Number>;
+            Test.assertMessage(after[1] > head[1], "the reset's save has a newer generation");
+            Test.assertMessage(after[0] != head[0], "and went to the other set");
+            Test.assertMessage(Dev.load(), "and loads");
         } finally {
             Dev.state = was;
             Dev.perf = wasPerf;

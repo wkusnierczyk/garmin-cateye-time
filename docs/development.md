@@ -71,7 +71,7 @@ measure the face on the watch, which no store build carries.
   update that drew.
 * **What measuring costs in always-on**, where nothing of it is drawn: each update, three
   `System.getTimer` calls, a `System.getDisplayMode` and a histogram count; once a minute a
-  `System.getSystemStats` for the battery; every ten minutes five `Storage.setValue` calls, about
+  `System.getSystemStats` for the battery; every ten minutes six `Storage.setValue` calls, about
   18 ms each on the watch, inside whichever update is running and in no histogram, so they lengthen
   that update without showing in its time; every two hours a summary line.
 * **What browsing adds.** The face keeps updating under the menu and under the measurement screens,
@@ -86,8 +86,9 @@ measure the face on the watch, which no store build carries.
    Set the display to always-on for the always-on figures.
 3. Wear it for the day. The figures are stored every ten minutes and when the face stops, so they
    survive a restart: one value per histogram and one for the rest, each written only with 8 KB
-   free, since running out of memory inside a write cannot be caught. A save without the room is
-   skipped, counted on screen 3 and logged.
+   free, since running out of memory inside a write cannot be caught. There are two copies, and a
+   save writes the older one, then a header naming it, so a save cut short leaves the last whole one
+   to read. A save without the room is skipped, counted on screen 3 and logged.
 4. In the menu, *Measurements*: four screens, stepped through with up and down or a swipe, for a
    photograph each. Then pull the log (below).
 
