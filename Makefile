@@ -19,30 +19,44 @@ DEV_KEY  ?= $(if $(MAIN_CHECKOUT),$(MAIN_CHECKOUT),.)/../garmin-keys/developer_k
 ## The product to build for, one of the manifest's
 DEVICE   ?= epix2pro47mm
 
-# Which edition: lite, the free one, or premium, the paid one. One source tree builds both.
-# The edition picks the jungle list, the manifest -- and so the application id -- and the
-# output name, so the builds never overwrite each other. Lite is the default, so a slip never
-# builds the paid one; the family's third, development build is #9.
+# Which build: lite, the free edition; premium, the paid one; or dev, the development build,
+# which has a master switch between the two and the measuring instruments, and never goes to
+# the store (playbook, reference/editions.md, "Three builds"). One source tree builds all
+# three. The edition picks the jungle list, the manifest -- and so the application id -- and
+# the output name, so the builds never overwrite each other.
 #
-# The edition jungle comes LAST in the list, always: it appends its exclusion to
+# dev is the default: it is the build the owner sideloads and wears. A slip cannot reach the
+# store with it: a bare make export is refused, and the release workflow names each edition.
+# Lite and Premium are built only when named.
+#
+# The edition jungle comes LAST in the list, always: it appends its exclusions to
 # base.excludeAnnotations, and a jungle layered after it that replaced the list would
-# silently drop it. See monkey.jungle.
+# silently drop them. See monkey.jungle.
 #
 # Taken from the command line only: EDITION is a plausible name for an environment
 # variable, and one exported in the shell would otherwise silently build another app.
-## lite, the free edition, or premium, the paid one
-EDITION ?= lite
+## lite, the free edition; premium, the paid one; or dev, the development build
+EDITION ?= dev
 ifneq ($(findstring environment,$(origin EDITION)),)
-  override EDITION := lite
+  override EDITION := dev
 endif
+# Set here alone, below for the development build: override, so that a DEVICE_LOG in the
+# environment or on the command line cannot give a store edition a log.
+override DEVICE_LOG :=
 ifeq ($(EDITION),lite)
   MANIFEST := manifest.xml
   APP := CatpawTime
 else ifeq ($(EDITION),premium)
   MANIFEST := manifest-premium.xml
   APP := CatpawTimePremium
+else ifeq ($(EDITION),dev)
+  MANIFEST := manifest-dev.xml
+  APP := CatpawTimeDev
+  # The development build's device log, GARMIN/Apps/LOGS/<prg name>.TXT, which make sideload
+  # creates on the watch if it is not there; the store editions keep none.
+  override DEVICE_LOG := $(APP).TXT
 else
-  $(error EDITION must be lite or premium, not "$(EDITION)")
+  $(error EDITION must be lite, premium or dev, not "$(EDITION)")
 endif
 JUNGLES := monkey.jungle;$(EDITION).jungle
 OUTPUT  := $(APP).prg
@@ -182,7 +196,14 @@ test:
 #     DEVICE, at once and unconfirmed, which is the way out those errors advertise;
 #   - no watch answers (exit 2): retried, then fatal whatever DEVICE says.
 # Without DEVICE both failures are retried with the backoff.
-## Build for the connected watch, or for DEVICE if it cannot be identified, and copy it over USB, retrying with backoff (MTP; brew install libmtp) [DEVICE EDITION DEV_KEY WAIT EVERY TRIES BACKOFF CIQ_HOME]
+#
+# The development build then gets its device log (wkusnierczyk/garmin-heartrate-time#68): a
+# sideloaded app's System.println lines reach GARMIN/Apps/LOGS/CatpawTimeDev.TXT only if that
+# file exists, so an empty one is created when it is not there; one that is there is left as
+# it is. Retried only when no watch answered (exit 2), as detect is: any other failure, and
+# every failure after the file was sent, is final, since a retry would find the file it had
+# just sent and pass without the check. The face is installed by then, so a failure says so.
+## Build for the connected watch, or for DEVICE if it cannot be identified, and copy it over USB, retrying with backoff; for the development build, also create its device log if absent (MTP; brew install libmtp) [DEVICE EDITION DEV_KEY WAIT EVERY TRIES BACKOFF CIQ_HOME]
 sideload:
 	$(require_sdk)
 	$(require_key)
@@ -214,18 +235,36 @@ sideload:
 	  test $$n -lt $(TRIES) || { echo "Install failed after $(TRIES) attempts."; exit 1; }; \
 	  echo "Install attempt $$n of $(TRIES) failed; trying again in $${gap}s."; \
 	  sleep $$gap; n=$$((n+1)); gap=$$((gap*2)); \
+	done; \
+	test -n "$(DEVICE_LOG)" || exit 0; \
+	n=1; gap=$(BACKOFF); \
+	while :; do \
+	  tools/sideload.sh log "$(DEVICE_LOG)" && rc=0 || rc=$$?; \
+	  test $$rc -ne 0 || break; \
+	  test $$rc -eq 2 || { echo "$(OUTPUT) is installed, but its device log was not created (above)."; exit 1; }; \
+	  test $$n -lt $(TRIES) || { \
+	    echo "$(OUTPUT) is installed, but the watch did not answer the device log step after $(TRIES) attempts."; exit 1; }; \
+	  echo "Device log attempt $$n of $(TRIES) found no watch; trying again in $${gap}s."; \
+	  sleep $$gap; n=$$((n+1)); gap=$$((gap*2)); \
 	done
 
 # The store bundle: one signed .iq with a .prg for every product the edition's manifest
-# names, which is what the store takes. The old bundle is deleted before the build, so a
+# names, which is what the store takes. Only Lite and Premium are exported: the development
+# build goes to no store listing, so EDITION=dev, the default, is refused before anything is
+# deleted or built. The old bundle is deleted before the build, so a
 # failed one cannot leave it at the path an upload is taken from, but after the SDK and the
 # key are found. monkeyc's progress lines are padded so the column stands still. Its exit
 # status crosses the pipe as a sentinel awk exits with (pipefail is not portable), matched
 # anywhere in a line, since monkeyc's last line may lack a newline.
 EXPORT_STATUS := __monkeyc_status__:
 
-## Build the signed .iq store bundle for EDITION [EDITION DEV_KEY EXPORT_DIR]
+## Build the signed .iq store bundle for EDITION, lite or premium [EDITION DEV_KEY EXPORT_DIR]
 export:
+ifeq ($(EDITION),dev)
+	@echo "The development build is not exported: it has no store listing."
+	@echo "Name a store edition:  make export EDITION=lite  or  make export EDITION=premium"
+	@exit 1
+else
 	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
 	@python3 tools/check-manifests.py >/dev/null || { \
 	  echo "The manifests fail make check-manifests (an id, a drift): run it for the details."; exit 1; }
@@ -243,10 +282,12 @@ export:
 	  END { exit status + 0 }'
 	@mv "$(EXPORT_STAGE)/$(APP).iq" "$(EXPORT)"
 	@echo "Export complete: $(EXPORT)"
+endif
 
-# The two manifests duplicate the product list, and everything else but the application id
-# and version. Checked rather than generated. Pure Python, no SDK.
-## Check that the two manifests agree, and that each has its own application id
+# The three manifests duplicate the product list, and everything else but the application id,
+# the version and (the development build's) the entry point. Checked rather than generated.
+# Pure Python, no SDK.
+## Check that the three manifests agree, and that each has its own application id
 check-manifests:
 	@echo "Checking the manifests against each other..."
 	@python3 tools/check-manifests.py

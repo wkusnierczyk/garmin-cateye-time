@@ -1,0 +1,29 @@
+# The development build (playbook, reference/editions.md, "Three builds"): the one to
+# sideload and wear, with a master switch between Lite and Premium and the instruments the
+# store builds leave out. Layered over monkey.jungle, and always last:
+#
+#   monkeyc -f "monkey.jungle;dev.jungle" ...
+#
+# An app of its own (manifest-dev.xml: its own id, its own name, and DevApp for its entry), so
+# it sits on a watch beside a store install of either edition. It never goes to the store:
+# make export refuses it, and make check-store proves that nothing under dev/ reaches a store
+# build.
+
+project.manifest = manifest-dev.xml
+
+# Everything Premium has, so that the switch has something to turn on, and the development
+# build's own code (dev/source: DevApp, the timed face, the menu and the measurements), which
+# is on no other build's sourcePath.
+base.sourcePath = $(base.sourcePath);premium/source;dev/source
+
+# Appended, and this jungle last, for the reason lite.jungle gives. Neither edition's
+# compile-time declarations: Edition.isPremium is the (:dev) one, which reads the devPremium
+# property. (:store) is for what both store builds have and this one replaces with a (:dev)
+# declaration of its own; nothing needs it yet, since DevApp and DevFace extend the store
+# builds' classes rather than replace their members.
+base.excludeAnnotations = $(base.excludeAnnotations);lite;premium;store
+
+# Premium's resources, then the development build's own: its application name, and the
+# devPremium property with its entry on the phone's settings screen. The later directory wins,
+# so the name is this build's.
+base.resourcePath = $(base.resourcePath);premium/resources-base;dev/resources-base

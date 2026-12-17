@@ -4,10 +4,11 @@
 
 project.manifest = manifest.xml
 
-# APPEND the exclusion, never replace the list: a jungle layered after this one that
-# replaced it would drop it without a word, which is why an edition jungle always comes
-# last. A declaration annotated (:premium) exists in Premium alone.
+# APPEND the exclusions, never replace the list: a jungle layered after this one that
+# replaced it would drop them without a word, which is why an edition jungle always comes
+# last. A declaration annotated (:premium) exists in Premium alone, one annotated (:dev) in
+# the development build alone.
 #
-# premium/source is not on Lite's sourcePath at all, so this line only has to cover
-# (:premium) declarations in shared files.
-base.excludeAnnotations = $(base.excludeAnnotations);premium
+# premium/source and dev/source are not on Lite's sourcePath at all, so this line only has
+# to cover (:premium) and (:dev) declarations in shared files, such as Edition.isPremium.
+base.excludeAnnotations = $(base.excludeAnnotations);premium;dev

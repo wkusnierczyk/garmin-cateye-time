@@ -1,0 +1,196 @@
+using Toybox.Application.Storage;
+using Toybox.System;
+using Toybox.Time;
+using Toybox.Time.Gregorian;
+
+import Toybox.Lang;
+
+
+// What the development build measures over a day of wear (#10; playbook,
+// reference/performance.md): the time of each update by kind (DevPerf), how many of each, the
+// wakes, the battery, the least free memory, since a reset the owner makes from the menu. Kept
+// in storage across restarts, shown on the measurements screens (DevScreens) for the owner to
+// photograph, and written to the device log as events and a summary every two hours: the app's
+// own storage cannot be read back off the watch, and the log may be missing or rotated away
+// (playbook, reference/testing.md).
+//
+// The collecting is cheap enough for always-on: an update adds two timer reads and a histogram
+// count; once a minute (by System.getTimer, which allocates nothing) the battery is read; every
+// SAVE_MINUTES the figures are stored, and every LOG_MINUTES a summary is logged. Nothing is
+// drawn in always-on.
+module Dev {
+
+    // The device log's prefix, so that its lines are found among others'.
+    const LOG = "CTD ";
+    const PERF_KEY = "devPerf";
+    const STATE_KEY = "devState";
+
+    // The figures besides the histograms, in this order in STATE_KEY's array.
+    enum {
+        SINCE,          // the reset, in epoch seconds
+        BATTERY_START,  // the battery at the reset, in tenths of a percent
+        BATTERY_LOW,    // the lowest battery since, in tenths
+        BATTERY_NOW,    // the battery at the last reading, in tenths
+        WAKES,          // the times the face woke (onExitSleep)
+        CHANGES,        // the settings changed, on the watch or the phone
+        STARTS,         // the app's starts
+        FREE_LEAST,     // the least free memory after an update that drew, in bytes; -1 for none yet
+        MEMORY,         // the memory the app has, in bytes
+        STATE
+    }
+
+    // Every update counts; these are on the timer, in minutes.
+    enum { SAVE_MINUTES = 10, LOG_MINUTES = 120 }
+
+    var perf as ByteArray = DevPerf.empty();
+    var state as Array<Number> = [0, 0, 0, 0, 0, 0, 0, -1, 0] as Array<Number>;
+    // System.getTimer at the last minute's work, the last save and the last summary.
+    var _minute as Number = 0;
+    var _saved as Number = 0;
+    var _logged as Number = 0;
+
+    // The figures as stored, or a new day if there are none or they are not this version's.
+    function start() as Void {
+        var stored = null;
+        var storedState = null;
+        try {
+            stored = Storage.getValue(PERF_KEY);
+            storedState = Storage.getValue(STATE_KEY);
+        } catch (e) {
+        }
+        var now = System.getTimer();
+        _minute = now;
+        _saved = now;
+        _logged = now;
+        if (stored instanceof ByteArray && stored.size() == DevPerf.LENGTH
+                && storedState instanceof Array && storedState.size() == STATE) {
+            perf = stored;
+            state = storedState as Array<Number>;
+        } else {
+            reset();
+        }
+        state[STARTS] += 1;
+        log("start " + editionName() + " " + System.getSystemStats().battery.format("%.1f") + "%");
+    }
+
+    function stop() as Void {
+        summary();
+        log("stop");
+        save();
+    }
+
+    // A new day of measurement: every figure from now on.
+    function reset() as Void {
+        var battery = batteryTenths();
+        perf = DevPerf.empty();
+        state = fresh(Time.now().value(), battery);
+        state[MEMORY] = System.getSystemStats().totalMemory;
+        _logged = System.getTimer();
+        log("reset " + editionName());
+        save();
+    }
+
+    function fresh(since as Number, battery as Number) as Array<Number> {
+        return [since, battery, battery, battery, 0, 0, 0, -1, 0] as Array<Number>;
+    }
+
+    // An update of `kind` (DevPerf) that took `ms`.
+    function timed(kind as Number, ms as Number) as Void {
+        DevPerf.add(perf, kind, ms);
+        if (kind == DevPerf.AWAKE || kind == DevPerf.BUILD) {
+            var free = System.getSystemStats().freeMemory;
+            if (state[FREE_LEAST] < 0 || free < state[FREE_LEAST]) {
+                state[FREE_LEAST] = free;
+            }
+        }
+        var now = System.getTimer();
+        if (now - _minute >= 60000) {
+            _minute = now;
+            minute(now);
+        }
+    }
+
+    function woke() as Void {
+        state[WAKES] += 1;
+    }
+
+    function changed() as Void {
+        state[CHANGES] += 1;
+        log("settings " + editionName());
+    }
+
+    // Once a minute: the battery, and the save and the summary when they are due.
+    function minute(now as Number) as Void {
+        var battery = batteryTenths();
+        state[BATTERY_NOW] = battery;
+        if (battery < state[BATTERY_LOW]) {
+            state[BATTERY_LOW] = battery;
+        }
+        if (now - _logged >= LOG_MINUTES * 60000) {
+            _logged = now;
+            summary();
+        }
+        if (now - _saved >= SAVE_MINUTES * 60000) {
+            save();
+        }
+    }
+
+    function save() as Void {
+        _saved = System.getTimer();
+        try {
+            Storage.setValue(PERF_KEY, perf);
+            Storage.setValue(STATE_KEY, state as Array<Storage.ValueType>);
+        } catch (e) {
+            log("save failed");
+        }
+    }
+
+    // The hours since the reset, in tenths.
+    function tenthsOfHours() as Number {
+        var seconds = Time.now().value() - state[SINCE];
+        return seconds > 0 ? seconds / 360 : 0;
+    }
+
+    // Whether the battery was charged since the reset: it is a percent or more above the lowest.
+    function charged() as Boolean {
+        return state[BATTERY_NOW] >= state[BATTERY_LOW] + 10;
+    }
+
+    // One histogram as the log and the screens show it: n/p50/p95/max/mean, in milliseconds.
+    function brief(kind as Number) as String {
+        var f = DevPerf.figures(perf, kind);
+        return f[DevPerf.N] + "/" + f[DevPerf.P50] + "/" + f[DevPerf.P95] + "/" + f[DevPerf.TOP] + "/"
+            + f[DevPerf.MEAN];
+    }
+
+    // The summary line: the hours, each kind's n/p50/p95/max/mean, the wakes, the battery at the
+    // reset and now (and c when it was charged since), the least free memory.
+    function summary() as Void {
+        var tenths = tenthsOfHours();
+        log("P h=" + (tenths / 10) + "." + (tenths % 10)
+            + " aw=" + brief(DevPerf.AWAKE) + " lo=" + brief(DevPerf.LOW)
+            + " off=" + brief(DevPerf.OFF) + " bld=" + brief(DevPerf.BUILD)
+            + " wk=" + state[WAKES] + " bat=" + percent(state[BATTERY_START]) + ">"
+            + percent(state[BATTERY_NOW]) + (charged() ? "c" : "")
+            + " free=" + state[FREE_LEAST]);
+    }
+
+    function log(text as String) as Void {
+        var t = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        System.println(LOG + (t.month as Number).format("%02d") + "-" + t.day.format("%02d") + " "
+            + t.hour.format("%02d") + ":" + t.min.format("%02d") + " " + text);
+    }
+
+    function editionName() as String {
+        return Edition.isPremium() ? "Premium" : "Lite";
+    }
+
+    function batteryTenths() as Number {
+        return (System.getSystemStats().battery * 10).toNumber();
+    }
+
+    function percent(tenths as Number) as String {
+        return (tenths / 10) + "." + (tenths % 10);
+    }
+
+}
