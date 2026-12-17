@@ -68,8 +68,15 @@ measure the face on the watch, which no store build carries.
 * **The measurements.** Every update is timed and counted, by kind: awake, always-on, display off, and
   the one that makes the scene (the first after a start or a change of the settings). Besides: the
   wakes, the settings changed, the app's starts, the battery, and the least free memory after an
-  update that drew. In always-on the collecting costs two timer reads and a count per update, the
-  battery is read once a minute, and nothing is drawn.
+  update that drew.
+* **What measuring costs in always-on**, where nothing of it is drawn: each update, three
+  `System.getTimer` calls, a `System.getDisplayMode` and a histogram count; once a minute a
+  `System.getSystemStats` for the battery; every ten minutes five `Storage.setValue` calls, about
+  18 ms each on the watch, inside whichever update is running and in no histogram, so they lengthen
+  that update without showing in its time; every two hours a summary line.
+* **What browsing adds.** The face keeps updating under the menu and under the measurement screens,
+  so time spent in them adds awake updates to the figures, and an *Edition* toggle or any setting
+  changed there makes the scene again, one more scene-made update. Browse briefly, or reset after.
 
 ### A day of measurement
 

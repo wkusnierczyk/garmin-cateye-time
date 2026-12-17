@@ -8,9 +8,13 @@ import Toybox.Lang;
 // The development build's face: the face itself, every update timed (Dev, DevPerf), and while
 // awake the build and the edition it runs as, small, under the nose: so that the owner sees the
 // development build is the one running and that the switch took. The always-on scene is the
-// face's own, untouched: nothing is drawn there, and the timing adds two timer reads and a
-// histogram count. A callback the face gains later is inherited; one the collectors should hear
-// of is overridden here.
+// face's own, untouched: nothing is drawn there. Each update adds three System.getTimer calls
+// (two here, one in Dev.timed), a System.getDisplayMode and a histogram count; the minute's and
+// the saves' work is Dev's (Dev, at its head), and the saves run inside the update that is due,
+// outside its timed span. The face keeps updating under the menu and the measurement screens, so
+// browsing them adds awake updates, and a setting changed there (the edition switch among them)
+// counts a scene made. A callback the face gains later is inherited; one the collectors should
+// hear of is overridden here.
 class DevFace extends Face {
 
     // How far down the label's top is, as a fraction of the screen's side: below the nose
