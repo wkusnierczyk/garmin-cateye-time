@@ -38,7 +38,7 @@ There are no digits. Read it like an analog watch:
   the oldest, a minute old, is gone. Small dots mark every fifth second, with a larger one at 12.
 
 The **eyes** blink with the time. The right one half closes as a minute begins, both as an hour
-begins, and both shut for a second now and then, as a cat's do.
+begins, and both half close for a second now and then, as a sleepy cat's do.
 
 With the watch's always-on display set, only the hour and the minute paws stay on the screen between
 glances, dimmed behind a fine mesh that moves every minute, so that they do not mark the screen. This
