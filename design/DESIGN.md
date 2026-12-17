@@ -2,12 +2,12 @@
 
 Status: The first build, variant F, is under way towards 0.1.0  
 Version: 0.2  
-Date: 2026-12-10  
+Date: 2026-12-17  
 Owner: Wacek  
 Platform: Garmin Connect IQ watch face, Monkey C  
 Repository: https://github.com/wkusnierczyk/garmin-catpaw-time
 
-"Catpaw Time" is a working title. This document records what has been decided, what is proposed, and what is open. Proposed values are marked as such; everything else is a decision. The design was worked out on an interactive canvas of mockups (§13); the files in `design/canvas/` are its source and hold the reference arithmetic for everything below.
+"Catpaw Time" is the name (owner, 17 December 2026). This document records what has been decided, what is proposed, and what is open. Proposed values are marked as such; everything else is a decision. The design was worked out on an interactive canvas of mockups (§13); the files in `design/canvas/` are its source and hold the reference arithmetic for everything below.
 
 ## Contents
 
@@ -88,7 +88,7 @@ At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresse
 
 - Both are 1.5 × the second print (24 px).
 - Drawing order, back to front: trail, leader, hour paw, minute paw. The minute paw steps over the hour paw.
-- Colours are user settings and still being chosen. Current picks on the canvas: hour `#FE0101`, minute `#FF8F5F`. Advice: pick colours that differ in lightness, not only in hue, so they stay distinct in sunlight and for colour-blind eyes. Position (in or out) now also tells them apart.
+- Colours are user settings. Defaults, decided (owner, 17 December 2026): hour red `#FE0101`, minute coral `#FF8F5F`. Advice: pick colours that differ in lightness, not only in hue, so they stay distinct in sunlight and for colour-blind eyes. Position (in or out) now also tells them apart.
 
 ### 4.3 Alternative. Inner ring
 
@@ -191,7 +191,7 @@ The watch redraws at most once per second in high power, so a blink is whole fra
 
 Observations from the mockup: a fully closed eye held for a whole second reads as abrupt, closer to a wink or a glitch than a blink. A half-closed casual blink reads better (a sleepy cat): decided, half (owner, 17 December 2026).
 
-Possible addition, proposed: one blink when the wrist is raised (the face's wake event), so the eyes react to being looked at.
+Planned addition: one blink when the wrist is raised (the face's wake event), so the eyes react to being looked at. Planned for 0.2.0 (owner, 17 December 2026); issue #23.
 
 ### 6.4 Parked. Pre-rendered blink animation
 
@@ -199,7 +199,7 @@ A real quick blink would need a short pre-rendered animation played by the platf
 
 ## 7. Wandering variant
 
-Canvas variant G. The seconds trail leaves the rim and roams the face; hour and minute paws stay on the rim as in §4.
+Canvas variant G. The seconds trail leaves the rim and roams the face; hour and minute paws stay on the rim as in §4. It comes as a setting of this face, not a face of its own (owner, 17 December 2026); issue #8.
 
 ### 7.1 Walk
 
@@ -269,7 +269,7 @@ What was proposed before the build:
 
 ## 10. Always-on mode
 
-Not designed. Skipped by the owner for now.
+Not designed. 0.1.0 keeps a minimal stand-in: the hour and minute paws alone, behind a one-pixel mesh that swaps every minute; the real design comes later (owner, 17 December 2026), issue #25.
 
 Until it is, the build draws the least that tells the time (issue #4): the hour and minute paws alone, at their places and in their colours, behind a one-pixel black checkerboard that swaps every minute. No pixel is then lit for more than a minute at a time, and well under 1 % of the screen is lit. While the display is off (the watch's sleep mode), nothing is drawn.
 
@@ -281,7 +281,7 @@ Constraints to respect when it is:
 
 ## 11. User settings
 
-Proposed watch settings for the current direction (F, On trail). Values as in the mockup. The first build has them all but *Seconds style*, on the phone and on the watch (issue #3), with the defaults below and, for the colours, one palette of eight taken from the mockups' picks:
+Watch settings for the current direction (F, On trail). Values as in the mockup. The owner decided the trail length, the hour and minute colours and the palette (owner, 17 December 2026); the other defaults are the canvas's picks, as built, and still proposed. The first build has them all but *Seconds style*, on the phone and on the watch (issue #3), with the defaults below and, for the colours, one palette of eight taken from the mockups' picks, kept as it is (owner, 17 December 2026): peach `#FF9E6B` stays out, as too close to coral. On the watch a colour is picked by name, without a preview of the face (owner, 17 December 2026):
 
 | Cream | Red | Coral | Amber | Rose | Pink | Mint | Sky |
 |:--|:--|:--|:--|:--|:--|:--|:--|
@@ -289,10 +289,10 @@ Proposed watch settings for the current direction (F, On trail). Values as in th
 
 | Setting | Values | Default |
 |:--|:--|:--|
-| Trail length | 15, 30, 45, 60 s | proposed 60 s (current pick 15 s) |
+| Trail length | 15, 30, 45, 60 s | 60 s |
 | Time marks | On trail, Inner ring | On trail |
-| Hour colour | palette | Red, to be confirmed |
-| Minute colour | palette | Coral, to be confirmed |
+| Hour colour | palette | Red |
+| Minute colour | palette | Coral |
 | Trail colour | palette | `#E9DCCB` |
 | Leader colour | palette | same as trail |
 | Iris colour | Amber, Green, Blue | Green |
@@ -302,22 +302,22 @@ Proposed watch settings for the current direction (F, On trail). Values as in th
 | Casual blink | Off, 3, 6, 10, 20, 30 s | 10 s |
 | 5-second ticks | on, off | on |
 | Nose | on, off | on |
-| Seconds style | Rim, Wandering (temperament) | Rim; open whether G ships as a setting |
+| Seconds style | Rim, Wandering (temperament) | Rim; Wandering is a later setting (#8) |
 
-Lite and Premium split: to be decided (playbook, `premium.md`).
+Lite and Premium split: to be decided (playbook, `premium.md`). 0.1.0 ships Lite alone (owner, 17 December 2026).
 
 ## 12. Open questions
 
 | Item | Status | Notes |
 |:--|:--|:--|
-| Hour and minute colours | Open, owner choosing | §4.2: differ in lightness |
+| Hour and minute colours | Decided: red and coral | §4.2 (owner, 17 December 2026) |
 | Casual blink depth | Decided: half | full shut for 1 s read abrupt (owner, 17 December 2026) |
-| Blink on wrist raise | Proposed | §6.3 |
+| Blink on wrist raise | Planned for 0.2.0 | §6.3, #23 (owner, 17 December 2026) |
 | Pre-rendered blink animation | Parked | §6.4; spec later |
-| Wandering as a setting or a separate face | Open | §7 |
+| Wandering as a setting or a separate face | Decided: a setting | §7, #8 (owner, 17 December 2026) |
 | Eye placement as settings or fixed | Proposed fixed | §5.2 |
-| Date | Open | off in the current picks; no place reserved |
-| Always-on face | Open | a minimal stand-in in the build; §10 |
+| Date | Planned for 0.2.0 | not in 0.1.0; no place reserved yet; #24 (owner, 17 December 2026) |
+| Always-on face | Open, later | the stand-in ships in 0.1.0; §10, #25 (owner, 17 December 2026) |
 | Other devices and display policy | Partly decided | AMOLED, round and rectangular, without the Instinct Crossover (§2); MIP open (issue #22) |
 | Faint trail end in daylight | Accepted for now | §3.3 |
 

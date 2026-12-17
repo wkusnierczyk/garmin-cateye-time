@@ -7,8 +7,6 @@ A Garmin Connect IQ watch face with a cat and no digits. The seconds are a trail
 round the rim and fading behind the newest one, the hour and the minute are two coloured paws on that
 trail, and two cat eyes in the centre blink as the time changes.
 
-"Catpaw Time" is a working title.
-
 > **Note**  
 > Catpaw Time is part of a [collection of unconventional Garmin watch faces](https://github.com/wkusnierczyk/garmin-watch-faces), where it is tracked as [`wkusnierczyk/garmin-watch-faces#59`](https://github.com/wkusnierczyk/garmin-watch-faces/issues/59). It has been developed for fun, as a proof of concept, and as a learning experience.
 > It is shared _as is_ as an open source project, with no commitment to long term maintenance and further feature development.
@@ -76,8 +74,9 @@ releases is in [`CHANGELOG.md`](CHANGELOG.md).
 ## Editions
 
 Catpaw Time is laid out as two store apps built from one source tree: **Catpaw Time**, Lite, the free
-edition, and **Catpaw Time Premium**, the paid one. What each offers is not decided yet; until it is,
-they differ in their names alone. A third build, **Catpaw Time Dev**, is for development only: it
+edition, and **Catpaw Time Premium**, the paid one. The first release, 0.1.0, is published as Lite
+alone; Premium is built but not released for now. What it would add is not decided yet (today the
+two differ in their names alone). A third build, **Catpaw Time Dev**, is for development only: it
 switches between the two and measures the face on the watch
 ([`docs/development.md`](docs/development.md#the-development-build)).
 
