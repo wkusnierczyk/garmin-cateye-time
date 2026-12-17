@@ -38,33 +38,40 @@ module Blink {
         return 1 + (random * (every - 1) + 0.5).toNumber();
     }
 
+    // The lids during a casual blink: each eye at least half shut. Half, not shut: a fully shut
+    // eye held for a whole second reads as a wink or a glitch, half as a sleepy cat (§6.3). An
+    // eye already further down for a lap blink stays there.
+    function casual(lids as [Lid, Lid]) as [Lid, Lid] {
+        return [lids[0] > HALF ? lids[0] : HALF, lids[1] > HALF ? lids[1] : HALF];
+    }
+
 }
 
 
-// The casual blinks: both eyes shut for one second, at random intervals.
+// The casual blinks: both eyes half shut for one second, at random intervals (Blink.casual).
 class CasualBlink {
 
     // The second the next blink is due, and that of the last one; null before the first.
     private var _next as Number? = null;
-    private var _shutAt as Number? = null;
+    private var _blinkAt as Number? = null;
 
-    // Whether the eyes are shut in the second `now`, a count of seconds; every is the interval
+    // Whether the eyes blink in the second `now`, a count of seconds; every is the interval
     // set, 0 for none, and random, 0 to 1, spreads the next gap. A second drawn twice gets one
     // answer. A blink that fell due while nothing was drawn is dropped, and the next is drawn anew
     // (Blink.first).
-    function isShut(now as Number, every as Number, random as Float) as Boolean {
+    function blinks(now as Number, every as Number, random as Float) as Boolean {
         if (every == 0) {
             _next = null;
-            _shutAt = null;
+            _blinkAt = null;
             return false;
         }
-        if (_shutAt == now) {
+        if (_blinkAt == now) {
             return true;
         }
         var next = _next;
         var due = next != null && now == next;
         if (due) {
-            _shutAt = now;
+            _blinkAt = now;
         }
         // A blink due further off than any gap is from another interval, or another time of day.
         if (due) {

@@ -168,7 +168,7 @@ A small rounded triangle, 22 × 14 px, colour `#4A3A36`, centred under the eyes 
 
 - **Minute change:** the right eye (the minutes side) closes for two seconds, :00 and :01.
 - **Hour change:** both eyes close for two seconds.
-- **Casual blinks:** both eyes, fully closed for exactly one second, at random intervals.
+- **Casual blinks:** both eyes, half closed for exactly one second, at random intervals; an eye a lap blink has further down stays there.
 
 ### 6.2 Parameters
 
@@ -181,9 +181,9 @@ On waking, the build draws the first casual blink from anywhere in the interval 
 
 ### 6.3 Watch-accurate timing
 
-The watch redraws at most once per second in high power, so a blink is whole frames with no in-between states. The mockups now show exactly that: a casual blink is one closed frame starting on the next second tick; a lap blink is two frames.
+The watch redraws at most once per second in high power, so a blink is whole frames with no in-between states. The mockups now show exactly that: a casual blink is one frame starting on the next second tick; a lap blink is two frames.
 
-Observations from the mockup: a fully closed eye held for a whole second reads as abrupt, closer to a wink or a glitch than a blink. A half-closed casual blink may read better (a sleepy cat). Open (§12).
+Observations from the mockup: a fully closed eye held for a whole second reads as abrupt, closer to a wink or a glitch than a blink. A half-closed casual blink reads better (a sleepy cat): decided, half (owner, 17 December 2026).
 
 Possible addition, proposed: one blink when the wrist is raised (the face's wake event), so the eyes react to being looked at.
 
@@ -305,7 +305,7 @@ Lite and Premium split: to be decided (playbook, `premium.md`).
 | Item | Status | Notes |
 |:--|:--|:--|
 | Hour and minute colours | Open, owner choosing | §4.2: differ in lightness |
-| Casual blink depth | Open | full shut for 1 s reads abrupt; half may be better |
+| Casual blink depth | Decided: half | full shut for 1 s read abrupt (owner, 17 December 2026) |
 | Blink on wrist raise | Proposed | §6.3 |
 | Pre-rendered blink animation | Parked | §6.4; spec later |
 | Wandering as a setting or a separate face | Open | §7 |
