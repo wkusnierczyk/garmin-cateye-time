@@ -122,7 +122,7 @@ TEST_FLAGS   := $(BUILD_FLAGS) --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite test-sideload \
-        artwork check-artwork check-settings \
+        artwork check-artwork check-settings icons check-icons \
         clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
@@ -300,6 +300,37 @@ check-artwork:
 	$(require_pillow)
 	@echo "Checking the artwork..."
 	@"$(GRAPHICS_PYTHON)" tools/make-artwork.py --check
+
+# The launcher icons: garmin-graphics-generator's icons command, with tools/launcher_icon.py
+# as its renderer. Run through GRAPHICS_PYTHON, so that one Pillow draws and checks them. The
+# products come from manifest.xml, whose list Premium's repeats.
+GRAPHICS_TOOL_VERSION := 0.8.1
+ICONS_TOOL = "$(GRAPHICS_PYTHON)" -c 'import sys; from garmin_graphics_generator.cli import main; \
+  sys.argv[0] = "garmin-graphics-generator"; sys.exit(main())'
+ICONS_README := --readme docs/graphics.md --readme-anchor 'Each supported product is mapped to the icon its device asks for'
+
+define require_graphics_tool
+@"$(GRAPHICS_PYTHON)" -c 'import sys; from importlib.metadata import version; \
+  number = lambda v: tuple(int(part) for part in v.split(".")[:3]); \
+  raise SystemExit(number(version("garmin_graphics_generator")) < number(sys.argv[1]))' \
+  '$(GRAPHICS_TOOL_VERSION)' 2>/dev/null || { \
+  echo "make $@ needs garmin-graphics-generator $(GRAPHICS_TOOL_VERSION) or newer, installed for $(GRAPHICS_PYTHON)."; exit 1; }
+endef
+
+## Draw the launcher icons, and write their mapping and docs/graphics.md's table [GRAPHICS_PYTHON]
+icons:
+	$(require_pillow)
+	$(require_graphics_tool)
+	@echo "Drawing the launcher icons..."
+	@$(ICONS_TOOL) icons -R tools/launcher_icon.py $(ICONS_README)
+
+## Check the launcher icons, their mapping and docs/graphics.md's table [GRAPHICS_PYTHON]
+check-icons:
+	$(require_pillow)
+	$(require_graphics_tool)
+	@echo "Checking the launcher icons..."
+	@$(ICONS_TOOL) icons $(ICONS_README) --check
+	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
 
 ## Remove build output
 clean:

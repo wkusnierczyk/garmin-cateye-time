@@ -8,7 +8,8 @@
   in `manifest.xml`, from the SDK manager. The `Makefile` follows whichever SDK is selected there.
 * A developer key. The `Makefile` looks for `../garmin-keys/developer_key` beside the repository; pass
   another with `DEV_KEY=/path/to/developer_key`.
-* `make` and Python 3. For `make sideload`, `libmtp` (`brew install libmtp`).
+* `make` and Python 3. To draw the artwork or the icons, Pillow 11.3.0 and `garmin-graphics-generator` 0.8.1
+  for the Python that `GRAPHICS_PYTHON` names ([`graphics.md`](graphics.md)). For `make sideload`, `libmtp` (`brew install libmtp`).
 
 macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 
