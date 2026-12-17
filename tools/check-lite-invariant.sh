@@ -24,10 +24,13 @@
 # source/tests/EditionTest.mc is what fails if it is dropped.
 set -eu
 
-# Every file the build reads that exists for Premium alone. Delete any of these and Lite
-# must build exactly as before. A new one outside premium/ belongs on this list; a file no
-# build reads, such as the store texts in store/premium/, does not.
-PREMIUM_ONLY=(premium premium.jungle manifest-premium.xml)
+# Every file the build reads that exists for Premium alone, or for the development build
+# alone, which has Premium's files and its own. Delete any of these and Lite must build
+# exactly as before. A new one outside premium/ or dev/ belongs on this list; a file no build
+# reads, such as the store texts in store/premium/, does not. (A (:dev) declaration in a
+# shared file is lite.jungle's exclusion, as for (:premium) below, and tools/check-dev-leak.py
+# checks the exclusion lists themselves.)
+PREMIUM_ONLY=(premium premium.jungle manifest-premium.xml dev dev.jungle manifest-dev.xml)
 
 cd "$(dirname "$0")/.."
 
@@ -74,7 +77,7 @@ build() {  # <directory> <product> <output>
     }
 }
 
-echo "Building Lite with and without the Premium files (${PREMIUM_ONLY[*]})..."
+echo "Building Lite with and without the Premium and development files (${PREMIUM_ONLY[*]})..."
 status=0
 for product in "$@"; do
     build . "$product" "$work/$product-with.prg"

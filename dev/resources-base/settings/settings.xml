@@ -1,0 +1,11 @@
+<settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- The development build only, after the face's own settings. This is the phone's and the
+         simulator's settings screen; on the watch the same switch is the Edition row of DevMenu
+         (dev/source/DevMenu.mc), which DevApp.getSettingsView returns. -->
+    <setting propertyKey="@Properties.devPremium" title="@Strings.DevPremiumTitle">
+        <settingConfig type="boolean"/>
+    </setting>
+
+</settings>

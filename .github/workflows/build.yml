@@ -1,8 +1,10 @@
-# Build and test verification, adapted from Heartrate Time's to the two editions. Every push to
-# main or a dev-* release branch, and every pull request, runs the checks that need no SDK,
-# compiles each edition for one product per device family, checks that nothing of Premium
-# reaches Lite, exports both store bundles -- which builds every product -- and runs each
-# edition's unit tests in the simulator under a virtual display, at every resolution.
+# Build and test verification, adapted from Heartrate Time's to the two editions and the
+# development build. Every push to main or a dev-* release branch, and every pull request, runs
+# the checks that need no SDK (the development build's jungle exclusions among them), compiles
+# each edition and the development build for one product per device family, checks that nothing
+# of Premium reaches Lite, exports both store bundles -- which builds every product -- checks
+# that nothing of the development build is in any store binary, and runs each build's unit tests
+# in the simulator under a virtual display, at every resolution.
 #
 # Why a container: monkeyc needs Garmin's device definitions, which come only from the SDK
 # manager behind a sign-in. The image is our own, a PRIVATE package
@@ -69,10 +71,12 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - name: Install make, git, git-lfs and python3
+      # libarchive-tools for bsdtar: tools/check-dev-leak.py reads the store bundles, which are
+      # 7-zip archives that GNU tar cannot open.
+      - name: Install make, git, git-lfs, python3 and bsdtar
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends make git git-lfs python3
+          apt-get install -y --no-install-recommends make git git-lfs python3 libarchive-tools
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -87,7 +91,7 @@ jobs:
       # HOME: the image keeps the device definitions in root's home, and a container job runs
       # with another. The list goes into a variable first: piped straight into the loop, a
       # failing generator would leave the job green with nothing built.
-      - name: Build each edition for one product per device family
+      - name: Build each edition and the development build for one product per device family
         shell: bash
         env:
           HOME: /root
@@ -96,7 +100,7 @@ jobs:
           test -n "$devices" || { echo "::error::no device families resolved"; exit 1; }
           mkdir -p bin
           status=0
-          for edition in lite premium; do
+          for edition in lite premium dev; do
             while read -r family device; do
               echo "::group::$edition -- $family -- $device"
               make build EDITION="$edition" DEVICE="$device" OUTPUT="bin/$edition-$device.prg" \
@@ -120,6 +124,14 @@ jobs:
           make export EDITION=premium SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
           ls -l export/CatpawTime-*.iq export/CatpawTimePremium-*.iq
 
+      # Builds Lite, Premium and the development build for the owner's watch, then searches
+      # them and every product's binary in the two bundles above for the development build's
+      # strings; the development build is the control, which must hold them all.
+      - name: Check that nothing of the development build reaches a store build
+        env:
+          HOME: /root
+        run: make check-store SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
+
   test:
     name: unit tests (${{ matrix.edition }}, ${{ matrix.device }})
     runs-on: ubuntu-latest
@@ -127,7 +139,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: [lite, premium]
+        edition: [lite, premium, dev]
         # One product of each resolution, the owner's watch for 416 x 416.
         device: [epix2pro47mm, fr265s, epix2pro42mm, epix2pro51mm, fenix9pro51mm]
     timeout-minutes: 15

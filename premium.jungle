@@ -13,7 +13,7 @@ project.manifest = manifest-premium.xml
 base.sourcePath = $(base.sourcePath);premium/source
 
 # Appended, and this jungle last, for the reason lite.jungle gives.
-base.excludeAnnotations = $(base.excludeAnnotations);lite
+base.excludeAnnotations = $(base.excludeAnnotations);lite;dev
 
 # Premium's own resources: its application name, and anything else that differs from
 # Lite in every product. Later directories override earlier ones.

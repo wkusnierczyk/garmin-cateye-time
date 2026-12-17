@@ -77,7 +77,9 @@ releases is in [`CHANGELOG.md`](CHANGELOG.md).
 
 Catpaw Time is laid out as two store apps built from one source tree: **Catpaw Time**, Lite, the free
 edition, and **Catpaw Time Premium**, the paid one. What each offers is not decided yet; until it is,
-they differ in their names alone.
+they differ in their names alone. A third build, **Catpaw Time Dev**, is for development only: it
+switches between the two and measures the face on the watch
+([`docs/development.md`](docs/development.md#the-development-build)).
 
 ## Devices
 
@@ -90,7 +92,7 @@ epix Pro (Gen 2) 47 mm. The list, and why other screens are left out, is in
 ```bash
 git clone https://github.com/wkusnierczyk/garmin-catpaw-time.git
 cd garmin-catpaw-time
-make build       # CatpawTime.prg for the epix Pro (Gen 2) 47 mm
+make build       # the development build, CatpawTimeDev.prg, for the epix Pro (Gen 2) 47 mm
 make run         # ... and into the simulator
 make test        # the unit tests
 make sideload    # onto the watch connected over USB
