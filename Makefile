@@ -1,0 +1,283 @@
+# Adapted from Heartrate Time's: build, sim, run, test, sideload, export, the checks, clean
+# and help, for the two editions.
+#
+# CIQ_HOME and SDK_BIN are macOS defaults read from the SDK manager's own pointer, so they
+# follow whichever SDK is selected there and no version is written down here; on another
+# platform, or for a pinned SDK, pass SDK_BIN=/path/to/sdk/bin.
+## The SDK manager's directory: SDK_BIN's default, and the devices sideload knows
+CIQ_HOME ?= $(HOME)/Library/Application Support/Garmin/ConnectIQ
+# Trailing slashes are stripped in the shell: the file's format is not guaranteed, and
+# make's own text functions split on whitespace, which the macOS path contains.
+## The Connect IQ SDK's bin directory, for every target that runs the SDK locally
+SDK_BIN  ?= $(shell sed -e 's:/*$$::' "$(CIQ_HOME)/current-sdk.cfg" 2>/dev/null)/bin
+# ../garmin-keys/developer_key, beside the main checkout: resolved through git's common
+# directory, which is the main checkout's .git from any worktree, where a plain ../ would
+# point inside the repository (playbook, reference/build.md). Without git it is ../ from here.
+MAIN_CHECKOUT := $(shell d=$$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && dirname "$$d")
+## The developer key every local build signs with
+DEV_KEY  ?= $(if $(MAIN_CHECKOUT),$(MAIN_CHECKOUT),.)/../garmin-keys/developer_key
+## The product to build for, one of the manifest's
+DEVICE   ?= epix2pro47mm
+
+# Which edition: lite, the free one, or premium, the paid one. One source tree builds both.
+# The edition picks the jungle list, the manifest -- and so the application id -- and the
+# output name, so the builds never overwrite each other. Lite is the default, so a slip never
+# builds the paid one; the family's third, development build is #9.
+#
+# The edition jungle comes LAST in the list, always: it appends its exclusion to
+# base.excludeAnnotations, and a jungle layered after it that replaced the list would
+# silently drop it. See monkey.jungle.
+#
+# Taken from the command line only: EDITION is a plausible name for an environment
+# variable, and one exported in the shell would otherwise silently build another app.
+## lite, the free edition, or premium, the paid one
+EDITION ?= lite
+ifneq ($(findstring environment,$(origin EDITION)),)
+  override EDITION := lite
+endif
+ifeq ($(EDITION),lite)
+  MANIFEST := manifest.xml
+  APP := CatpawTime
+else ifeq ($(EDITION),premium)
+  MANIFEST := manifest-premium.xml
+  APP := CatpawTimePremium
+else
+  $(error EDITION must be lite or premium, not "$(EDITION)")
+endif
+JUNGLES := monkey.jungle;$(EDITION).jungle
+OUTPUT  := $(APP).prg
+# Held in a variable so that make -n does not run the sub-make.
+SUBMAKE := $(MAKE)
+# A release build embeds neither the build path nor line numbers, so two of them can be
+# compared byte for byte: check-lite does.
+## Non-empty builds the .prg without debug information, as export does
+RELEASE ?=
+
+# The store bundle export writes, named by the edition's version, read from its manifest:
+# export/CatpawTime-0.1.0.iq for Lite, export/CatpawTimePremium-0.1.0.iq for Premium. Only
+# MAJOR.MINOR.PATCH from exactly one <iq:application> start tag is taken, so the name never
+# splits in the shell; anything else reads as no version, which export refuses. Recursive,
+# so the manifest is read only when export asks for the name.
+override APP_VERSION = $(shell tr '\n\r\t' '   ' < "$(MANIFEST)" \
+  | grep -oE '<iq:application[[:space:]][^>]*>' \
+  | awk '{ tag = $$0 } END { if (NR == 1) print tag }' \
+  | sed -nE 's/.*[[:space:]]version="((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))".*/\1/p')
+# A branch build lands on the released bundle's path, the one a store upload is taken
+# from, since the name carries only the manifest's version: test an export elsewhere,
+# EXPORT_DIR=.dev/scratchpad/<x> (wkusnierczyk/garmin-matrix-time#181).
+## The directory export writes the bundle to
+EXPORT_DIR ?= export
+EXPORT = $(EXPORT_DIR)/$(APP)-$(APP_VERSION).iq
+
+# monkeyc names the .prg files inside a bundle after the bundle, so it is built as
+# <app>.iq here and renamed after, keeping the inner names <app>.prg
+# (wkusnierczyk/garmin-matrix-time#221).
+EXPORT_STAGE = $(EXPORT_DIR)/.stage/$(APP)
+
+# make sideload does not give up on a watch that is slow to show up. A watch just
+# plugged in or restarted can take tens of seconds to offer MTP: it may be absent from
+# the bus, or present as Garmin 091e:0003 rather than its MTP id, and the first MTP
+# access right after it appears can fail ("Could not read GarminDevice.xml").
+#   WAIT, EVERY     wait up to WAIT seconds for a watch to appear, looking every EVERY
+#                   seconds (tools/sideload.sh wait; WAIT=0 does not wait)
+#   TRIES, BACKOFF  attempts at each of detect and install, BACKOFF seconds before the
+#                   second, doubling after each failure (5+10+20+40+80 s by default)
+## Seconds sideload waits for a watch to appear
+WAIT    ?= 300
+## Seconds between sideload's looks for a watch
+EVERY   ?= 5
+## Attempts at detecting the watch, and at installing
+TRIES   ?= 6
+## Seconds before the second attempt, doubled each time
+BACKOFF ?= 5
+
+MONKEYC   = "$(SDK_BIN)/monkeyc"
+MONKEYDO  = "$(SDK_BIN)/monkeydo"
+CONNECTIQ = "$(SDK_BIN)/connectiq"
+
+# Fail with a readable message rather than "No such file or directory". Checked in the
+# recipes, so clean, check and help work on a machine without an SDK.
+define require_sdk
+@test -x "$(SDK_BIN)/monkeyc" || { \
+  echo "Connect IQ SDK not found at \"$(SDK_BIN)\"."; \
+  echo "Open the SDK manager and select an SDK, or override:"; \
+  echo "  make $@ SDK_BIN=/path/to/sdk/bin"; \
+  exit 1; }
+endef
+
+# Stops before monkeyc does, which answers a missing key with "Unable to load private
+# key" and its whole usage text.
+define require_key
+@test -f "$(DEV_KEY)" || { \
+  echo "No developer key at \"$(DEV_KEY)\"."; \
+  echo "Pass its path:  make $@ DEV_KEY=/path/to/developer_key"; \
+  exit 1; }
+endef
+
+# -w: warn, -y: private key, -d: device, -f: jungle files, -o: output. export packages
+# every product in the manifest (-e, no -d) and strips debug information (-r).
+BUILD_FLAGS  := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)"
+BUILD_FLAGS  += $(if $(RELEASE),-r,)
+TEST_FLAGS   := $(BUILD_FLAGS) --unit-test
+EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
+
+.PHONY: all build sim run test sideload export check check-manifests check-lite test-sideload \
+        clean help check-help
+
+## The default: build [DEVICE EDITION DEV_KEY]
+all: build
+
+## Build the .prg for DEVICE and EDITION [DEVICE EDITION DEV_KEY]
+build:
+	$(require_sdk)
+	$(require_key)
+	@echo "Building $(EDITION) for $(DEVICE)..."
+	@$(MONKEYC) $(BUILD_FLAGS) -o $(OUTPUT)
+	@echo "Build complete: $(OUTPUT)"
+
+# The simulator listens on the first free port from 1234 up, so tools/sim.sh looks on 1234 to
+# 1238 (wkusnierczyk/garmin-heartrate-time#64), and monkeydo looks there by itself. The simulator is shared with other sessions:
+# one that answers is used, whoever started it; one is started only when none answers; none is
+# ever stopped here.
+## Start the simulator unless one answers on ports 1234 to 1238
+sim:
+	$(require_sdk)
+	@tools/sim.sh start $(CONNECTIQ)
+
+## Build and load into the simulator (stays attached; Ctrl-C to stop) [DEVICE EDITION DEV_KEY]
+run: build sim
+	@$(MONKEYDO) $(OUTPUT) $(DEVICE)
+
+# monkeydo exits 1 whether the suite passes or fails, so its status carries nothing: the
+# summary line in the first column, "PASSED (passed=N, ...)", is the signal
+# (wkusnierczyk/garmin-matrix-time#23). The run is streamed through tee, so that a log's
+# timestamps time each test and a slow run does not look dead. With no (:test) functions
+# monkeydo prints nothing at all, which fails too. Each edition has its own suite: run it once
+# per EDITION, one at a time.
+## Run the (:test) functions in the simulator [DEVICE EDITION DEV_KEY]
+test:
+	$(require_sdk)
+	$(require_key)
+	@echo "Running the $(EDITION) unit tests on $(DEVICE)..."
+	@$(MONKEYC) $(TEST_FLAGS) -o test_build.prg
+	@$(SUBMAKE) --no-print-directory sim
+	@$(MONKEYDO) test_build.prg $(DEVICE) -t 2>&1 | tee test_build.log; \
+	  grep -qE '^PASSED \(' test_build.log || { echo "Unit tests did not report PASSED."; exit 1; }
+
+# The device is read off the watch rather than assumed, because a .prg built for another
+# product installs without complaint and only fails once the watch runs it. An explicit
+# DEVICE -- on the command line or in the environment, which "origin" separates from this
+# file's default -- is honoured, as in Matrix Time:
+#   - the watch is identified: DEVICE must be that product, or the run is refused;
+#   - the watch answers but cannot be identified (tools/sideload.sh detect exits 1: no
+#     GarminDevice.xml, no device definition for its part number): the build is for
+#     DEVICE, at once and unconfirmed, which is the way out those errors advertise;
+#   - no watch answers (exit 2): retried, then fatal whatever DEVICE says.
+# Without DEVICE both failures are retried with the backoff.
+## Build for the connected watch, or for DEVICE if it cannot be identified, and copy it over USB, retrying with backoff (MTP; brew install libmtp) [DEVICE EDITION DEV_KEY WAIT EVERY TRIES BACKOFF CIQ_HOME]
+sideload:
+	$(require_sdk)
+	$(require_key)
+	@tools/sideload.sh wait "$(WAIT)" "$(EVERY)" || exit 1
+	@n=1; gap=$(BACKOFF); asked=; test "$(origin DEVICE)" = file || asked="$(DEVICE)"; \
+	while :; do \
+	  watch=$$(CIQ_HOME="$(CIQ_HOME)" tools/sideload.sh detect) && rc=0 || rc=$$?; \
+	  test $$rc -ne 0 || break; \
+	  if [ $$rc -ne 2 ] && [ -n "$$asked" ]; then watch=; break; fi; \
+	  test $$n -lt $(TRIES) || { echo "The watch did not answer after $(TRIES) attempts."; exit 1; }; \
+	  echo "Detect attempt $$n of $(TRIES) failed; trying again in $${gap}s."; \
+	  sleep $$gap; n=$$((n+1)); gap=$$((gap*2)); \
+	done; \
+	if [ -z "$$watch" ]; then \
+	  watch=$$asked; \
+	  echo "Building for DEVICE=$$watch as asked; the watch could not confirm it."; \
+	elif [ -n "$$asked" ] && [ "$$watch" != "$$asked" ]; then \
+	  echo "DEVICE=$$asked was asked for, but the watch is a $$watch."; \
+	  echo "A .prg built for another product fails on the watch, not at install time,"; \
+	  echo "so this is refused. Drop DEVICE to build for the watch."; \
+	  exit 1; \
+	else \
+	  echo "Watch detected: $$watch"; \
+	fi; \
+	grep -q '<iq:product id="'"$$watch"'"/>' $(MANIFEST) || { echo "$(MANIFEST) does not list $$watch."; exit 1; }; \
+	$(SUBMAKE) --no-print-directory build DEVICE=$$watch || exit 1; \
+	n=1; gap=$(BACKOFF); \
+	until tools/sideload.sh install $(OUTPUT); do \
+	  test $$n -lt $(TRIES) || { echo "Install failed after $(TRIES) attempts."; exit 1; }; \
+	  echo "Install attempt $$n of $(TRIES) failed; trying again in $${gap}s."; \
+	  sleep $$gap; n=$$((n+1)); gap=$$((gap*2)); \
+	done
+
+# The store bundle: one signed .iq with a .prg for every product the edition's manifest
+# names, which is what the store takes. The old bundle is deleted before the build, so a
+# failed one cannot leave it at the path an upload is taken from, but after the SDK and the
+# key are found. monkeyc's progress lines are padded so the column stands still. Its exit
+# status crosses the pipe as a sentinel awk exits with (pipefail is not portable), matched
+# anywhere in a line, since monkeyc's last line may lack a newline.
+EXPORT_STATUS := __monkeyc_status__:
+
+## Build the signed .iq store bundle for EDITION [EDITION DEV_KEY EXPORT_DIR]
+export:
+	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
+	@python3 tools/check-manifests.py >/dev/null || { \
+	  echo "The manifests fail make check-manifests (an id, a drift): run it for the details."; exit 1; }
+	$(require_sdk)
+	$(require_key)
+	@rm -f "$(EXPORT)"
+	@echo "Exporting $(EXPORT) for every product in $(MANIFEST)..."
+	@rm -rf "$(EXPORT_STAGE)" && mkdir -p "$(EXPORT_STAGE)"
+	@{ $(MONKEYC) $(EXPORT_FLAGS) -o "$(EXPORT_STAGE)/$(APP).iq"; echo "$(EXPORT_STATUS)$$?"; } | awk -v s='$(EXPORT_STATUS)' '\
+	  (i = index($$0, s)) > 0 { if (i > 1) print substr($$0, 1, i - 1); \
+	    status = substr($$0, i + length(s)); fflush(); next } \
+	  $$0 ~ /^[0-9]+ OUT OF [0-9]+ DEVICES BUILT$$/ { \
+	    printf "%*d OUT OF %s DEVICES BUILT\n", length($$4), $$1, $$4; fflush(); next } \
+	  { print; fflush() } \
+	  END { exit status + 0 }'
+	@mv "$(EXPORT_STAGE)/$(APP).iq" "$(EXPORT)"
+	@echo "Export complete: $(EXPORT)"
+
+# The two manifests duplicate the product list, and everything else but the application id
+# and version. Checked rather than generated. Pure Python, no SDK.
+## Check that the two manifests agree, and that each has its own application id
+check-manifests:
+	@echo "Checking the manifests against each other..."
+	@python3 tools/check-manifests.py
+
+# Lite must build byte for byte the same with and without the Premium-only files.
+## The products check-lite compares Lite on
+DEVICES ?= $(DEVICE)
+## Check that nothing of Premium reaches the Lite build [DEVICES DEV_KEY]
+check-lite:
+	$(require_sdk)
+	$(require_key)
+	@SDK_BIN="$(SDK_BIN)" DEV_KEY="$(DEV_KEY)" tools/check-lite-invariant.sh $(DEVICES)
+
+# tools/sideload.sh's log step, played against stubs of the libmtp tools on a made-up
+# listing, so no watch is reached. Needs sh, awk and perl; no SDK.
+## Test sideload's device log step against a made-up watch
+test-sideload:
+	@echo "Testing the device log step of sideload..."
+	@python3 tools/test-sideload.py
+
+# Every check that needs no SDK, so it runs on a bare clone.
+## Run the consistency checks: the manifests, sideload's device log step, and the help
+check: check-manifests test-sideload check-help
+
+## Remove build output
+clean:
+	@rm -Rf CatpawTime*.prg CatpawTime*-settings.json test_build* *.debug.xml gen/ internal-mir/ external-mir/ export/ bin/
+	@echo "Clean complete."
+
+# The help is the "## " line above each target and ?= variable; tools/make-help.py
+# (as in Matrix Time) reads them out, with the values make passes in.
+## List the targets and the variables
+help:
+	@python3 tools/make-help.py Makefile \
+	  $(foreach v,$(shell python3 tools/make-help.py Makefile --variables),'$(v)=$(subst ','\'',$($(v)))')
+	@test -x "$(SDK_BIN)/monkeyc" || echo "No Connect IQ SDK at SDK_BIN: the targets that run the SDK locally need one."
+
+# Fails on a target in .PHONY, or a ?= variable, with no "## " line above it.
+## Check that every target and variable has help
+check-help:
+	@echo "Checking the help..."
+	@python3 tools/make-help.py Makefile --check

@@ -1,10 +1,65 @@
 # Catpaw Time
 
-A cat-themed Garmin Connect IQ watch face (working title). Seconds walk around the rim as a fading trail of paw prints, hours and minutes are two coloured paws on that trail, and two cat eyes in the centre blink as the time changes.
+A Garmin Connect IQ watch face with a cat and no digits. The seconds are a trail of paw prints walking
+round the rim and fading behind the newest one, the hour and the minute are two coloured paws on that
+trail, and two cat eyes in the centre blink as the time changes.
 
-Status: design exploration. No code yet.
+"Catpaw Time" is a working title.
 
-- [`design/DESIGN.md`](design/DESIGN.md): the design, with decisions, proposals and open questions
-- [`design/canvas/`](design/canvas/): source of the interactive mockups the design was worked out on
+> **Note**  
+> Catpaw Time is part of a [collection of unconventional Garmin watch faces](https://github.com/wkusnierczyk/garmin-watch-faces), where it is tracked as [`wkusnierczyk/garmin-watch-faces#59`](https://github.com/wkusnierczyk/garmin-watch-faces/issues/59). It has been developed for fun, as a proof of concept, and as a learning experience.
+> It is shared _as is_ as an open source project, with no commitment to long term maintenance and further feature development.
+>
+> Please use [issues](https://github.com/wkusnierczyk/garmin-catpaw-time/issues) to provide bug reports, feature requests or any other comments.
+>
+> All feedback is wholeheartedly welcome.
 
-Target device for the first version: epix 2 Pro 47 mm (AMOLED, 416 × 416 px).
+## Contents
+
+* [Status](#status)
+* [Editions](#editions)
+* [Devices](#devices)
+* [Build, test, deploy](#build-test-deploy)
+* [Design](#design)
+* [Licence](#licence)
+
+## Status
+
+In development towards 0.1.0, the first release. Not in the Connect IQ store yet. What changes between
+releases is in [`CHANGELOG.md`](CHANGELOG.md).
+
+## Editions
+
+Catpaw Time is laid out as two store apps built from one source tree: **Catpaw Time**, Lite, the free
+edition, and **Catpaw Time Premium**, the paid one. What each offers is not decided yet; until it is,
+they differ in their names alone.
+
+## Devices
+
+Garmin watches with a round AMOLED screen and Connect IQ 5.0 or newer. The face was designed on an
+epix Pro (Gen 2) 47 mm. The list, and why other screens are left out, is in
+[`docs/devices.md`](docs/devices.md).
+
+## Build, test, deploy
+
+```bash
+git clone https://github.com/wkusnierczyk/garmin-catpaw-time.git
+cd garmin-catpaw-time
+make build       # CatpawTime.prg for the epix Pro (Gen 2) 47 mm
+make run         # ... and into the simulator
+make test        # the unit tests
+make sideload    # onto the watch connected over USB
+make help        # every target and variable
+```
+
+You need [Git LFS](https://git-lfs.com/) before cloning, the Connect IQ SDK and a developer key. The
+details are in [`docs/development.md`](docs/development.md).
+
+## Design
+
+* [`design/DESIGN.md`](design/DESIGN.md): the design, with decisions, proposals and open questions
+* [`design/canvas/`](design/canvas/): source of the interactive mockups the design was worked out on
+
+## Licence
+
+[MIT](LICENSE).

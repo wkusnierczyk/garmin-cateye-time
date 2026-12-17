@@ -1,0 +1,4 @@
+<strings>
+    <!-- Lite's name; Premium's is in premium/resources-base/strings/strings.xml. -->
+    <string id="AppName">Catpaw Time</string>
+</strings>

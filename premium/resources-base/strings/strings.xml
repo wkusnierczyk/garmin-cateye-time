@@ -1,0 +1,4 @@
+<strings>
+    <!-- Overrides Lite's AppName, so that the two editions can be told apart on the watch. -->
+    <string id="AppName">Catpaw Time Premium</string>
+</strings>
