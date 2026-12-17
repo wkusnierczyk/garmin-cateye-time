@@ -25,6 +25,7 @@ STRINGS = 'resources/strings/strings.xml'
 SETTINGS = 'source/Settings.mc'
 EYES = 'source/Eyes.mc'
 DESIGN = 'design/DESIGN.md'
+ARTWORK = 'tools/make-artwork.py'
 # Storage with no setting: it keeps the property table there.
 MARKER = 'settingsSchema'
 
@@ -120,7 +121,32 @@ palette = dict(zip((n.strip() for n in names.split('|')), (c.strip(' `') for c i
 palette.pop('', None)
 ok([c.replace('0x', '#') for c in table('PALETTE')] == [palette.get(n.removeprefix('Colour')) for n in values['hourColour']],
    f"PALETTE must be the colours the values name, as {DESIGN} has them")
-ok(re.findall(r'Rez\.Drawables\.(Iris\w+)Left', eyes) == values['irisColour'], f"{EYES} must load the irises irisColour's values name")
+pairs = re.findall(r'\[Rez\.Drawables\.(Iris\w+)Left,\s*Rez\.Drawables\.(Iris\w+)Right\]', eyes)
+ok([left for left, _ in pairs] == values['irisColour'], f"{EYES} must load the irises irisColour's values name")
+ok(all(left == right for left, right in pairs), f"{EYES} must load each iris colour for both eyes")
+
+
+def enum(name):
+    """The names of one of Eyes' enums, checked to number them 0, 1, 2, ..."""
+    body = re.search(rf'enum {name} \{{(.*?)\}}', eyes, re.S).group(1)
+    entries = re.findall(r'(\w+) = (\d+)', body)
+    ok([int(n) for _, n in entries] == list(range(len(entries))), f"{EYES}: {name} must number its values from 0 up")
+    return [n for n, _ in entries]
+
+
+# The pupil setting's index is an Eyes.Pupil, which is the glyph's shape (Eyes.glyph): its names
+# must follow the menu's, and the font's shapes design/DESIGN.md §5.4's, in the same order.
+ok(enum('Pupil') == ['SLIT', 'NARROW', 'MEDIUM', 'ROUND'] and
+   values['pupil'] == ['PupilSlit', 'PupilNarrow', 'PupilMedium', 'PupilWide'],
+   f"{EYES}'s Pupil must follow the pupil setting's values: Slit, Narrow, Medium, Wide (round)")
+section = re.search(r'### 5\.4 Pupil(.*?)\n###? ', open(DESIGN, encoding='utf-8').read(), re.S).group(1)
+designed = re.findall(r'\n\| (\w+)[^|]*\| (?:lens, w = ([\d.]+)|(round))', section)
+artwork = open(ARTWORK, encoding='utf-8').read()
+widths = re.search(r'PUPIL_WIDTHS = \(([^)]*)\)', artwork).group(1).replace(' ', '').split(',')
+ok('[outline(lens(w)) for w in PUPIL_WIDTHS] + [ellipse(' in artwork and
+   [name for name, _, _ in designed] == [n.removeprefix('Pupil') for n in values['pupil']] and
+   [w or r for _, w, r in designed] == widths + ['round'],
+   f"{ARTWORK}'s pupils must be {DESIGN} §5.4's, in the pupil setting's order")
 ok(re.findall(r'Rez\.Fonts\.Lids(\w+)', eyes) == [n.removeprefix('Eyes') for n in values['eyeOpenness']],
    f"{EYES} must load the lids eyeOpenness's values name")
 
