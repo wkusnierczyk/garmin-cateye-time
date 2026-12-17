@@ -108,22 +108,49 @@ def table(name):
     return [entry.strip() for entry in body.split(',')]
 
 
+# What the user reads, by string id: a value is judged by its text, not by its id's name.
+text = {s.get('id'): (s.text or '').strip() for s in ET.parse(STRINGS).getroot().findall('string')}
+design = open(DESIGN, encoding='utf-8').read()
+artwork = open(ARTWORK, encoding='utf-8').read()
+
+
+def shown(ids):
+    return [text.get(i) for i in ids]
+
+
 def seconds(name):
-    return '0' if name == 'BlinkOff' else re.sub(r'\D', '', name)
+    """The seconds a value's text names, '0' for Off."""
+    return '0' if text.get(name) == 'Off' else re.sub(r'\D', '', text.get(name, ''))
 
 
-ok(table('TRAILS') == [seconds(n) for n in values['trailLength']], "TRAILS must be the seconds trailLength's values name")
-ok(table('CASUALS') == [seconds(n) for n in values['casualBlink']], "CASUALS must be the seconds casualBlink's values name")
-lids = {'BlinkHalf': 'Blink.HALF', 'BlinkFull': 'Blink.SHUT', 'BlinkOff': 'Blink.OPEN'}
-ok(table('LAPS') == [lids[n] for n in values['lapBlink']], "LAPS must be the lids lapBlink's values name")
-names, codes = re.search(r'\n\|( Cream \|.*)\n\|[:|-]+\n\|(.*)\n', open(DESIGN, encoding='utf-8').read()).groups()
+def section(heading):
+    return re.search(rf'### {re.escape(heading)}(.*?)\n#', design, re.S).group(1)
+
+
+def number(n):
+    return float(n.replace('\u2212', '-'))
+
+
+ok(table('TRAILS') == [seconds(n) for n in values['trailLength']], "TRAILS must be the seconds trailLength's values say")
+ok(table('CASUALS') == [seconds(n) for n in values['casualBlink']], "CASUALS must be the seconds casualBlink's values say")
+lids = {'Half': 'Blink.HALF', 'Full': 'Blink.SHUT', 'Off': 'Blink.OPEN'}
+ok(table('LAPS') == [lids.get(t) for t in shown(values['lapBlink'])], "LAPS must be the lids lapBlink's values say")
+names, codes = re.search(r'\n\|( Cream \|.*)\n\|[:|-]+\n\|(.*)\n', design).groups()
 palette = dict(zip((n.strip() for n in names.split('|')), (c.strip(' `') for c in codes.split('|'))))
 palette.pop('', None)
-ok([c.replace('0x', '#') for c in table('PALETTE')] == [palette.get(n.removeprefix('Colour')) for n in values['hourColour']],
-   f"PALETTE must be the colours the values name, as {DESIGN} has them")
-pairs = re.findall(r'\[Rez\.Drawables\.(Iris\w+)Left,\s*Rez\.Drawables\.(Iris\w+)Right\]', eyes)
-ok([left for left, _ in pairs] == values['irisColour'], f"{EYES} must load the irises irisColour's values name")
+ok([c.replace('0x', '#') for c in table('PALETTE')] == [palette.get(t) for t in shown(values['hourColour'])],
+   f"PALETTE must be the colours the values say, as {DESIGN} has them")
+
+# The irises: Eyes loads one pair of bitmaps per value, which make-artwork.py draws from IRISES in
+# the colours of DESIGN.md §5.5.
+pairs = re.findall(r'\[Rez\.Drawables\.Iris(\w+)Left,\s*Rez\.Drawables\.Iris(\w+)Right\]', eyes)
+ok([left for left, _ in pairs] == shown(values['irisColour']), f"{EYES} must load the irises irisColour's values say")
 ok(all(left == right for left, right in pairs), f"{EYES} must load each iris colour for both eyes")
+drawn = dict(re.findall(r"\('(\w+)', \(('#\w+', '#\w+', '#\w+')\)\)", artwork))
+designed = {n: ', '.join(f"'{c}'" for c in re.findall(r'`(#\w+)`', rest))
+            for n, rest in re.findall(r'\n  - (\w+)[^`]*(.*)', section('5.5 Iris'))}
+ok(drawn == designed and set(drawn) >= {left for left, _ in pairs},
+   f"{ARTWORK}'s IRISES must be {DESIGN} §5.5's colours")
 
 
 def enum(name):
@@ -135,20 +162,27 @@ def enum(name):
 
 
 # The pupil setting's index is an Eyes.Pupil, which is the glyph's shape (Eyes.glyph): its names
-# must follow the menu's, and the font's shapes design/DESIGN.md §5.4's, in the same order.
-ok(enum('Pupil') == ['SLIT', 'NARROW', 'MEDIUM', 'ROUND'] and
-   values['pupil'] == ['PupilSlit', 'PupilNarrow', 'PupilMedium', 'PupilWide'],
+# must follow the menu's, and the font's shapes DESIGN.md §5.4's, in the same order.
+pupils = shown(values['pupil'])
+ok(enum('Pupil') == ['SLIT', 'NARROW', 'MEDIUM', 'ROUND'] and pupils == ['Slit', 'Narrow', 'Medium', 'Wide'],
    f"{EYES}'s Pupil must follow the pupil setting's values: Slit, Narrow, Medium, Wide (round)")
-section = re.search(r'### 5\.4 Pupil(.*?)\n###? ', open(DESIGN, encoding='utf-8').read(), re.S).group(1)
-designed = re.findall(r'\n\| (\w+)[^|]*\| (?:lens, w = ([\d.]+)|(round))', section)
-artwork = open(ARTWORK, encoding='utf-8').read()
-widths = re.search(r'PUPIL_WIDTHS = \(([^)]*)\)', artwork).group(1).replace(' ', '').split(',')
+rows = re.findall(r'\n\| (\w+)[^|]*\| (?:lens, w = ([\d.]+)|round, radius (\d+), centre \(([^,]+), ([^)]+)\))',
+                  section('5.4 Pupil'))
+widths = [float(w) for w in re.search(r'PUPIL_WIDTHS = \(([^)]*)\)', artwork).group(1).split(',')]
+x, y, r = (number(n) for n in re.search(r'PUPIL_ROUND = \(([^)]*)\)', artwork).group(1).split(','))
 ok('[outline(lens(w)) for w in PUPIL_WIDTHS] + [ellipse(' in artwork and
-   [name for name, _, _ in designed] == [n.removeprefix('Pupil') for n in values['pupil']] and
-   [w or r for _, w, r in designed] == widths + ['round'],
+   [row[0] for row in rows] == pupils and
+   [float(w) for _, w, *_ in rows[:-1]] == widths and
+   [number(n) for n in rows[-1][3:]] + [number(rows[-1][2])] == [x, y, r],
    f"{ARTWORK}'s pupils must be {DESIGN} §5.4's, in the pupil setting's order")
-ok(re.findall(r'Rez\.Fonts\.Lids(\w+)', eyes) == [n.removeprefix('Eyes') for n in values['eyeOpenness']],
-   f"{EYES} must load the lids eyeOpenness's values name")
+
+# The openness: Eyes loads one font of lids per value, which make-artwork.py draws from OPENNESS at
+# DESIGN.md §5.3's scales.
+fonts = re.findall(r'Rez\.Fonts\.Lids(\w+)', eyes)
+ok(fonts == [t.split()[0] for t in shown(values['eyeOpenness'])], f"{EYES} must load the lids eyeOpenness's values say")
+scales = {n: float(s) for n, s in re.findall(r'\n\| (\w+)[^|]*\| ([\d.]+) \|', section('5.3 Openness'))}
+opened = {n: float(s) for n, s in re.findall(r"\('(\w+)', ([\d.]+)\)", re.search(r'OPENNESS = (.*)', artwork).group(1))}
+ok(opened == scales and set(opened) >= set(fonts), f"{ARTWORK}'s OPENNESS must be {DESIGN} §5.3's scales")
 
 print(f"\n{'ALL CONSISTENT' if not fail else f'{len(fail)} PROBLEM(S)'}\n")
 sys.exit(1 if fail else 0)
