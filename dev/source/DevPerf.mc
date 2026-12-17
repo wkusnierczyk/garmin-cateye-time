@@ -37,22 +37,30 @@ module DevPerf {
         return new [LENGTH]b;
     }
 
-    // Histogram h's bytes alone, SIZE of them: what Dev stores as one value.
-    function part(perf as ByteArray, h as Number) as ByteArray {
-        return perf.slice(h * SIZE, (h + 1) * SIZE);
+    // Histogram h's bytes, SIZE of them, then the save's generation in 4: what Dev stores as one
+    // value, PART bytes.
+    enum { PART = 192 }
+
+    function part(perf as ByteArray, h as Number, generation as Number) as ByteArray {
+        var out = perf.slice(h * SIZE, (h + 1) * SIZE);
+        out.addAll(new [4]b);
+        set(out, SIZE, 4, generation);
+        return out;
     }
 
-    // The histograms from their parts, or null unless there are HISTS of SIZE bytes each.
-    function join(parts as Array<ByteArray>) as ByteArray? {
+    // The histograms from their parts, or null unless there are HISTS of PART bytes each, every
+    // one of the given generation: a save cut short leaves parts of two.
+    function join(parts as Array<ByteArray>, generation as Number) as ByteArray? {
         if (parts.size() != HISTS) {
             return null;
         }
         var perf = []b;
         for (var h = 0; h < HISTS; h++) {
-            if (parts[h].size() != SIZE) {
+            var part = parts[h];
+            if (part.size() != PART || get(part, SIZE, 4) != generation) {
                 return null;
             }
-            perf.addAll(parts[h]);
+            perf.addAll(part.slice(0, SIZE));
         }
         return perf;
     }

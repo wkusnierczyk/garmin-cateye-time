@@ -77,7 +77,8 @@ class DevPerfTest {
         return true;
     }
 
-    // Each histogram is stored as a value of its own, SIZE bytes, and joined back whole.
+    // Each histogram is stored as a value of its own, PART bytes with the save's generation, and
+    // joined back whole only when every part is of the generation asked for.
     (:test)
     static function thePartsJoinBackWhole(logger as Test.Logger) as Boolean {
         var perf = DevPerf.empty();
@@ -88,19 +89,22 @@ class DevPerfTest {
         }
         var parts = [] as Array<ByteArray>;
         for (var h = 0; h < DevPerf.HISTS; h++) {
-            var part = DevPerf.part(perf, h);
-            Test.assertEqual(part.size(), DevPerf.SIZE);
+            var part = DevPerf.part(perf, h, 7);
+            Test.assertEqual(part.size(), DevPerf.PART);
             Test.assertMessage(part.size() <= 372, "a stored value is at most a 372-byte page");
             parts.add(part);
         }
-        var joined = DevPerf.join(parts) as ByteArray;
+        var joined = DevPerf.join(parts, 7) as ByteArray;
         Test.assertEqual(joined.size(), DevPerf.LENGTH);
         for (var i = 0; i < DevPerf.LENGTH; i++) {
             Test.assertEqual(joined[i], perf[i]);
         }
-        Test.assert(DevPerf.join(parts.slice(0, DevPerf.HISTS - 1)) == null);
-        parts[1] = parts[1].slice(0, DevPerf.SIZE - 1);
-        Test.assert(DevPerf.join(parts) == null);
+        Test.assert(DevPerf.join(parts, 8) == null);
+        Test.assert(DevPerf.join(parts.slice(0, DevPerf.HISTS - 1), 7) == null);
+        parts[2] = DevPerf.part(perf, 2, 6);
+        Test.assert(DevPerf.join(parts, 7) == null);
+        parts[2] = parts[1].slice(0, DevPerf.PART - 1);
+        Test.assert(DevPerf.join(parts, 7) == null);
         return true;
     }
 

@@ -78,6 +78,34 @@ class DevTest {
         return true;
     }
 
+    // A save cut short after its first value, as the memory margin can: the stored state is the
+    // earlier save's, the first histogram the new one's, and the two are not taken together.
+    (:test)
+    static function aSaveCutShortIsNotRead(logger as Test.Logger) as Boolean {
+        var was = Dev.state;
+        var wasPerf = Dev.perf;
+        try {
+            Dev.perf = DevPerf.empty();
+            Dev.state = Dev.fresh(111, 500);
+            Dev.save();
+            Test.assertMessage(Dev.load(), "a whole save loads");
+            DevPerf.add(Dev.perf, DevPerf.AWAKE, 99);
+            Dev.state[Dev.SINCE] = 222;
+            Dev.store(1);
+            Dev.state = Dev.fresh(0, 0);
+            Test.assertMessage(!Dev.load(), "a save cut short does not load");
+            Test.assertEqual(Dev.state[Dev.SINCE], 0);
+            Dev.state = Dev.fresh(333, 500);
+            Dev.save();
+            Test.assertMessage(Dev.load(), "the next whole save loads");
+            Test.assertEqual(Dev.state[Dev.SINCE], 333);
+        } finally {
+            Dev.state = was;
+            Dev.perf = wasPerf;
+        }
+        return true;
+    }
+
     // Down by whole percents, as the watch reads it: never charged.
     (:test)
     static function aDischargeIsNeverACharge(logger as Test.Logger) as Boolean {
