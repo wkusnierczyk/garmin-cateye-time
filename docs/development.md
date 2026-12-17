@@ -63,8 +63,9 @@ measure the face on the watch, which no store build carries.
 * **The switch.** *Edition* in the face's menu on the watch (*Customize*), or *Premium edition* on the
   phone. Code that differs between the editions asks `Edition.isPremium()` at run time, so the switch
   reaches it; today the editions differ in their names alone.
-* **The label.** While awake, the face shows `DEV LITE` or `DEV PREMIUM` small under the nose, so that
-  the build running and its edition can be told at a glance. The always-on scene is the store builds'.
+* **No label.** The face looks as the store builds' do, awake and in always-on: a label under the
+  nose disturbed it on the wrist. The face list names the build *Catpaw Time Dev*, and *Edition* in
+  its menu shows the edition it runs as.
 * **The measurements.** Every update is timed and counted, by kind: awake, always-on, display off, and
   the one that makes the scene (the first after a start or a change of the settings). Besides: the
   wakes, the settings changed, the app's starts, the battery, and the least free memory after an
