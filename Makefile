@@ -308,15 +308,26 @@ check-manifests:
 # member of each bundle in EXPORT_DIR, for the development build's strings, ids and names, which
 # it reads from dev/. Pure Python: it checks what is built and says what is not, so on a bare
 # clone (make check) it checks the jungles and the sources alone.
+#
+# Both read the three programs by their names in BUILD_DIR, as build writes them there. An OUTPUT
+# from the command line would name one file for all three, and leave the check reading other,
+# possibly stale, programs: it is refused.
 LEAK_DIRS = --build-dir "$(or $(BUILD_DIR),.)" --export-dir "$(EXPORT_DIR)"
+define refuse_output
+@test "$(origin OUTPUT)" = file || { \
+  echo "make $@ reads CatpawTime.prg, CatpawTimePremium.prg and CatpawTimeDev.prg from BUILD_DIR,"; \
+  echo "so it takes no OUTPUT: name their directory with BUILD_DIR."; exit 1; }
+endef
 ## Check the jungles' exclusions and the sources, and that no store build in BUILD_DIR or bundle in EXPORT_DIR holds anything of the development build [BUILD_DIR EXPORT_DIR]
 check-dev-leak:
+	$(refuse_output)
 	@echo "Checking the store builds for the development build..."
 	@python3 tools/check-dev-leak.py $(LEAK_DIRS)
 
 # The same check with the three builds made first, so that none is missing or stale.
 ## Build Lite, Premium and the development build for DEVICE, then check that no store build, nor a bundle in EXPORT_DIR, holds anything of the development build [DEVICE DEV_KEY BUILD_DIR EXPORT_DIR]
 check-store:
+	$(refuse_output)
 	@$(SUBMAKE) --no-print-directory build EDITION=lite
 	@$(SUBMAKE) --no-print-directory build EDITION=premium
 	@$(SUBMAKE) --no-print-directory build EDITION=dev
