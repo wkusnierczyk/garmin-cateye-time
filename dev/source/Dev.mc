@@ -54,8 +54,10 @@ module Dev {
     // The free memory each write needs, in bytes: Heartrate Time's, which skips below it.
     enum { MARGIN = 8192 }
     // How far above the lowest reading since the reset the battery must be to have been charged,
-    // in tenths of a percent: the watch reads whole percents, and a discharge never rises.
-    enum { CHARGE = 10 }
+    // in tenths of a percent: well above a reading's bounce of a percent or two, and less than any
+    // charge worth the name. Or the watch says it is charging (System.Stats.charging), which a
+    // face seldom sees, since a cable stops it.
+    enum { CHARGE = 50 }
 
     var perf as ByteArray = DevPerf.empty();
     var state as Array<Number> = [0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0] as Array<Number>;
@@ -125,7 +127,8 @@ module Dev {
 
     // Once a minute: the battery, and the save and the summary when they are due.
     function minute(now as Number) as Void {
-        reading(batteryTenths());
+        var stats = System.getSystemStats();
+        reading((stats.battery * 10).toNumber(), stats.charging);
         if (now - _logged >= LOG_MINUTES * 60000) {
             _logged = now;
             summary();
@@ -192,12 +195,12 @@ module Dev {
     // A reading of the battery, in tenths of a percent. A charge is remembered until the next
     // reset, so that a battery back below where it was charged still reads as charged: its drop
     // since the reset is then no discharge rate. Kept in the state, which is stored with the rest.
-    function reading(battery as Number) as Void {
+    function reading(battery as Number, charging as Boolean) as Void {
         state[BATTERY_NOW] = battery;
         if (battery < state[BATTERY_LOW]) {
             state[BATTERY_LOW] = battery;
         }
-        if (state[CHARGED] == 0 && battery >= state[BATTERY_LOW] + CHARGE) {
+        if (state[CHARGED] == 0 && (charging || battery >= state[BATTERY_LOW] + CHARGE)) {
             state[CHARGED] = 1;
             log("charged " + percent(state[BATTERY_LOW]) + ">" + percent(battery));
         }
