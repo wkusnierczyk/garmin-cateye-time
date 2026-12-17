@@ -36,14 +36,18 @@ module Dev {
         STARTS,         // the app's starts
         FREE_LEAST,     // the least free memory after an update that drew, in bytes; -1 for none yet
         MEMORY,         // the memory the app has, in bytes
+        CHARGED,        // 1 once the battery was charged since the reset, else 0
         STATE
     }
 
     // Every update counts; these are on the timer, in minutes.
     enum { SAVE_MINUTES = 10, LOG_MINUTES = 120 }
+    // How far above the lowest reading since the reset the battery must be to have been charged,
+    // in tenths of a percent: the watch reads whole percents, and a discharge never rises.
+    enum { CHARGE = 10 }
 
     var perf as ByteArray = DevPerf.empty();
-    var state as Array<Number> = [0, 0, 0, 0, 0, 0, 0, -1, 0] as Array<Number>;
+    var state as Array<Number> = [0, 0, 0, 0, 0, 0, 0, -1, 0, 0] as Array<Number>;
     // System.getTimer at the last minute's work, the last save and the last summary.
     var _minute as Number = 0;
     var _saved as Number = 0;
@@ -91,7 +95,7 @@ module Dev {
     }
 
     function fresh(since as Number, battery as Number) as Array<Number> {
-        return [since, battery, battery, battery, 0, 0, 0, -1, 0] as Array<Number>;
+        return [since, battery, battery, battery, 0, 0, 0, -1, 0, 0] as Array<Number>;
     }
 
     // An update of `kind` (DevPerf) that took `ms`.
@@ -121,11 +125,7 @@ module Dev {
 
     // Once a minute: the battery, and the save and the summary when they are due.
     function minute(now as Number) as Void {
-        var battery = batteryTenths();
-        state[BATTERY_NOW] = battery;
-        if (battery < state[BATTERY_LOW]) {
-            state[BATTERY_LOW] = battery;
-        }
+        reading(batteryTenths());
         if (now - _logged >= LOG_MINUTES * 60000) {
             _logged = now;
             summary();
@@ -151,9 +151,23 @@ module Dev {
         return seconds > 0 ? seconds / 360 : 0;
     }
 
-    // Whether the battery was charged since the reset: it is a percent or more above the lowest.
+    // A reading of the battery, in tenths of a percent. A charge is remembered until the next
+    // reset, so that a battery back below where it was charged still reads as charged: its drop
+    // since the reset is then no discharge rate. Kept in the state, which is stored with the rest.
+    function reading(battery as Number) as Void {
+        state[BATTERY_NOW] = battery;
+        if (battery < state[BATTERY_LOW]) {
+            state[BATTERY_LOW] = battery;
+        }
+        if (state[CHARGED] == 0 && battery >= state[BATTERY_LOW] + CHARGE) {
+            state[CHARGED] = 1;
+            log("charged " + percent(state[BATTERY_LOW]) + ">" + percent(battery));
+        }
+    }
+
+    // Whether the battery was charged since the reset.
     function charged() as Boolean {
-        return state[BATTERY_NOW] >= state[BATTERY_LOW] + 10;
+        return state[CHARGED] == 1;
     }
 
     // One histogram as the log and the screens show it: n/p50/p95/max/mean, in milliseconds.

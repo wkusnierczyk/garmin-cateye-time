@@ -105,12 +105,14 @@ CTD 12-17 08:05 reset Lite
 CTD 12-17 08:05 start Lite 96.5%
 CTD 12-17 10:05 P h=2.0 aw=1530/39/47/88/31 lo=6900/3/3/12/2 off=0/0/0/0/0 bld=2/223/223/240/231 wk=41 bat=96.5>94.1 free=74512
 CTD 12-17 10:12 settings Premium
+CTD 12-17 13:40 charged 71.0>72.0
 CTD 12-17 18:40 stop
 ```
 
 A summary gives the hours since the reset, then each kind (`aw` awake, `lo` always-on, `off` the
 display off, `bld` the scene made) as count/median/95th percentile/largest/mean in ms, the wakes,
-the battery at the reset and now (`c` after it when it was charged since), and the least free memory
+the battery at the reset and now (`c` after it when it was charged since the reset, which a
+`charged` line, the lowest reading and the first a percent above it, also marks once), and the least free memory
 in bytes. Connecting the cable stops the face, so the last lines are its stop. Pull `.TXT` and `.BAK`
 with `mtp-files` and `mtp-getfile <id> <name>`.
 
