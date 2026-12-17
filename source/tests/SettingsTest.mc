@@ -1,0 +1,95 @@
+using Toybox.Application;
+using Toybox.Test;
+
+import Toybox.Lang;
+
+
+(:test)
+class SettingsTest {
+
+    private static function defaults() as Array<Number> {
+        var options = Options.all();
+        var chosen = [] as Array<Number>;
+        for (var i = 0; i < options.size(); i++) {
+            chosen.add(options[i].fallback);
+        }
+        return chosen;
+    }
+
+    // design/DESIGN.md §11's defaults, by what they mean to the face.
+    (:test)
+    static function theDefaultsAreTheDesigns(logger as Test.Logger) as Boolean {
+        var settings = new Settings(defaults());
+        Test.assertEqual(settings.trail, 60);
+        Test.assertEqual(settings.ring, false);
+        Test.assertEqual(settings.hourColour, 0xFE0101);
+        Test.assertEqual(settings.minuteColour, 0xFF8F5F);
+        Test.assertEqual(settings.trailColour, 0xE9DCCB);
+        Test.assertEqual(settings.leaderColour, 0xE9DCCB);
+        Test.assertEqual(settings.iris, Eyes.GREEN);
+        Test.assertEqual(settings.openness, Eyes.WIDE_OPEN);
+        Test.assertEqual(settings.pupil, Eyes.MEDIUM);
+        Test.assertEqual(settings.lapBlink, Blink.HALF);
+        Test.assertEqual(settings.casualBlink, 10);
+        Test.assertEqual(settings.ticks, true);
+        Test.assertEqual(settings.nose, true);
+        return true;
+    }
+
+    // A value a setting offers and the face has no meaning for would be an index past an end.
+    (:test)
+    static function everyValueOfEverySettingMeansSomething(logger as Test.Logger) as Boolean {
+        var options = Options.all();
+        for (var i = 0; i < options.size(); i++) {
+            for (var value = 0; value < options[i].values.size(); value++) {
+                var chosen = defaults();
+                chosen[i] = value;
+                new Settings(chosen);
+            }
+        }
+        Test.assertEqual(Options.colours().size(), Settings.PALETTE.size());
+        return true;
+    }
+
+    (:test)
+    static function theNewestPrintTakesTheTrailsColourUnlessGivenOne(logger as Test.Logger) as Boolean {
+        var chosen = defaults();
+        chosen[4] = 7;
+        Test.assertEqual(new Settings(chosen).leaderColour, 0x9FD3E6);
+        chosen[5] = 2;
+        Test.assertEqual(new Settings(chosen).leaderColour, 0xFE0101);
+        return true;
+    }
+
+    (:test)
+    static function steppingGoesRoundToTheFirstValue(logger as Test.Logger) as Boolean {
+        var options = Options.all();
+        for (var i = 0; i < options.size(); i++) {
+            Test.assertEqual(options[i].after(0), 1);
+            Test.assertEqual(options[i].after(options[i].values.size() - 1), 0);
+        }
+        return true;
+    }
+
+    // Each row steps its own property, shows the new value, and comes round to the first.
+    (:test)
+    static function theMenuStepsEverySettingRound(logger as Test.Logger) as Boolean {
+        var menu = new SettingsMenu();
+        var options = Options.all();
+        for (var i = 0; i < options.size(); i++) {
+            var option = options[i];
+            var before = option.read();
+            for (var n = 1; n <= option.values.size(); n++) {
+                menu.step(option.key);
+                menu.refresh();
+                var now = (before + n) % option.values.size();
+                Test.assertEqualMessage(option.read(), now, option.key + " after " + n + " steps");
+                var item = menu.getItem(i);
+                Test.assertMessage(item != null && (item.getSubLabel() as String).equals(
+                    Application.loadResource(option.values[now]) as String), option.key + " shows its value");
+            }
+        }
+        return true;
+    }
+
+}

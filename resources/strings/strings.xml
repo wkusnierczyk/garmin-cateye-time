@@ -1,4 +1,56 @@
 <strings>
     <!-- Lite's name; Premium's is in premium/resources-base/strings/strings.xml. -->
     <string id="AppName">Catpaw Time</string>
+
+    <!-- The settings' names and values, on the phone (settings/settings.xml) and on the watch
+         (source/Options.mc). -->
+    <string id="SettingTrailLength">Trail length</string>
+    <string id="SettingTimeMarks">Hour and minute</string>
+    <string id="SettingHourColour">Hour colour</string>
+    <string id="SettingMinuteColour">Minute colour</string>
+    <string id="SettingTrailColour">Trail colour</string>
+    <string id="SettingLeaderColour">Newest print</string>
+    <string id="SettingIrisColour">Eye colour</string>
+    <string id="SettingEyeOpenness">Eyes</string>
+    <string id="SettingPupil">Pupils</string>
+    <string id="SettingLapBlink">Minute and hour blink</string>
+    <string id="SettingCasualBlink">Casual blink</string>
+    <string id="SettingTicks">5-second dots</string>
+    <string id="SettingNose">Nose</string>
+    <string id="Seconds15">15 s</string>
+    <string id="Seconds30">30 s</string>
+    <string id="Seconds45">45 s</string>
+    <string id="Seconds60">60 s</string>
+    <string id="MarksTrail">On the trail</string>
+    <string id="MarksRing">Inner ring</string>
+    <string id="ColourCream">Cream</string>
+    <string id="ColourRed">Red</string>
+    <string id="ColourCoral">Coral</string>
+    <string id="ColourAmber">Amber</string>
+    <string id="ColourRose">Rose</string>
+    <string id="ColourPink">Pink</string>
+    <string id="ColourMint">Mint</string>
+    <string id="ColourSky">Sky</string>
+    <string id="LeaderTrail">As the trail</string>
+    <string id="IrisAmber">Amber</string>
+    <string id="IrisGreen">Green</string>
+    <string id="IrisBlue">Blue</string>
+    <string id="EyesSleepy">Sleepy</string>
+    <string id="EyesRelaxed">Relaxed</string>
+    <string id="EyesAlert">Alert</string>
+    <string id="EyesWide">Wide open</string>
+    <string id="PupilSlit">Slit</string>
+    <string id="PupilNarrow">Narrow</string>
+    <string id="PupilMedium">Medium</string>
+    <string id="PupilWide">Wide</string>
+    <string id="BlinkHalf">Half</string>
+    <string id="BlinkFull">Full</string>
+    <string id="BlinkOff">Off</string>
+    <string id="Every3">About every 3 s</string>
+    <string id="Every6">About every 6 s</string>
+    <string id="Every10">About every 10 s</string>
+    <string id="Every20">About every 20 s</string>
+    <string id="Every30">About every 30 s</string>
+    <string id="On">On</string>
+    <string id="Off">Off</string>
 </strings>

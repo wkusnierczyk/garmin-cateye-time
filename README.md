@@ -17,6 +17,7 @@ trail, and two cat eyes in the centre blink as the time changes.
 ## Contents
 
 * [The face](#the-face)
+* [Settings](#settings)
 * [Status](#status)
 * [Editions](#editions)
 * [Devices](#devices)
@@ -28,8 +29,8 @@ trail, and two cat eyes in the centre blink as the time changes.
 
 There are no digits. Read it like an analog watch:
 
-* the **hour** is the large red paw just inside the trail, which moves a step every 12 minutes;
-* the **minute** is the large orange paw just outside it;
+* the **hour** is the large paw, red unless you change it, just inside the trail, which moves a step every 12 minutes;
+* the **minute** is the large paw, coral unless you change it, just outside it;
 * the **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
   the oldest, a minute old, is gone. Small dots mark every fifth second, with a larger one at 12.
 
@@ -37,6 +38,30 @@ The **eyes** blink with the time. The right one half closes as a minute begins, 
 begins, and both shut for a second now and then, as a cat's do.
 
 On watches with the always-on display set, the screen is dark between glances for now.
+
+## Settings
+
+Every setting is on the watch, in the face's *Customize* menu, and on the phone, in the Connect IQ app.
+On the watch, select steps a setting to its next value.
+
+| Setting | Values | Default |
+|:--|:--|:--|
+| Trail length | 15, 30, 45 or 60 s | 60 s |
+| Hour and minute | on the trail, inner ring | on the trail |
+| Hour colour | cream, red, coral, amber, rose, pink, mint, sky | red |
+| Minute colour | the same | coral |
+| Trail colour | the same | cream |
+| Newest print | as the trail, or any of the same | as the trail |
+| Eye colour | amber, green, blue | green |
+| Eyes | sleepy, relaxed, alert, wide open | wide open |
+| Pupils | slit, narrow, medium, wide | medium |
+| Minute and hour blink | half, full, off | half |
+| Casual blink | off, about every 3, 6, 10, 20 or 30 s | about every 10 s |
+| 5-second dots | on, off | on |
+| Nose | on, off | on |
+
+With *inner ring*, the hour and minute paws walk a ring of their own inside the trail, the minute the
+smaller of the two, and the dots are hidden.
 
 ## Status
 

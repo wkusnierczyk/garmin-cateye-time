@@ -271,14 +271,18 @@ Not designed. Skipped by the owner for now. Constraints to respect when it is:
 
 ## 11. User settings
 
-Proposed watch settings for the current direction (F, On trail). Values as in the mockup.
+Proposed watch settings for the current direction (F, On trail). Values as in the mockup. The first build has them all but *Seconds style*, on the phone and on the watch (issue #3), with the defaults below and, for the colours, one palette of eight taken from the mockups' picks:
+
+| Cream | Red | Coral | Amber | Rose | Pink | Mint | Sky |
+|:--|:--|:--|:--|:--|:--|:--|:--|
+| `#E9DCCB` | `#FE0101` | `#FF8F5F` | `#F5B42E` | `#F47FA0` | `#F4B6C2` | `#7FD6C2` | `#9FD3E6` |
 
 | Setting | Values | Default |
 |:--|:--|:--|
 | Trail length | 15, 30, 45, 60 s | proposed 60 s (current pick 15 s) |
 | Time marks | On trail, Inner ring | On trail |
-| Hour colour | palette | to be chosen |
-| Minute colour | palette | to be chosen |
+| Hour colour | palette | Red, to be confirmed |
+| Minute colour | palette | Coral, to be confirmed |
 | Trail colour | palette | `#E9DCCB` |
 | Leader colour | palette | same as trail |
 | Iris colour | Amber, Green, Blue | Green |

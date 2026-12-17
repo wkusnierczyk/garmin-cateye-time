@@ -15,4 +15,21 @@
          the whole resource file over one. -->
     <property id="settingsSchema" type="number">1</property>
 
+    <!-- The settings (design/DESIGN.md §11), in the order of the phone's screen and the watch's
+         menu. A list setting is the index of its value there. source/Options.mc repeats the
+         defaults, for a property that cannot be read; make check-settings compares them. -->
+    <property id="trailLength" type="number">3</property>
+    <property id="timeMarks" type="number">0</property>
+    <property id="hourColour" type="number">1</property>
+    <property id="minuteColour" type="number">2</property>
+    <property id="trailColour" type="number">0</property>
+    <property id="leaderColour" type="number">0</property>
+    <property id="irisColour" type="number">1</property>
+    <property id="eyeOpenness" type="number">3</property>
+    <property id="pupil" type="number">2</property>
+    <property id="lapBlink" type="number">0</property>
+    <property id="casualBlink" type="number">3</property>
+    <property id="ticks" type="boolean">true</property>
+    <property id="nose" type="boolean">true</property>
+
 </properties>

@@ -32,7 +32,7 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 
 | Path | Contents |
 |:--|:--|
-| `source/` | the face; `source/utils/` the arithmetic, `source/tests/` its tests |
+| `source/` | the face; `Options.mc` lists the settings (`make check-settings` holds it, the phone's screen and the properties together); `source/utils/` the arithmetic, `source/tests/` its tests |
 | `resources/` | what every product shares |
 | `resources-round-<W>x<H>/` | the artwork for one resolution, written by `make artwork` |
 | `premium/` | what Premium alone has |

@@ -1,0 +1,116 @@
+<settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- The phone's settings screen: the same settings, values and order as the watch's own menu,
+         source/Options.mc (make check-settings). -->
+    <setting propertyKey="@Properties.trailLength" title="@Strings.SettingTrailLength">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Seconds15</listEntry>
+            <listEntry value="1">@Strings.Seconds30</listEntry>
+            <listEntry value="2">@Strings.Seconds45</listEntry>
+            <listEntry value="3">@Strings.Seconds60</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.timeMarks" title="@Strings.SettingTimeMarks">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MarksTrail</listEntry>
+            <listEntry value="1">@Strings.MarksRing</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.hourColour" title="@Strings.SettingHourColour">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ColourCream</listEntry>
+            <listEntry value="1">@Strings.ColourRed</listEntry>
+            <listEntry value="2">@Strings.ColourCoral</listEntry>
+            <listEntry value="3">@Strings.ColourAmber</listEntry>
+            <listEntry value="4">@Strings.ColourRose</listEntry>
+            <listEntry value="5">@Strings.ColourPink</listEntry>
+            <listEntry value="6">@Strings.ColourMint</listEntry>
+            <listEntry value="7">@Strings.ColourSky</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.minuteColour" title="@Strings.SettingMinuteColour">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ColourCream</listEntry>
+            <listEntry value="1">@Strings.ColourRed</listEntry>
+            <listEntry value="2">@Strings.ColourCoral</listEntry>
+            <listEntry value="3">@Strings.ColourAmber</listEntry>
+            <listEntry value="4">@Strings.ColourRose</listEntry>
+            <listEntry value="5">@Strings.ColourPink</listEntry>
+            <listEntry value="6">@Strings.ColourMint</listEntry>
+            <listEntry value="7">@Strings.ColourSky</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.trailColour" title="@Strings.SettingTrailColour">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ColourCream</listEntry>
+            <listEntry value="1">@Strings.ColourRed</listEntry>
+            <listEntry value="2">@Strings.ColourCoral</listEntry>
+            <listEntry value="3">@Strings.ColourAmber</listEntry>
+            <listEntry value="4">@Strings.ColourRose</listEntry>
+            <listEntry value="5">@Strings.ColourPink</listEntry>
+            <listEntry value="6">@Strings.ColourMint</listEntry>
+            <listEntry value="7">@Strings.ColourSky</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.leaderColour" title="@Strings.SettingLeaderColour">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.LeaderTrail</listEntry>
+            <listEntry value="1">@Strings.ColourCream</listEntry>
+            <listEntry value="2">@Strings.ColourRed</listEntry>
+            <listEntry value="3">@Strings.ColourCoral</listEntry>
+            <listEntry value="4">@Strings.ColourAmber</listEntry>
+            <listEntry value="5">@Strings.ColourRose</listEntry>
+            <listEntry value="6">@Strings.ColourPink</listEntry>
+            <listEntry value="7">@Strings.ColourMint</listEntry>
+            <listEntry value="8">@Strings.ColourSky</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.irisColour" title="@Strings.SettingIrisColour">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.IrisAmber</listEntry>
+            <listEntry value="1">@Strings.IrisGreen</listEntry>
+            <listEntry value="2">@Strings.IrisBlue</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.eyeOpenness" title="@Strings.SettingEyeOpenness">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.EyesSleepy</listEntry>
+            <listEntry value="1">@Strings.EyesRelaxed</listEntry>
+            <listEntry value="2">@Strings.EyesAlert</listEntry>
+            <listEntry value="3">@Strings.EyesWide</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.pupil" title="@Strings.SettingPupil">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PupilSlit</listEntry>
+            <listEntry value="1">@Strings.PupilNarrow</listEntry>
+            <listEntry value="2">@Strings.PupilMedium</listEntry>
+            <listEntry value="3">@Strings.PupilWide</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.lapBlink" title="@Strings.SettingLapBlink">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.BlinkHalf</listEntry>
+            <listEntry value="1">@Strings.BlinkFull</listEntry>
+            <listEntry value="2">@Strings.BlinkOff</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.casualBlink" title="@Strings.SettingCasualBlink">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.BlinkOff</listEntry>
+            <listEntry value="1">@Strings.Every3</listEntry>
+            <listEntry value="2">@Strings.Every6</listEntry>
+            <listEntry value="3">@Strings.Every10</listEntry>
+            <listEntry value="4">@Strings.Every20</listEntry>
+            <listEntry value="5">@Strings.Every30</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.ticks" title="@Strings.SettingTicks">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.nose" title="@Strings.SettingNose">
+        <settingConfig type="boolean"/>
+    </setting>
+
+</settings>

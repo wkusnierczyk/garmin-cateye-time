@@ -17,7 +17,8 @@ class Face extends WatchUi.WatchFace {
     private const TICK_COLOUR = 0x4A4540;
     private const NOSE_COLOUR = 0x4A3A36;
 
-    // Null before the first update: its places are worked out from the screen's Dc.
+    // Null before the first update, since its places are worked out from the screen's Dc, and
+    // after a change of the settings.
     private var _scene as Scene? = null;
     private var _casual as CasualBlink = new CasualBlink();
     // Set by the sleep callbacks; inLowPower() has the last word.
@@ -37,10 +38,15 @@ class Face extends WatchUi.WatchFace {
         }
         var scene = _scene;
         if (scene == null) {
-            scene = new Scene(new Settings(), dc);
+            scene = new Scene(Settings.read(), dc);
             _scene = scene;
         }
         drawWoken(dc, scene, System.getClockTime(), Time.now().value());
+    }
+
+    // The settings are read again, and the scene made, at the next update.
+    function settingsChanged() as Void {
+        _scene = null;
     }
 
     function onEnterSleep() as Void {

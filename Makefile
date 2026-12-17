@@ -122,7 +122,7 @@ TEST_FLAGS   := $(BUILD_FLAGS) --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite test-sideload \
-        artwork check-artwork \
+        artwork check-artwork check-settings \
         clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
@@ -253,6 +253,13 @@ check-lite:
 	$(require_key)
 	@SDK_BIN="$(SDK_BIN)" DEV_KEY="$(DEV_KEY)" tools/check-lite-invariant.sh $(DEVICES)
 
+# The settings are written down three times: for the watch's menu, for the phone's screen and
+# as properties. Pure Python, no SDK.
+## Check that the settings agree on the watch, on the phone and in their properties
+check-settings:
+	@echo "Checking the settings..."
+	@python3 tools/check-settings.py
+
 # tools/sideload.sh's log step, played against stubs of the libmtp tools on a made-up
 # listing, so no watch is reached. Needs sh, awk and perl; no SDK.
 ## Test sideload's device log step against a made-up watch
@@ -261,8 +268,8 @@ test-sideload:
 	@python3 tools/test-sideload.py
 
 # Every check that needs no SDK, so it runs on a bare clone.
-## Run the consistency checks: the manifests, sideload's device log step, and the help
-check: check-manifests test-sideload check-help
+## Run the consistency checks: the manifests, the settings, sideload's device log step, and the help
+check: check-manifests check-settings test-sideload check-help
 
 # The paws, the eyes and the rest of what the face draws, as fonts and bitmaps in
 # resources-round-<W>x<H>/ (docs/graphics.md). tools/make-artwork.py draws them from the
