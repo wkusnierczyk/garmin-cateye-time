@@ -47,10 +47,12 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 
 `make check-lite` proves that nothing of Premium or of the development build reaches Lite: it builds
 Lite with and without their files and compares the two byte for byte. `make check-store` proves that
-nothing of the development build is in a store binary: it checks each jungle's exclusions, and
-searches the Lite and Premium `.prg` files, and every `.prg` in `export/*.iq`, for the development
-build's strings, which it reads from `dev/` (`tools/check-dev-leak.py`; `make check` runs the jungle
-part, which needs no build).
+nothing of the development build is in a store binary: it checks each jungle's exclusions, every
+line of them, and that no file a store build compiles declares or names a class of the development
+build; then it searches the Lite and Premium `.prg` files and the files beside them, and every member
+of each bundle in `export/`, for the development build's strings, ids and names, which it reads from
+`dev/` (`tools/check-dev-leak.py`; `make check` runs the parts that need no build). `BUILD_DIR` and
+`EXPORT_DIR` say where the builds and the bundles are, here and `export/` by default.
 
 ## The development build
 

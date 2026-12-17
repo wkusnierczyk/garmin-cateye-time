@@ -20,8 +20,9 @@ Heartrate Time's, with its fix for strings inside arrays of literals.
      and string literals aside; and (:dev) declarations outside dev/ are only where
      DEV_ANNOTATED says (Edition.isPremium's switch and its test), which the store jungles exclude.
 
-  3. The binaries: every store .prg given (or found: CatpawTime.prg, CatpawTimePremium.prg,
-     and the .prg inside each export/*.iq) is searched for the development build's strings.
+  3. The binaries: every store .prg given (or found: CatpawTime.prg and CatpawTimePremium.prg
+     in --build-dir, and the .prg inside each .iq in --export-dir, the Makefile's BUILD_DIR and
+     EXPORT_DIR) is searched for the development build's strings.
      They are read from every file under dev/, so a string added there is looked for here: in
      each .mc file under dev/source but the tests, every string constant and every other string
      of six characters or more (the labels, the log lines, the storage keys), and in each .xml
@@ -66,6 +67,9 @@ from manifest_id import application_id, normal
 
 STORE = {'lite.jungle': 'CatpawTime.prg', 'premium.jungle': 'CatpawTimePremium.prg'}
 DEV_PRG = 'CatpawTimeDev.prg'
+# Where the builds and the bundles are: the Makefile's BUILD_DIR and EXPORT_DIR, which it passes.
+BUILD_DIR = '.'
+EXPORT_DIR = 'export'
 # A string that is not a named constant is looked for from this length on: shorter ones
 # (" h", "/h") are fragments a store build may well hold for reasons of its own.
 MIN_LENGTH = 6
@@ -273,6 +277,11 @@ def dev_names():
     return sorted({n for p in glob.glob('dev/**/*.mc', recursive=True) for n in top_level(code_of(p))})
 
 
+def built(prg):
+    """Where the build of `prg` is."""
+    return os.path.normpath(os.path.join(BUILD_DIR, prg))
+
+
 def beside(prg):
     """The files monkeyc writes beside a .prg: its settings JSON and its debug map."""
     stem = prg[:-len('.prg')]
@@ -356,7 +365,8 @@ def store_binaries(arguments):
     of a bundle and each file beside a store .prg)."""
     out, texts = [], []
     ids = store_ids()
-    paths = arguments or [p for p in STORE.values() if glob.glob(p)] + sorted(glob.glob('export/*.iq'))
+    paths = arguments or ([p for p in (built(prg) for prg in STORE.values()) if os.path.isfile(p)]
+                          + sorted(glob.glob(os.path.join(glob.escape(EXPORT_DIR), '*.iq'))))
     for path in paths:
         if path.endswith('.iq'):
             read = bundle_members(path)
@@ -383,35 +393,36 @@ def check_binaries(arguments, require):
     check(len(strings) >= MIN_MARKERS, f'the sources must yield the development build\'s strings (labels, log lines, '
           f'storage keys; {MIN_MARKERS} at least)')
 
-    if glob.glob(DEV_PRG):
-        with open(DEV_PRG, 'rb') as handle:
+    if os.path.isfile(built(DEV_PRG)):
+        with open(built(DEV_PRG), 'rb') as handle:
             held = present(handle.read(), strings)
         missing = sorted(set(strings) - set(held))
-        check(not missing, f'{DEV_PRG}, the control, must hold every one of them'
+        check(not missing, f'{built(DEV_PRG)}, the control, must hold every one of them'
               + (f' (not found: {", ".join(missing)})' if missing else ''))
     else:
-        check(not require, f'{DEV_PRG} must be there as the control (make build EDITION=dev)')
+        check(not require, f'{built(DEV_PRG)} must be there as the control (make build EDITION=dev)')
 
     ids, names = id_markers(), dev_names()
     check(len(ids) >= 2, f'dev/ must declare the development build\'s property and string ids ({ids})')
     dev_texts = ''
-    for side in beside(DEV_PRG) if glob.glob(DEV_PRG) else []:
+    dev_prg = built(DEV_PRG)
+    for side in beside(dev_prg) if os.path.isfile(dev_prg) else []:
         with open(side, encoding='utf-8', errors='replace') as handle:
             dev_texts += handle.read()
     if dev_texts:
         held = in_text(dev_texts, ids, names)
         missing = [i for i in ids if i not in held]
         check(not missing and any(h.startswith('file ') for h in held) and any(h.startswith('globals/') for h in held),
-              f'the files beside {DEV_PRG}, the control, must name its ids {ids}, files under dev/ and its classes'
+              f'the files beside {dev_prg}, the control, must name its ids {ids}, files under dev/ and its classes'
               + (f' (not found: {missing})' if missing else ''))
     else:
-        check(not require, f'the files beside {DEV_PRG} must be there as the control (make build EDITION=dev)')
+        check(not require, f'the files beside {dev_prg} must be there as the control (make build EDITION=dev)')
 
     binaries, texts = store_binaries(arguments)
     if not arguments:
         for name, prg in STORE.items():
-            if not glob.glob(prg):
-                check(not require, f'{prg} must be there to be checked (make build EDITION={name.split(".")[0]})')
+            if not os.path.isfile(built(prg)):
+                check(not require, f'{built(prg)} must be there to be checked (make build EDITION={name.split(".")[0]})')
     for label, binary in binaries:
         held = present(binary, strings)
         check(not held, f'{label} must hold none of them' + (f' (found: {", ".join(held)})' if held else ''))
@@ -427,12 +438,20 @@ def check_binaries(arguments, require):
 
 
 def main():
+    global BUILD_DIR, EXPORT_DIR
     arguments, require = [], False
-    for argument in sys.argv[1:]:
+    rest = sys.argv[1:]
+    while rest:
+        argument = rest.pop(0)
         if argument == '--require':
             require = True
+        elif argument in ('--build-dir', '--export-dir') and rest:
+            if argument == '--build-dir':
+                BUILD_DIR = rest.pop(0)
+            else:
+                EXPORT_DIR = rest.pop(0)
         elif argument.startswith('--'):
-            print(f'usage: {sys.argv[0]} [--require] [store .prg or .iq ...]')
+            print(f'usage: {sys.argv[0]} [--require] [--build-dir DIR] [--export-dir DIR] [store .prg or .iq ...]')
             return 2
         else:
             arguments.append(argument)

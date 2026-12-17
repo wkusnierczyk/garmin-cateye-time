@@ -59,7 +59,11 @@ else
   $(error EDITION must be lite, premium or dev, not "$(EDITION)")
 endif
 JUNGLES := monkey.jungle;$(EDITION).jungle
-OUTPUT  := $(APP).prg
+# Where build writes the .prg, and monkeyc its settings JSON and debug map beside it: here by
+# default. check-dev-leak and check-store read the three builds from the same place.
+## The directory build writes the .prg to; empty for here
+BUILD_DIR ?=
+OUTPUT  := $(if $(BUILD_DIR),$(BUILD_DIR)/)$(APP).prg
 # Held in a variable so that make -n does not run the sub-make.
 SUBMAKE := $(MAKE)
 # A release build embeds neither the build path nor line numbers, so two of them can be
@@ -155,6 +159,7 @@ build:
 	$(require_sdk)
 	$(require_key)
 	@echo "Building $(EDITION) for $(DEVICE)..."
+	@$(if $(BUILD_DIR),mkdir -p "$(BUILD_DIR)",:)
 	@$(MONKEYC) $(BUILD_FLAGS) -o $(OUTPUT)
 	@echo "Build complete: $(OUTPUT)"
 
@@ -294,23 +299,25 @@ check-manifests:
 	@python3 tools/check-manifests.py
 
 # Nothing of the development build (the switch, the timed face, the menu, the measurements)
-# may be in a store build. tools/check-dev-leak.py checks each jungle's exclusions, and searches
-# every Lite and Premium .prg it finds here, and the .prg inside each export/*.iq, for the
-# development build's strings, which it reads from dev/. Pure Python: it checks what is built
-# and says what is not, so on a bare clone (make check) it checks the jungles alone.
-## Check the jungles' exclusions, and that no store build here holds anything of the development build
+# may be in a store build. tools/check-dev-leak.py checks each jungle's exclusions and the
+# sources, and searches the Lite and Premium .prg in BUILD_DIR, the files beside them, and every
+# member of each bundle in EXPORT_DIR, for the development build's strings, ids and names, which
+# it reads from dev/. Pure Python: it checks what is built and says what is not, so on a bare
+# clone (make check) it checks the jungles and the sources alone.
+LEAK_DIRS = --build-dir "$(or $(BUILD_DIR),.)" --export-dir "$(EXPORT_DIR)"
+## Check the jungles' exclusions and the sources, and that no store build in BUILD_DIR or bundle in EXPORT_DIR holds anything of the development build [BUILD_DIR EXPORT_DIR]
 check-dev-leak:
 	@echo "Checking the store builds for the development build..."
-	@python3 tools/check-dev-leak.py
+	@python3 tools/check-dev-leak.py $(LEAK_DIRS)
 
 # The same check with the three builds made first, so that none is missing or stale.
-## Build Lite, Premium and the development build for DEVICE, then check that no store build holds anything of the development build [DEVICE DEV_KEY]
+## Build Lite, Premium and the development build for DEVICE, then check that no store build, nor a bundle in EXPORT_DIR, holds anything of the development build [DEVICE DEV_KEY BUILD_DIR EXPORT_DIR]
 check-store:
 	@$(SUBMAKE) --no-print-directory build EDITION=lite
 	@$(SUBMAKE) --no-print-directory build EDITION=premium
 	@$(SUBMAKE) --no-print-directory build EDITION=dev
 	@echo "Checking the store builds for the development build..."
-	@python3 tools/check-dev-leak.py --require
+	@python3 tools/check-dev-leak.py --require $(LEAK_DIRS)
 
 # Lite must build byte for byte the same with and without the Premium-only files, and the
 # development build's.
