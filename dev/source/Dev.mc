@@ -15,7 +15,7 @@ import Toybox.Lang;
 // (playbook, reference/testing.md).
 //
 // What it costs in always-on, where the face itself draws once a minute but updates every few
-// seconds: each update, three System.getTimer calls, System.getDisplayMode and a histogram
+// seconds: each update, three System.getTimer calls, Face.displayMode and a histogram
 // count (DevFace); once a minute (by System.getTimer, which allocates nothing) a
 // System.getSystemStats for the battery; every SAVE_MINUTES six Storage.setValue calls, about
 // 18 ms each on the watch (playbook, reference/storage.md), inside whichever update is running

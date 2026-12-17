@@ -36,7 +36,7 @@ class Face extends WatchUi.WatchFace {
         dc.clear();
         // Updates come while the display is off too, and what they draw is shown
         // (wkusnierczyk/garmin-matrix-time#212): the watch's sleep mode is to stay dark.
-        var mode = System.getDisplayMode();
+        var mode = displayMode();
         if (mode == System.DISPLAY_MODE_OFF) {
             return;
         }
@@ -49,11 +49,19 @@ class Face extends WatchUi.WatchFace {
         // The display's own mode, not the callbacks alone: always-on updates can come before
         // onEnterSleep, and a woken scene drawn then has the burn-in protector shut the screen
         // off (wkusnierczyk/garmin-matrix-time#191).
-        if (_asleep || mode != System.DISPLAY_MODE_HIGH_POWER) {
+        if (_asleep || (mode != null && mode != System.DISPLAY_MODE_HIGH_POWER)) {
             drawAlwaysOn(dc, scene, clock);
         } else {
             drawWoken(dc, scene, clock, Time.now().value());
         }
+    }
+
+    // The display's mode, or null where the watch cannot tell it. Not every watch has
+    // System.getDisplayMode, whatever its API level: the fenix 7X (Connect IQ 5.2) has none, and
+    // asking crashes the face (issue #22). Without it, the sleep callbacks alone tell the scenes
+    // apart.
+    static function displayMode() as System.DisplayMode? {
+        return (System has :getDisplayMode) ? System.getDisplayMode() : null;
     }
 
     // The settings are read again, and the scene made, at the next update.

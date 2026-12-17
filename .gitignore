@@ -12,6 +12,9 @@ test_build-settings.json
 test_build.log
 # CI's builds of each edition for each family.
 /bin/
+# The trial build's manifest and jungle (make TRIAL=<product>, tools/trial.py).
+/manifest-trial.xml
+/trial/
 
 # Python's bytecode caches, from running the tools.
 __pycache__/
