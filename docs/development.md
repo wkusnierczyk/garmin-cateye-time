@@ -19,15 +19,17 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 
 | Command | Does |
 |:--|:--|
-| `make build` | builds the `.prg` for `DEVICE` (default `epix2pro47mm`) |
+| `make build` | builds the development build, `CatpawTimeDev.prg`, for `DEVICE` (default `epix2pro47mm`) |
 | `make run` | builds and loads it into the simulator |
 | `make test` | runs the unit tests in the simulator |
 | `make check` | the consistency checks, which need no SDK |
 | `make artwork` | draws the paws and the eyes again for every resolution ([`graphics.md`](graphics.md)) |
-| `make sideload` | builds for the watch connected over USB and copies it there |
-| `make export` | the signed store bundle, `export/CatpawTime-<version>.iq` |
+| `make sideload` | builds for the watch connected over USB and copies it there; for the development build, also creates its log file there |
+| `make export EDITION=lite` | the signed store bundle, `export/CatpawTime-<version>.iq` (`EDITION=premium`: `CatpawTimePremium-<version>.iq`) |
+| `make check-store` | builds all three and checks that nothing of the development build is in a store build |
 
-`EDITION=lite`, the default, or `EDITION=premium` picks the edition.
+`EDITION` picks the build: `dev`, the default, the [development build](#the-development-build);
+`lite` and `premium` the store editions, which are built only when named. `make export` refuses `dev`.
 
 ## Layout
 
@@ -37,19 +39,88 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 | `resources/` | what every product shares |
 | `resources-round-<W>x<H>/` | the artwork for one resolution, written by `make artwork` |
 | `premium/` | what Premium alone has |
-| `monkey.jungle` | the build settings both editions share; `lite.jungle` and `premium.jungle` add each edition's |
-| `manifest.xml`, `manifest-premium.xml` | the editions' manifests |
+| `dev/` | what the development build alone has: `dev/source/` its code, `dev/resources-base/` its name and switch |
+| `monkey.jungle` | the build settings every build shares; `lite.jungle`, `premium.jungle` and `dev.jungle` add each build's |
+| `manifest.xml`, `manifest-premium.xml`, `manifest-dev.xml` | the manifests, one per build, each with its own application id |
 | `design/` | the design and its mockups |
 | `tools/` | the scripts behind the `Makefile` |
 
-`make check-lite` proves that nothing of Premium reaches Lite: it builds Lite with and without the
-Premium files and compares the two byte for byte.
+`make check-lite` proves that nothing of Premium or of the development build reaches Lite: it builds
+Lite with and without their files and compares the two byte for byte. `make check-store` proves that
+nothing of the development build is in a store binary: it checks each jungle's exclusions, and
+searches the Lite and Premium `.prg` files, and every `.prg` in `export/*.iq`, for the development
+build's strings, which it reads from `dev/` (`tools/check-dev-leak.py`; `make check` runs the jungle
+part, which needs no build).
+
+## The development build
+
+The build to sideload and wear: an app of its own, **Catpaw Time Dev**, beside a store install of either
+edition. It has everything Premium has, a switch between Lite and Premium, and the instruments that
+measure the face on the watch, which no store build carries.
+
+* **The switch.** *Edition* in the face's menu on the watch (*Customize*), or *Premium edition* on the
+  phone. Code that differs between the editions asks `Edition.isPremium()` at run time, so the switch
+  reaches it; today the editions differ in their names alone.
+* **The label.** While awake, the face shows `DEV LITE` or `DEV PREMIUM` small under the nose, so that
+  the build running and its edition can be told at a glance. The always-on scene is the store builds'.
+* **The measurements.** Every update is timed and counted, by kind: awake, always-on, display off, and
+  the one that makes the scene (the first after a start or a change of the settings). Besides: the
+  wakes, the settings changed, the app's starts, the battery, and the least free memory after an
+  update that drew. In always-on the collecting costs two timer reads and a count per update, the
+  battery is read once a minute, and nothing is drawn.
+
+### A day of measurement
+
+1. `make sideload` installs `CatpawTimeDev.prg` and creates the empty log file
+   `GARMIN/Apps/LOGS/CatpawTimeDev.TXT`, without which the watch logs nothing. Unplug the cable.
+2. On the watch, choose the face, then in its menu *Reset measurements*: the figures start from there.
+   Set the display to always-on for the always-on figures.
+3. Wear it for the day. The figures are stored every ten minutes and when the face is hidden or
+   stopped, so they survive a restart.
+4. In the menu, *Measurements*: four screens, stepped through with up and down or a swipe, for a
+   photograph each. Then pull the log (below).
+
+The screens, each headed with its number, the edition and the hours since the reset:
+
+| Screen | Shows |
+|:--|:--|
+| 1 | awake and always-on updates: the count and the count an hour, the median and the 95th percentile, the largest and the mean, in ms |
+| 2 | the same for the updates with the display off, and for the updates that made the scene |
+| 3 | the wakes (and an hour), the settings changed, the app's starts |
+| 4 | the reset's date and time, the battery then and now, its drop an hour (or that it was charged), the watch's own estimate in days, the least free memory and the memory the face has |
+
+A percentile is the top of its bucket: exact to 15 ms, then up to a quarter too high, never too low
+(`dev/source/DevPerf.mc`). The mean and the largest are exact.
+
+### The log
+
+The log has events, and a summary every two hours and when the face stops, never a line an update:
+the file rotates into `CatpawTimeDev.BAK` at about 5 KB. Each line starts `CTD <month>-<day> <hh>:<mm>`.
+The shape, with made-up figures:
+
+```
+CTD 12-17 08:05 reset Lite
+CTD 12-17 08:05 start Lite 96.5%
+CTD 12-17 10:05 P h=2.0 aw=1530/39/47/88/31 lo=6900/3/3/12/2 off=0/0/0/0/0 bld=2/223/223/240/231 wk=41 bat=96.5>94.1 free=74512
+CTD 12-17 10:12 settings Premium
+CTD 12-17 18:40 stop
+```
+
+A summary gives the hours since the reset, then each kind (`aw` awake, `lo` always-on, `off` the
+display off, `bld` the scene made) as count/median/95th percentile/largest/mean in ms, the wakes,
+the battery at the reset and now (`c` after it when it was charged since), and the least free memory
+in bytes. Connecting the cable stops the face, so the last lines are its stop. Pull `.TXT` and `.BAK`
+with `mtp-files` and `mtp-getfile <id> <name>`.
+
+Not measured: the parts of an awake update (the trail, the eyes, the paws) apart; the simulator's
+profiler (`monkeyc --profile`) splits them, in proportion though not in time on the watch.
 
 ## CI and releases
 
 [`build.yml`](../.github/workflows/build.yml) runs on every push to `main` or a `dev-*` branch and on every
-pull request: the checks, both editions for every resolution, both store bundles, and the unit tests at
-every resolution.
+pull request: the checks, both editions and the development build for every resolution, both store
+bundles, the check that nothing of the development build is in them, and the unit tests of all three
+at every resolution.
 
 A `v*` tag on `main` starts [`release.yml`](../.github/workflows/release.yml), which signs both editions'
 bundles and drafts a GitHub release with them. It refuses a tag unless the manifests, a dated section in
