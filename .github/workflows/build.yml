@@ -111,6 +111,13 @@ jobs:
           done
           exit $status
 
+      # check-icons, in the checks job, has no device definitions there and so cannot compare the
+      # icon sizes with them; here they are, and this check fails rather than skip without them.
+      - name: Launcher icon sizes against the device definitions
+        env:
+          HOME: /root
+        run: make check-icon-sizes
+
       - name: Check that nothing of Premium reaches Lite
         env:
           HOME: /root
@@ -140,8 +147,8 @@ jobs:
       fail-fast: false
       matrix:
         edition: [lite, premium, dev]
-        # One product of each resolution, the owner's watch for 416 x 416.
-        device: [epix2pro47mm, fr265s, epix2pro42mm, epix2pro51mm, fenix9pro51mm]
+        # One product of each resolution, the owner's watch for 416 x 416, and of each rectangle.
+        device: [epix2pro47mm, fr265s, epix2pro42mm, epix2pro51mm, fenix9pro51mm, venusq2, venux1]
     timeout-minutes: 15
     permissions:
       contents: read

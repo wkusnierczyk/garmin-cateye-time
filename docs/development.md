@@ -37,7 +37,7 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 |:--|:--|
 | `source/` | the face; `Options.mc` lists the settings (`make check-settings` holds it, the phone's screen and the properties together); `source/utils/` the arithmetic, `source/tests/` its tests |
 | `resources/` | what every product shares |
-| `resources-round-<W>x<H>/` | the artwork for one resolution, written by `make artwork` |
+| `resources-<shape>-<W>x<H>/` | the artwork for one resolution, round or rectangular, written by `make artwork` |
 | `premium/` | what Premium alone has |
 | `dev/` | what the development build alone has: `dev/source/` its code, `dev/resources-base/` its name and switch |
 | `monkey.jungle` | the build settings every build shares; `lite.jungle`, `premium.jungle` and `dev.jungle` add each build's |
@@ -97,8 +97,8 @@ The screens, each headed with its number, the edition and the hours since the re
 
 | Screen | Shows |
 |:--|:--|
-| 1 | awake and always-on updates: the count and the count an hour, the median and the 95th percentile, the largest and the mean, in ms |
-| 2 | the same for the updates with the display off, and for the updates that made the scene |
+| 1 | awake and always-on (`AOD`) updates: the count and the count an hour, the median and the 95th percentile, the largest and the mean, in ms |
+| 2 | the same for the updates with the display off (`Off`), and for the updates that made the scene |
 | 3 | the wakes (and an hour), the settings changed, the app's starts, the saves skipped |
 | 4 | the reset's date and time, the battery then and now, its drop an hour (or that it was charged), the watch's own estimate in days, the least free memory and the memory the face has |
 

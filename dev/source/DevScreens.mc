@@ -14,8 +14,9 @@ import Toybox.Lang;
 //
 // Each kind of update (DevPerf) is its count and its count an hour, then in milliseconds the
 // median and the 95th percentile (each its bucket's top, up to a quarter high: DevPerf), the
-// largest and the mean. dev/source/tests/DevScreensTest.mc holds every line inside the
-// round screen.
+// largest and the mean. The labels are short, AOD for always-on and Off for the display off: the
+// 320 px Venu Sq 2 has room for some 22 characters of the smallest font. dev/source/tests/
+// DevScreensTest.mc holds every line inside the screen, round or rectangular.
 class DevScreens extends WatchUi.View {
 
     enum { UPDATES, MORE, WAKES, BATTERY, COUNT }
@@ -54,11 +55,11 @@ class DevScreens extends WatchUi.View {
         if (screen == UPDATES) {
             return [header, "Awake " + rate(DevPerf.AWAKE, tenths)]
                 .addAll(times(DevPerf.AWAKE))
-                .add("Always-on " + rate(DevPerf.LOW, tenths))
+                .add("AOD " + rate(DevPerf.LOW, tenths))
                 .addAll(times(DevPerf.LOW)) as Array<String>;
         }
         if (screen == MORE) {
-            return [header, "Display off " + rate(DevPerf.OFF, tenths)]
+            return [header, "Off " + rate(DevPerf.OFF, tenths)]
                 .addAll(times(DevPerf.OFF))
                 .add("Scene made " + DevPerf.figures(Dev.perf, DevPerf.BUILD)[DevPerf.N])
                 .addAll(times(DevPerf.BUILD)) as Array<String>;

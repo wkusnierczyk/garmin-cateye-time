@@ -6,7 +6,7 @@ the watch blends a glyph's smooth edge in any colour, so one set of shapes serve
 setting and every step of the trail's fade, and one Dc.drawText draws one shape. Rotations are
 drawn here rather than on the watch. The irises, the only shaded parts, are bitmaps.
 
-For each resolution, resources-round-<W>x<H>/ gets
+For each resolution, resources-<shape>-<W>x<H>/ (Connect IQ's device family) gets
 
   fonts/Prints        a seconds print for each of the 60 slots, turned as the gait has it (§3.1)
   fonts/Hands         the hour and minute paws on the trail, 1.5 x a print (§4.2)
@@ -23,8 +23,9 @@ For each resolution, resources-round-<W>x<H>/ gets
   drawables/Iris<Colour><Side>.png, irises.xml    the irises (§5.5)
 
 with the sections those of design/DESIGN.md. Its reference arithmetic, design/canvas/Glow.dc.html,
-is what the shapes below are taken from. Sizes are fractions of the screen's side (§15 there);
-a shape's own outline stays in the box the design draws it in.
+is what the shapes below are taken from. Sizes are fractions of the face's side (§15 there): the
+screen's on a round one, and the largest circle's that fits on a rectangular one, its width (§2).
+A shape's own outline stays in the box the design draws it in.
 
 Every cell of a font is as wide and as high as the next, with the shape's centre at the cell's
 centre, so the face reads the cell's size from the font and centres it where it wants it.
@@ -45,9 +46,10 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-# The round AMOLED resolutions of the manifests' products (docs/devices.md). A product with
-# another has no fonts, and its build fails.
-SIDES = (360, 390, 416, 454, 466)
+# The screens of the manifests' products, as Connect IQ's device families name them: shape,
+# width, height (docs/devices.md). A product with another has no fonts, and its build fails.
+SCREENS = (('round', 360, 360), ('round', 390, 390), ('round', 416, 416), ('round', 454, 454),
+           ('round', 466, 466), ('rectangle', 320, 360), ('rectangle', 448, 486))
 
 # How many samples each way make a pixel's coverage.
 SUPERSAMPLE = 8
@@ -380,8 +382,14 @@ def artwork(side):
     return files
 
 
-def directory(side):
-    return f'resources-round-{side}x{side}'
+def directory(screen):
+    shape, width, height = screen
+    return f'resources-{shape}-{width}x{height}'
+
+
+def face_side(screen):
+    """The face's side on a screen: the largest circle that fits (Layout.frame)."""
+    return min(screen[1:])
 
 
 def alike(image, drawn):
@@ -407,19 +415,19 @@ def main(arguments):
         sys.exit(__doc__)
     check = bool(arguments)
     wrong = 0
-    for side in SIDES:
-        files = artwork(side)
-        home = os.path.join(ROOT, directory(side))
+    for screen in SCREENS:
+        files = artwork(face_side(screen))
+        home = os.path.join(ROOT, directory(screen))
         there = {os.path.relpath(os.path.join(d, f), home) for d, _, fs in os.walk(home) for f in fs}
         bad = [f for f, content in files.items() if not same(os.path.join(home, f), content)]
         stray = sorted(there - set(files) - {'.DS_Store'})
         if check:
             for f in bad + stray:
-                print(f"  FAIL  {directory(side)}/{f} must be what tools/make-artwork.py draws"
+                print(f"  FAIL  {directory(screen)}/{f} must be what tools/make-artwork.py draws"
                       + (", which draws no such file" if f in stray else ""))
             wrong += len(bad) + len(stray)
             if not bad and not stray:
-                print(f"  OK    {directory(side)}: {len(files)} files")
+                print(f"  OK    {directory(screen)}: {len(files)} files")
             continue
         for f in stray:
             os.remove(os.path.join(home, f))
@@ -431,7 +439,7 @@ def main(arguments):
                     out.write(files[f])
             else:
                 files[f].save(path, optimize=True)
-        print(f"  {directory(side)}: {len(files)} files, {len(bad)} written, {len(stray)} removed")
+        print(f"  {directory(screen)}: {len(files)} files, {len(bad)} written, {len(stray)} removed")
     if wrong:
         sys.exit(f"\n{wrong} PROBLEM(S): run make artwork\n")
 

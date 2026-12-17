@@ -44,7 +44,13 @@ The current direction is the canvas's variant **F** ("Night eyes") with the time
 |:--|:--|:--|
 | epix 2 Pro 47 mm | AMOLED, round, 416 × 416 px | the owner's watch; all mockup coordinates are in its pixels, centre (208, 208) |
 
-At about 33 mm across, the screen has roughly 12.6 px per mm. Other devices and the display-type policy are to be settled per the playbook's new-face runbook. The build expresses every size below as a fraction of the screen side ([§15](#15-proportions)), so the layout carries over; the first build supports the round AMOLED watches (`docs/devices.md`).
+At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresses every size below as a fraction of the face's side ([§15](#15-proportions)), so the layout carries over to every resolution (`docs/devices.md`).
+
+**Other watches (owner, 17 December 2026, issue #7).** The face ships on the AMOLED watches, round and rectangular:
+
+- **Rectangular screens** (Venu Sq 2 and Sq 2 Music, 320 × 360; Venu X1, 448 × 486; issue #21): the face is a circle and stays one. It is drawn in the largest circle that fits, centred: as wide as the screen, with 20 px (Venu Sq 2) or 19 px (Venu X1) of black above and below it. The face's side is that circle's diameter, so every fraction below is of 320 or 448 px there, and the artwork is drawn at that size (`resources-rectangle-<W>x<H>/`). The corners stay black: the face is a ring at the rim, and nothing on it belongs in a corner.
+- **Instinct Crossover AMOLED: out.** Its physical hands pass over the face.
+- **MIP screens: undecided**, until a try on a fēnix 7X Solar (issue #22). The fade and the irises would band in 64 colours.
 
 ## 3. Seconds trail
 
@@ -312,7 +318,7 @@ Lite and Premium split: to be decided (playbook, `premium.md`).
 | Eye placement as settings or fixed | Proposed fixed | §5.2 |
 | Date | Open | off in the current picks; no place reserved |
 | Always-on face | Open | a minimal stand-in in the build; §10 |
-| Other devices and display policy | Provisional | round AMOLED only in the first build (`docs/devices.md`) |
+| Other devices and display policy | Partly decided | AMOLED, round and rectangular, without the Instinct Crossover (§2); MIP open (issue #22) |
 | Faint trail end in daylight | Accepted for now | §3.3 |
 
 ## 13. Mockups
@@ -350,10 +356,12 @@ Per the playbook (`reference/mocks.md`), the next mock should be a standalone HT
 | Minute change blinks the right eye, hour change both | ties the eyes to the time |
 | Blinks shown as whole one-second frames in the mockups | that is what the watch can draw |
 | Always-on mode deferred | focus on the awake face first |
+| On a rectangular screen, the largest circle that fits, centred; the corners black | the face is a ring at the rim: stretched to the screen it would be an oval, and nothing on it belongs in a corner (§2; the rectangular watches are in by the owner's decision, 17 Dec 2026) |
+| Instinct Crossover AMOLED left out | its physical hands pass over the face (owner, 17 Dec 2026) |
 
 ## 15. Proportions
 
-The sizes of §3 to §5 as the build states them, in fractions of the screen's side, with the pixels they have on the 416 px mockups. The places are in `source/utils/Layout.mc`, the shapes' sizes in `tools/make-artwork.py`.
+The sizes of §3 to §5 as the build states them, in fractions of the face's side (the screen's, or on a rectangular screen the width, §2), with the pixels they have on the 416 px mockups. The places are in `source/utils/Layout.mc`, the shapes' sizes in `tools/make-artwork.py`.
 
 | What | Fraction | At 416 px |
 |:--|--:|--:|
