@@ -77,8 +77,10 @@ measure the face on the watch, which no store build carries.
    `GARMIN/Apps/LOGS/CatpawTimeDev.TXT`, without which the watch logs nothing. Unplug the cable.
 2. On the watch, choose the face, then in its menu *Reset measurements*: the figures start from there.
    Set the display to always-on for the always-on figures.
-3. Wear it for the day. The figures are stored every ten minutes and when the face is hidden or
-   stopped, so they survive a restart.
+3. Wear it for the day. The figures are stored every ten minutes and when the face stops, so they
+   survive a restart: one value per histogram and one for the rest, each written only with 8 KB
+   free, since running out of memory inside a write cannot be caught. A save without the room is
+   skipped, counted on screen 3 and logged.
 4. In the menu, *Measurements*: four screens, stepped through with up and down or a swipe, for a
    photograph each. Then pull the log (below).
 
@@ -88,7 +90,7 @@ The screens, each headed with its number, the edition and the hours since the re
 |:--|:--|
 | 1 | awake and always-on updates: the count and the count an hour, the median and the 95th percentile, the largest and the mean, in ms |
 | 2 | the same for the updates with the display off, and for the updates that made the scene |
-| 3 | the wakes (and an hour), the settings changed, the app's starts |
+| 3 | the wakes (and an hour), the settings changed, the app's starts, the saves skipped |
 | 4 | the reset's date and time, the battery then and now, its drop an hour (or that it was charged), the watch's own estimate in days, the least free memory and the memory the face has |
 
 A percentile is the top of its bucket: exact to 15 ms, then up to a quarter too high, never too low

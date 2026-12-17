@@ -29,6 +29,33 @@ class DevTest {
         return true;
     }
 
+    // What save() stores, load() reads back: every histogram and the state.
+    (:test)
+    static function theFiguresAreStoredAndReadBack(logger as Test.Logger) as Boolean {
+        var was = Dev.state;
+        var wasPerf = Dev.perf;
+        try {
+            var perf = DevPerf.empty();
+            DevPerf.add(perf, DevPerf.AWAKE, 27);
+            DevPerf.add(perf, DevPerf.BUILD, 1500);
+            Dev.perf = perf;
+            Dev.state = Dev.fresh(12345, 777);
+            Dev.save();
+            Test.assertEqual(Dev.state[Dev.SKIPPED], 0);
+            Dev.perf = DevPerf.empty();
+            Dev.state = Dev.fresh(0, 0);
+            Test.assertMessage(Dev.load(), "the stored figures load");
+            Test.assertEqual(Dev.state[Dev.SINCE], 12345);
+            Test.assertEqual(Dev.state[Dev.BATTERY_START], 777);
+            Test.assertEqual(DevPerf.figures(Dev.perf, DevPerf.AWAKE)[DevPerf.TOP], 27);
+            Test.assertEqual(DevPerf.figures(Dev.perf, DevPerf.BUILD)[DevPerf.TOP], 1500);
+        } finally {
+            Dev.state = was;
+            Dev.perf = wasPerf;
+        }
+        return true;
+    }
+
     // Down by whole percents, as the watch reads it: never charged.
     (:test)
     static function aDischargeIsNeverACharge(logger as Test.Logger) as Boolean {

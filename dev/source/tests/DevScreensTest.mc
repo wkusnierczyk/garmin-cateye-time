@@ -23,7 +23,7 @@ class DevScreensTest {
             DevPerf.set(perf, at + DevPerf.SUM, 4, 99999 * 999);
         }
         Dev.perf = perf;
-        Dev.state = [Time.now().value() - 36000, 1000, 1000, 1000, 99999, 9999, 999, 131072, 131072, 0]
+        Dev.state = [Time.now().value() - 36000, 1000, 1000, 1000, 99999, 9999, 999, 131072, 131072, 0, 9999]
             as Array<Number>;
     }
 

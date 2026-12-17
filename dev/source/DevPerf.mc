@@ -37,6 +37,26 @@ module DevPerf {
         return new [LENGTH]b;
     }
 
+    // Histogram h's bytes alone, SIZE of them: what Dev stores as one value.
+    function part(perf as ByteArray, h as Number) as ByteArray {
+        return perf.slice(h * SIZE, (h + 1) * SIZE);
+    }
+
+    // The histograms from their parts, or null unless there are HISTS of SIZE bytes each.
+    function join(parts as Array<ByteArray>) as ByteArray? {
+        if (parts.size() != HISTS) {
+            return null;
+        }
+        var perf = []b;
+        for (var h = 0; h < HISTS; h++) {
+            if (parts[h].size() != SIZE) {
+                return null;
+            }
+            perf.addAll(parts[h]);
+        }
+        return perf;
+    }
+
     // The number of `bytes` bytes at `at`, little-endian.
     function get(perf as ByteArray, at as Number, bytes as Number) as Number {
         var v = 0;

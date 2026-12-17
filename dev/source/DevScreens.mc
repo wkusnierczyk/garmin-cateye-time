@@ -68,7 +68,8 @@ class DevScreens extends WatchUi.View {
                 header,
                 "Wakes " + perHour(state[Dev.WAKES], tenths),
                 "Settings changed " + state[Dev.CHANGES],
-                "Starts " + state[Dev.STARTS]
+                "Starts " + state[Dev.STARTS],
+                "Saves skipped " + state[Dev.SKIPPED]
             ] as Array<String>;
         }
         var stats = System.getSystemStats();

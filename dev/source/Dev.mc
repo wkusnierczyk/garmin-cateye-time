@@ -14,14 +14,22 @@ import Toybox.Lang;
 // own storage cannot be read back off the watch, and the log may be missing or rotated away
 // (playbook, reference/testing.md).
 //
-// The collecting is cheap enough for always-on: an update adds two timer reads and a histogram
-// count; once a minute (by System.getTimer, which allocates nothing) the battery is read; every
-// SAVE_MINUTES the figures are stored, and every LOG_MINUTES a summary is logged. Nothing is
-// drawn in always-on.
+// What it costs in always-on, where the face itself draws once a minute but updates every few
+// seconds: each update, three System.getTimer calls, System.getDisplayMode and a histogram
+// count (DevFace); once a minute (by System.getTimer, which allocates nothing) a
+// System.getSystemStats for the battery; every SAVE_MINUTES five Storage.setValue calls, about
+// 18 ms each on the watch (playbook, reference/storage.md), inside whichever update is running
+// and in no histogram; every LOG_MINUTES a summary line. Nothing is drawn in always-on.
+//
+// Stored as one value per histogram (DevPerf.SIZE bytes) and the state, never a value of more
+// than a few hundred bytes, and each write only with MARGIN bytes free: an Out Of Memory inside
+// Storage.setValue cannot be caught (playbook, reference/storage.md). A save without the room is
+// skipped, counted (SKIPPED, on screen 3) and logged, and the next one writes everything.
 module Dev {
 
     // The device log's prefix, so that its lines are found among others'.
     const LOG = "CTD ";
+    // A histogram's key is this and its number, DevPerf.AWAKE to DevPerf.BUILD.
     const PERF_KEY = "devPerf";
     const STATE_KEY = "devState";
 
@@ -37,17 +45,20 @@ module Dev {
         FREE_LEAST,     // the least free memory after an update that drew, in bytes; -1 for none yet
         MEMORY,         // the memory the app has, in bytes
         CHARGED,        // 1 once the battery was charged since the reset, else 0
+        SKIPPED,        // the saves skipped for want of free memory
         STATE
     }
 
     // Every update counts; these are on the timer, in minutes.
     enum { SAVE_MINUTES = 10, LOG_MINUTES = 120 }
+    // The free memory each write needs, in bytes: Heartrate Time's, which skips below it.
+    enum { MARGIN = 8192 }
     // How far above the lowest reading since the reset the battery must be to have been charged,
     // in tenths of a percent: the watch reads whole percents, and a discharge never rises.
     enum { CHARGE = 10 }
 
     var perf as ByteArray = DevPerf.empty();
-    var state as Array<Number> = [0, 0, 0, 0, 0, 0, 0, -1, 0, 0] as Array<Number>;
+    var state as Array<Number> = [0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0] as Array<Number>;
     // System.getTimer at the last minute's work, the last save and the last summary.
     var _minute as Number = 0;
     var _saved as Number = 0;
@@ -55,22 +66,11 @@ module Dev {
 
     // The figures as stored, or a new day if there are none or they are not this version's.
     function start() as Void {
-        var stored = null;
-        var storedState = null;
-        try {
-            stored = Storage.getValue(PERF_KEY);
-            storedState = Storage.getValue(STATE_KEY);
-        } catch (e) {
-        }
         var now = System.getTimer();
         _minute = now;
         _saved = now;
         _logged = now;
-        if (stored instanceof ByteArray && stored.size() == DevPerf.LENGTH
-                && storedState instanceof Array && storedState.size() == STATE) {
-            perf = stored;
-            state = storedState as Array<Number>;
-        } else {
+        if (!load()) {
             reset();
         }
         state[STARTS] += 1;
@@ -95,7 +95,7 @@ module Dev {
     }
 
     function fresh(since as Number, battery as Number) as Array<Number> {
-        return [since, battery, battery, battery, 0, 0, 0, -1, 0, 0] as Array<Number>;
+        return [since, battery, battery, battery, 0, 0, 0, -1, 0, 0, 0] as Array<Number>;
     }
 
     // An update of `kind` (DevPerf) that took `ms`.
@@ -135,13 +135,51 @@ module Dev {
         }
     }
 
+    // Every histogram, then the state, each only with MARGIN bytes free.
     function save() as Void {
         _saved = System.getTimer();
+        for (var h = 0; h <= DevPerf.HISTS; h++) {
+            var free = System.getSystemStats().freeMemory;
+            if (free < MARGIN) {
+                state[SKIPPED] += 1;
+                log("save skipped free=" + free);
+                return;
+            }
+            try {
+                if (h < DevPerf.HISTS) {
+                    Storage.setValue(PERF_KEY + h, DevPerf.part(perf, h));
+                } else {
+                    Storage.setValue(STATE_KEY, state as Array<Storage.ValueType>);
+                }
+            } catch (e) {
+                log("save failed");
+                return;
+            }
+        }
+    }
+
+    // The figures as save() stored them; false, and nothing changed, when any is missing or is
+    // not this version's.
+    function load() as Boolean {
         try {
-            Storage.setValue(PERF_KEY, perf);
-            Storage.setValue(STATE_KEY, state as Array<Storage.ValueType>);
+            var parts = [] as Array<ByteArray>;
+            for (var h = 0; h < DevPerf.HISTS; h++) {
+                var part = Storage.getValue(PERF_KEY + h);
+                if (!(part instanceof ByteArray)) {
+                    return false;
+                }
+                parts.add(part);
+            }
+            var joined = DevPerf.join(parts);
+            var stored = Storage.getValue(STATE_KEY);
+            if (joined == null || !(stored instanceof Array) || stored.size() != STATE) {
+                return false;
+            }
+            perf = joined;
+            state = stored as Array<Number>;
+            return true;
         } catch (e) {
-            log("save failed");
+            return false;
         }
     }
 

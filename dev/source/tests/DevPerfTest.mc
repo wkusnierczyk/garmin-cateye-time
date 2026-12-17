@@ -77,6 +77,33 @@ class DevPerfTest {
         return true;
     }
 
+    // Each histogram is stored as a value of its own, SIZE bytes, and joined back whole.
+    (:test)
+    static function thePartsJoinBackWhole(logger as Test.Logger) as Boolean {
+        var perf = DevPerf.empty();
+        for (var h = 0; h < DevPerf.HISTS; h++) {
+            for (var ms = 0; ms < 50 * (h + 1); ms += 7) {
+                DevPerf.add(perf, h, ms);
+            }
+        }
+        var parts = [] as Array<ByteArray>;
+        for (var h = 0; h < DevPerf.HISTS; h++) {
+            var part = DevPerf.part(perf, h);
+            Test.assertEqual(part.size(), DevPerf.SIZE);
+            Test.assertMessage(part.size() <= 372, "a stored value is at most a 372-byte page");
+            parts.add(part);
+        }
+        var joined = DevPerf.join(parts) as ByteArray;
+        Test.assertEqual(joined.size(), DevPerf.LENGTH);
+        for (var i = 0; i < DevPerf.LENGTH; i++) {
+            Test.assertEqual(joined[i], perf[i]);
+        }
+        Test.assert(DevPerf.join(parts.slice(0, DevPerf.HISTS - 1)) == null);
+        parts[1] = parts[1].slice(0, DevPerf.SIZE - 1);
+        Test.assert(DevPerf.join(parts) == null);
+        return true;
+    }
+
     // A day of always-on, some 25,000 updates, counts past two bytes.
     (:test)
     static function countsGoPastTwoBytes(logger as Test.Logger) as Boolean {

@@ -54,11 +54,6 @@ class DevFace extends Face {
         _building = true;
     }
 
-    function onHide() as Void {
-        Face.onHide();
-        Dev.save();
-    }
-
     function onEnterSleep() as Void {
         _asleep = true;
         Face.onEnterSleep();
