@@ -17,8 +17,11 @@ Heartrate Time's, with its fix for strings inside arrays of literals.
      (DevPerf) leaves no string a search of the binaries could find: every top-level name
      declared under dev/ starts Dev; no file a store build compiles (source/, premium/,
      resources*/) is named Dev*, declares a Dev* name or names one declared under dev/, comments
-     and string literals aside; and (:dev) declarations outside dev/ are only where
-     DEV_ANNOTATED says (Edition.isPremium's switch and its test), which the store jungles exclude.
+     and string literals aside; (:dev) declarations outside dev/ are only where DEV_ANNOTATED
+     says (Edition.isPremium's switch and its test), which the store jungles exclude; and no such
+     file declares or names DEV_IDS, the development build's property, setting and string ids,
+     a fixed list (string literals too, but in DEV_ANNOTATED's files), which holds every id
+     declared under dev/ but the shared ones it overrides.
 
   3. The binaries: every store .prg given (or found: CatpawTime.prg and CatpawTimePremium.prg
      in --build-dir, and the .prg inside each .iq in --export-dir, the Makefile's BUILD_DIR and
@@ -153,6 +156,10 @@ STORE_TREES = ('source', 'premium', 'resources*')
 DEV_ANNOTATED = {'source/Edition.mc', 'source/tests/EditionTest.mc'}
 # The prefix every top-level name under dev/ has, and no name outside it.
 PREFIX = 'Dev'
+# The ids of the development build's properties, settings and strings, written down here rather
+# than only read from dev/, so that one moved into a shared resource is still looked for, and
+# found. Every id declared under dev/ must be here, or override one declared outside it (AppName).
+DEV_IDS = ('devPremium', 'DevPremiumTitle')
 
 
 def code_of(path):
@@ -229,6 +236,24 @@ def check_sources():
     stray = sorted(annotated - DEV_ANNOTATED)
     check(not stray, 'only ' + ', '.join(sorted(DEV_ANNOTATED)) + ' may hold (:dev) declarations outside dev/'
           + (f', not {stray}' if stray else ''))
+    declared, ids_named = set(), []
+    for path in sorted(glob.glob('dev/**/*.xml', recursive=True)):
+        text = re.sub(r'<!--.*?-->', '', open(path, encoding='utf-8').read(), flags=re.S)
+        declared.update(re.findall(r'<(?:property|string)\s+id="([^"]+)"', text))
+        declared.update(re.findall(r'propertyKey="@Properties\.([^"]+)"', text))
+    shared = shared_ids()
+    unlisted = sorted(declared - set(DEV_IDS) - shared)
+    check(not unlisted, 'every id declared under dev/ must be in DEV_IDS or override a shared one'
+          + (f': add {unlisted}' if unlisted else ''))
+    for path in files:
+        raw = open(path, encoding='utf-8').read()
+        if path.endswith('.mc'):
+            text = code_of(path) if path in DEV_ANNOTATED else re.sub(r'//[^\n]*', '', raw)
+        else:
+            text = re.sub(r'<!--.*?-->', '', raw, flags=re.S)
+        ids_named += [f'{path}: {i}' for i in DEV_IDS if re.search(r'\b' + re.escape(i) + r'\b', text)]
+    check(not ids_named, f'no file a store build compiles may declare or name the development build\'s ids '
+          f'{list(DEV_IDS)}' + (f': {ids_named}' if ids_named else ''))
     gone = sorted(DEV_ANNOTATED - annotated)
     check(not gone, 'DEV_ANNOTATED must name only files with (:dev) declarations' + (f': stale {gone}' if gone else ''))
 
@@ -257,11 +282,16 @@ def id_markers():
         text = re.sub(r'<!--.*?-->', '', open(path, encoding='utf-8').read(), flags=re.S)
         ids.update(re.findall(r'<property\s+id="([^"]+)"', text))
         ids.update(re.findall(r'<string\s+id="([^"]+)"', text))
+    return sorted((ids - shared_ids()) | set(DEV_IDS))
+
+
+def shared_ids():
+    """Every id the store builds' resources declare."""
     shared = set()
     for path in store_files():
         if path.endswith('.xml'):
             shared.update(re.findall(r'\bid="([^"]+)"', open(path, encoding='utf-8').read()))
-    return sorted(ids - shared)
+    return shared
 
 
 def in_text(text, strings, names):
