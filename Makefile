@@ -40,9 +40,9 @@ EDITION ?= dev
 ifneq ($(findstring environment,$(origin EDITION)),)
   override EDITION := dev
 endif
-# Set here alone, below for the development build: override, so that a DEVICE_LOG in the
-# environment or on the command line cannot give a store edition a log.
-override DEVICE_LOG :=
+# Set here alone, below for the development build: override, so that a LOGGED or DEVICE_LOG in
+# the environment or on the command line cannot give a store edition a log.
+override LOGGED :=
 ifeq ($(EDITION),lite)
   MANIFEST := manifest.xml
   APP := CatpawTime
@@ -52,9 +52,8 @@ else ifeq ($(EDITION),premium)
 else ifeq ($(EDITION),dev)
   MANIFEST := manifest-dev.xml
   APP := CatpawTimeDev
-  # The development build's device log, GARMIN/Apps/LOGS/<prg name>.TXT, which make sideload
-  # creates on the watch if it is not there; the store editions keep none.
-  override DEVICE_LOG := $(APP).TXT
+  # The development build keeps a device log (DEVICE_LOG, below); the store editions none.
+  override LOGGED := 1
 else
   $(error EDITION must be lite, premium or dev, not "$(EDITION)")
 endif
@@ -64,6 +63,11 @@ JUNGLES := monkey.jungle;$(EDITION).jungle
 ## The directory build writes the .prg to; empty for here
 BUILD_DIR ?=
 OUTPUT  := $(if $(BUILD_DIR),$(BUILD_DIR)/)$(APP).prg
+# The development build's device log, GARMIN/Apps/LOGS/<prg name>.TXT, which make sideload
+# creates on the watch if it is not there. Named after the program installed, OUTPUT's file
+# name, which tools/sideload.sh install keeps on the watch: with OUTPUT=x.prg the watch writes
+# x.TXT, not the app's name.
+override DEVICE_LOG := $(if $(LOGGED),$(basename $(notdir $(OUTPUT))).TXT)
 # Held in a variable so that make -n does not run the sub-make.
 SUBMAKE := $(MAKE)
 # A release build embeds neither the build path nor line numbers, so two of them can be
@@ -204,7 +208,8 @@ test:
 # Without DEVICE both failures are retried with the backoff.
 #
 # The development build then gets its device log (wkusnierczyk/garmin-heartrate-time#68): a
-# sideloaded app's System.println lines reach GARMIN/Apps/LOGS/CatpawTimeDev.TXT only if that
+# sideloaded app's System.println lines reach GARMIN/Apps/LOGS/<program>.TXT (DEVICE_LOG, CatpawTimeDev.TXT
+# by default) only if that
 # file exists, so an empty one is created when it is not there; one that is there is left as
 # it is. Retried only when no watch answered (exit 2), as detect is: any other failure, and
 # every failure after the file was sent, is final, since a retry would find the file it had
