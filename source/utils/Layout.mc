@@ -1,0 +1,53 @@
+using Toybox.Math;
+
+import Toybox.Lang;
+
+
+// Where everything stands (design/DESIGN.md §3 to §5), as fractions of the screen's side, so
+// that one layout serves every resolution. §15 there has them beside the mockups' pixels. The
+// shapes' own sizes are in tools/make-artwork.py, which draws them.
+module Layout {
+
+    // The seconds trail's radius, and how far a print stands out of it or inside it (§3.1).
+    const TRACK = 0.43269;
+    const GAIT = 0.01202;
+    // How far the hour paw stands inside the trail, and the minute paw outside it (§4.1).
+    const HAND = 0.02163;
+    // The inner ring layout (§4.3): the trail's radius, and the hour and minute paws'.
+    const RING_TRACK = 0.44712;
+    const RING = 0.38942;
+    // The 5-second ticks' radius (§3.1).
+    const TICKS = 0.48317;
+
+    // The eyes' centres: how far from the middle, and how far down (§5.2).
+    const EYE_X = 0.21875;
+    const EYE_Y = 0.46635;
+    // How far down the nose is (§5.6).
+    const NOSE_Y = 0.58654;
+
+    // The point of the ring of 60 slots, slot 0 at 12 o'clock and clockwise, at a radius; both
+    // in fractions of the side, from the screen's top left corner.
+    function slotPoint(slot as Number, radius as Float) as [Float, Float] {
+        var turn = slot * Math.PI / 30;
+        return [(0.5 + radius * Math.sin(turn)).toFloat(), (0.5 - radius * Math.cos(turn)).toFloat()];
+    }
+
+    // The radius of a seconds print: like feet, even slots outside the track, odd ones inside.
+    function printRadius(slot as Number, ring as Boolean) as Float {
+        return (ring ? RING_TRACK : TRACK) + (slot % 2 == 0 ? GAIT : -GAIT);
+    }
+
+    function hourRadius(ring as Boolean) as Float {
+        return ring ? RING : TRACK - HAND;
+    }
+
+    function minuteRadius(ring as Boolean) as Float {
+        return ring ? RING : TRACK + HAND;
+    }
+
+    // Where a cell of `size` pixels starts, for its centre to be at a fraction of the side.
+    function corner(centre as Float, side as Number, size as Number) as Number {
+        return Math.round(centre * side - size / 2.0).toNumber();
+    }
+
+}

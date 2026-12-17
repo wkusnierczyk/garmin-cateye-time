@@ -1,0 +1,14 @@
+<fonts>
+    <!-- Written by tools/make-artwork.py (make artwork): do not edit. -->
+    <font id="Prints" filename="Prints.fnt" antialias="true"/>
+    <font id="Hands" filename="Hands.fnt" antialias="true"/>
+    <font id="RingHour" filename="RingHour.fnt" antialias="true"/>
+    <font id="RingMinute" filename="RingMinute.fnt" antialias="true"/>
+    <font id="Ticks" filename="Ticks.fnt" antialias="true"/>
+    <font id="Nose" filename="Nose.fnt" antialias="true"/>
+    <font id="LidsSleepy" filename="LidsSleepy.fnt" antialias="true"/>
+    <font id="LidsRelaxed" filename="LidsRelaxed.fnt" antialias="true"/>
+    <font id="LidsAlert" filename="LidsAlert.fnt" antialias="true"/>
+    <font id="LidsWide" filename="LidsWide.fnt" antialias="true"/>
+    <font id="Pupils" filename="Pupils.fnt" antialias="true"/>
+</fonts>

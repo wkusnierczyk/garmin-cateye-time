@@ -122,6 +122,7 @@ TEST_FLAGS   := $(BUILD_FLAGS) --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite test-sideload \
+        artwork check-artwork \
         clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
@@ -262,6 +263,36 @@ test-sideload:
 # Every check that needs no SDK, so it runs on a bare clone.
 ## Run the consistency checks: the manifests, sideload's device log step, and the help
 check: check-manifests test-sideload check-help
+
+# The paws, the eyes and the rest of what the face draws, as fonts and bitmaps in
+# resources-round-<W>x<H>/ (docs/graphics.md). tools/make-artwork.py draws them from the
+# design's outlines. It needs Pillow, and check-artwork the version the artwork was drawn
+# with, since it compares pixels: the family's pin, which garmin-graphics-generator's
+# environment has.
+GRAPHICS_PILLOW_VERSION := 11.3.0
+## garmin-graphics-generator's virtual environment, whose Pillow draws the artwork
+GRAPHICS_VENV ?= $(HOME)/.local/share/venvs/garmin-graphics-generator
+## The Python the artwork is drawn with: GRAPHICS_VENV's, else python3
+GRAPHICS_PYTHON ?= $(shell test -x "$(GRAPHICS_VENV)/bin/python" && printf '%s' "$(GRAPHICS_VENV)/bin/python" || echo python3)
+
+define require_pillow
+@have=$$("$(GRAPHICS_PYTHON)" -c 'import PIL; print(PIL.__version__)' 2>/dev/null); \
+  test "$$have" = "$(GRAPHICS_PILLOW_VERSION)" || { \
+  echo "make $@ needs Pillow $(GRAPHICS_PILLOW_VERSION); $(GRAPHICS_PYTHON) has $${have:-none}."; \
+  echo "Install it there, or name another Python with GRAPHICS_PYTHON."; exit 1; }
+endef
+
+## Draw the face's artwork for every resolution [GRAPHICS_PYTHON]
+artwork:
+	$(require_pillow)
+	@echo "Drawing the artwork..."
+	@"$(GRAPHICS_PYTHON)" tools/make-artwork.py
+
+## Check that the artwork is what tools/make-artwork.py draws [GRAPHICS_PYTHON]
+check-artwork:
+	$(require_pillow)
+	@echo "Checking the artwork..."
+	@"$(GRAPHICS_PYTHON)" tools/make-artwork.py --check
 
 ## Remove build output
 clean:

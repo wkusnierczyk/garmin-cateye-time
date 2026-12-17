@@ -16,12 +16,27 @@ trail, and two cat eyes in the centre blink as the time changes.
 
 ## Contents
 
+* [The face](#the-face)
 * [Status](#status)
 * [Editions](#editions)
 * [Devices](#devices)
 * [Build, test, deploy](#build-test-deploy)
 * [Design](#design)
 * [Licence](#licence)
+
+## The face
+
+There are no digits. Read it like an analog watch:
+
+* the **hour** is the large red paw just inside the trail, which moves a step every 12 minutes;
+* the **minute** is the large orange paw just outside it;
+* the **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
+  the oldest, a minute old, is gone. Small dots mark every fifth second, with a larger one at 12.
+
+The **eyes** blink with the time. The right one half closes as a minute begins, both as an hour
+begins, and both shut for a second now and then, as a cat's do.
+
+On watches with the always-on display set, the screen is dark between glances for now.
 
 ## Status
 

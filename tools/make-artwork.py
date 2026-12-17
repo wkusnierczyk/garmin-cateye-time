@@ -1,0 +1,428 @@
+#!/usr/bin/env python3
+"""Draw the face's artwork, for every resolution the manifests' products have.
+
+The paw prints, the eyelids, the pupils, the ticks and the nose are glyphs of bitmap fonts:
+the watch blends a glyph's smooth edge in any colour, so one set of shapes serves every colour
+setting and every step of the trail's fade, and one Dc.drawText draws one shape. Rotations are
+drawn here rather than on the watch. The irises, the only shaded parts, are bitmaps.
+
+For each resolution, resources-round-<W>x<H>/ gets
+
+  fonts/Prints        a seconds print for each of the 60 slots, turned as the gait has it (§3.1)
+  fonts/Hands         the hour and minute paws on the trail, 1.5 x a print (§4.2)
+  fonts/RingHour      the hour paw of the inner ring, 1.25 x, without the gait (§4.3)
+  fonts/RingMinute    the minute paw of the inner ring, 0.9 x
+  fonts/Ticks         a 5-second tick, and the one at 12 o'clock (§3.1)
+  fonts/Nose          the nose (§5.6)
+  fonts/Lids<How>     per openness (§5.3): everything outside the eye, to be drawn in black
+                      over the iris, for the left and the right eye, open, half shut and shut
+  fonts/Pupils        the four pupils (§5.4), for the left and the right eye
+  fonts/fonts.xml
+  drawables/Iris<Colour><Side>.png, irises.xml    the irises (§5.5)
+
+with the sections those of design/DESIGN.md. Its reference arithmetic, design/canvas/Glow.dc.html,
+is what the shapes below are taken from. Sizes are fractions of the screen's side (§15 there);
+a shape's own outline stays in the box the design draws it in.
+
+Every cell of a font is as wide and as high as the next, with the shape's centre at the cell's
+centre, so the face reads the cell's size from the font and centres it where it wants it.
+
+Usage:
+  tools/make-artwork.py            write the artwork
+  tools/make-artwork.py --check    compare it with what would be written, pixel by pixel
+
+Needs Pillow, the version the Makefile names (GRAPHICS_PILLOW_VERSION): another may draw an
+edge differently, and --check compares pixels. The irises may differ by IRIS_ROUNDING: their
+shading is rounded from fractions, which another processor can work out a hair apart.
+"""
+import math
+import os
+import re
+import sys
+
+from PIL import Image, ImageChops, ImageDraw
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+# The round AMOLED resolutions of the manifests' products (docs/devices.md). A product with
+# another has no fonts, and its build fails.
+SIDES = (360, 390, 416, 454, 466)
+
+# How many samples each way make a pixel's coverage.
+SUPERSAMPLE = 8
+BEZIER_STEPS = 24
+
+SLOTS = 60
+# The first slot's character: 60 codes from '0' on are all printable.
+FIRST_SLOT = ord('0')
+
+# ------------------------------------------------------------------ sizes, of the screen's side
+
+PRINT = 0.03846       # a seconds print (16 px of 416)
+HANDS = 1.5           # the hour and minute paws on the trail, in prints
+RING_HOUR = 1.25      # ... and on the inner ring
+RING_MINUTE = 0.9
+TICK = 0.00721        # a 5-second tick's diameter (3 px)
+TICK_TOP = 0.01202    # ... at 12 o'clock (5 px)
+UNIT = 0.0024038      # one unit of the boxes the eyes and the nose are drawn in (1 px)
+
+# ------------------------------------------------------------------ the paw, in a 24 x 24 box
+
+PAD = ('M12 12.5c-3.2 0-6.2 3.1-6.2 5.9 0 1.9 1.4 2.9 3.2 2.9 1.2 0 2-.6 3-.6s1.8.6 3 .6'
+       'c1.8 0 3.2-1 3.2-2.9 0-2.8-3-5.9-6.2-5.9z')
+# Centre, radii, turn in degrees.
+TOES = ((4.6, 10.2, 2.1, 2.7, -20), (8.9, 5.4, 2.2, 2.9, -8),
+        (15.1, 5.4, 2.2, 2.9, 8), (19.4, 10.2, 2.1, 2.7, 20))
+PAW_BOX = 24
+SPLAY = 10            # degrees each foot turns outward
+
+# ------------------------------------------------------------------ the eye, in a 120 x 80 box
+# centred on (0, 0): the right eye, its inner corner to the left; the left one is its mirror.
+
+EYE = 'M-54 14C-34 -12 10 -34 38 -31C48 -30 55 -22 54 -12C54 18 24 36 -2 34C-24 32 -42 24 -54 14Z'
+EYE_OUTLINE = 2.5     # the black line along the edge, half of it inside
+EYE_SIZE = 1.05       # §5.2's current picks
+EYE_TILT = -3
+EYE_HALF = (60, 40)
+
+OPENNESS = (('Sleepy', 0.5), ('Relaxed', 0.72), ('Alert', 1.0), ('Wide', 1.15))
+# How far the lids are open, of the openness, in the order of the glyphs (§6.2).
+LIDS = (1.0, 0.5, 0.06)
+
+PUPIL_WIDTHS = (2.5, 5, 9)
+PUPIL_ROUND = (-2, -3, 28)    # centre and radius of the widest
+
+IRIS_CENTRE = (-2, -8)
+IRIS_RADIUS = 62
+IRISES = (('Amber', ('#FFE27A', '#F5B42E', '#B8650F')),
+          ('Green', ('#EEF7A6', '#A9CF3E', '#4E7A12')),
+          ('Blue', ('#DDF3FF', '#8EC9E8', '#2F6E96')))
+FIBRES = 36
+FIBRE_FROM, FIBRE_TO, FIBRE_WIDTH, FIBRE_TURN = 9, 66, 0.9, 0.05
+FIBRE_LIGHT = ('#FFF6C4', 0.22)
+FIBRE_DARK = ('#6E3A08', 0.20)
+# Levels a channel of an iris may be off by, and still be the same drawing.
+IRIS_ROUNDING = 2
+IRIS_MARGIN = 3       # pixels drawn beyond the eye's edge
+SHADOW_TOP, SHADOW_END, SHADOW = -34, 6, 0.62
+
+NOSE = 'M-11 -5C-11 -8.5 11 -8.5 11 -5C11 0 3 7 0 7C-3 7 -11 0 -11 -5Z'
+NOSE_HALF = (12, 8)
+
+
+# ------------------------------------------------------------------ outlines
+
+def bezier(p0, p1, p2, p3):
+    for i in range(1, BEZIER_STEPS + 1):
+        t = i / BEZIER_STEPS
+        u = 1 - t
+        yield tuple(u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * c + t ** 3 * d
+                    for a, b, c, d in zip(p0, p1, p2, p3))
+
+
+def outline(path):
+    """The points of a closed SVG path of M, C, c, s and Z."""
+    points, at, last = [], (0.0, 0.0), None
+    for command, body in re.findall(r'([MCcsZz])([^MCcsZz]*)', path):
+        numbers = [float(n) for n in re.findall(r'-?(?:\d+\.?\d*|\.\d+)', body)]
+        pairs = list(zip(numbers[::2], numbers[1::2]))
+        if command == 'M':
+            at = pairs[0]
+            points.append(at)
+            continue
+        size = {'C': 3, 'c': 3, 's': 2}.get(command, 0)
+        for k in range(0, len(pairs), size or 1):
+            group = pairs[k:k + size]
+            if command in 'cs':
+                group = [(at[0] + x, at[1] + y) for x, y in group]
+            if command == 's':
+                group.insert(0, (2 * at[0] - last[0], 2 * at[1] - last[1]))
+            points.extend(bezier(at, *group))
+            last, at = group[1], group[2]
+    return points
+
+
+def ellipse(cx, cy, rx, ry, turn=0.0):
+    a = math.radians(turn)
+    return [(cx + rx * math.cos(t) * math.cos(a) - ry * math.sin(t) * math.sin(a),
+             cy + rx * math.cos(t) * math.sin(a) + ry * math.sin(t) * math.cos(a))
+            for t in (2 * math.pi * i / 96 for i in range(96))]
+
+
+def turned(points, degrees, scale):
+    """Points about (0, 0), scaled and then turned clockwise, as a screen's y goes down."""
+    a = math.radians(degrees)
+    c, s = math.cos(a) * scale, math.sin(a) * scale
+    return [(x * c - y * s, x * s + y * c) for x, y in points]
+
+
+# ------------------------------------------------------------------ cells
+
+class Cell:
+    """One glyph's coverage, drawn large; (0, 0) is the cell's centre, a unit is a pixel."""
+
+    def __init__(self, width, height, fill=0):
+        self.size = (width, height)
+        self.image = Image.new('L', (width * SUPERSAMPLE, height * SUPERSAMPLE), fill)
+        self.draw = ImageDraw.Draw(self.image)
+
+    def points(self, points):
+        w, h = self.size
+        # Pillow fills the pixels whose centres are on or in the polygon: half a sample back.
+        return [((x + w / 2) * SUPERSAMPLE - 0.5, (y + h / 2) * SUPERSAMPLE - 0.5) for x, y in points]
+
+    def fill(self, points, value=255):
+        self.draw.polygon(self.points(points), fill=value)
+
+    def stroke(self, points, width, value=255):
+        big = self.points(points)
+        w = width * SUPERSAMPLE
+        self.draw.line(big + [big[0]], fill=value, width=max(1, round(w)))
+        for x, y in big:
+            self.draw.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill=value)
+
+    def coverage(self):
+        return self.image.reduce(SUPERSAMPLE)
+
+
+def paw(side, size, degrees):
+    """A paw of `size` prints, turned; its cell holds it whichever way it points."""
+    width = side * PRINT * size
+    scale = width / PAW_BOX
+    half = PAW_BOX / 2
+    cell = Cell(*[2 * math.ceil(width * 0.5 * 1.15)] * 2)
+    for shape in [outline(PAD)] + [ellipse(*toe) for toe in TOES]:
+        cell.fill(turned([(x - half, y - half) for x, y in shape], degrees, scale))
+    return cell.coverage()
+
+
+def gait(slot):
+    """The turn of the print in a slot (§3.1): along the walk, the foot splayed outward."""
+    return slot * 6 + 90 + (-SPLAY if slot % 2 == 0 else SPLAY)
+
+
+def dot(side, diameter):
+    cell = Cell(*[2 * math.ceil(side * TICK_TOP / 2 + 0.5)] * 2)
+    cell.fill(ellipse(0, 0, side * diameter / 2, side * diameter / 2))
+    return cell.coverage()
+
+
+def nose(side):
+    unit = side * UNIT
+    cell = Cell(*[2 * math.ceil(h * unit) for h in NOSE_HALF])
+    cell.fill(turned(outline(NOSE), 0, unit))
+    return cell.coverage()
+
+
+def eye_cell(side):
+    """The size of the cell that holds the eye's box, tilted."""
+    a = math.radians(abs(EYE_TILT))
+    unit = side * UNIT * EYE_SIZE
+    w, h = EYE_HALF
+    return (2 * math.ceil(unit * (w * math.cos(a) + h * math.sin(a))),
+            2 * math.ceil(unit * (h * math.cos(a) + w * math.sin(a))))
+
+
+def eye_points(side, points):
+    return turned(points, EYE_TILT, side * UNIT * EYE_SIZE)
+
+
+def both_eyes(right):
+    """The left eye, the right one's mirror, then the right."""
+    return [right.transpose(Image.Transpose.FLIP_LEFT_RIGHT), right]
+
+
+def lids(side, opening):
+    """What the lids cover: all of the cell but the eye, open by `opening` (§5.3), with the
+    black line along its edge."""
+    shape = eye_points(side, [(x, y * opening) for x, y in outline(EYE)])
+    cell = Cell(*eye_cell(side), fill=255)
+    cell.fill(shape, 0)
+    if opening > 0.1:
+        cell.stroke(shape, EYE_OUTLINE * side * UNIT * EYE_SIZE)
+    return cell.coverage()
+
+
+def lens(w):
+    """The slit pupil's outline for its width setting (§5.4)."""
+    bottom, middle = 6 + w * 0.6, -8 + w * 0.3
+    return (f'M-2 -38C{-2 + w:.2f} -24 {-2 + w * 1.2:.2f} {middle:.2f} -2 {bottom:.2f}'
+            f'C{-2 - w * 1.2:.2f} {middle:.2f} {-2 - w:.2f} -24 -2 -38Z')
+
+
+def pupil(side, shape):
+    cell = Cell(*eye_cell(side))
+    cell.fill(eye_points(side, shape))
+    return cell.coverage()
+
+
+def rgb(text):
+    return tuple(int(text[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def mix(a, b, share):
+    return tuple(x + (y - x) * share for x, y in zip(a, b))
+
+
+def iris(side, stops):
+    """The right eye's iris: the gradient, the fibres, the lid's shadow. A little larger than the
+    eye at its widest, and black beyond: the lids cover that little, and nothing shows past
+    their cell if the watch puts a glyph a pixel off, as the simulator does (one down)."""
+    width, height = eye_cell(side)
+    unit = side * UNIT * EYE_SIZE
+    a = math.radians(-EYE_TILT)
+    cx, cy = IRIS_CENTRE
+    inner, middle, outer = (rgb(s) for s in stops)
+
+    widest = eye_points(side, [(x, y * max(o for _, o in OPENNESS)) for x, y in outline(EYE)])
+    shown = Cell(width, height)
+    shown.fill(widest)
+    shown.stroke(widest, 2 * IRIS_MARGIN)
+    shown = shown.coverage().load()
+
+    fibres = []
+    for parity in (0, 1):
+        cell = Cell(width, height)
+        for k in range(parity, FIBRES, 2):
+            turn = FIBRE_TURN + 2 * math.pi * k / FIBRES
+            across = (-math.sin(turn) * FIBRE_WIDTH / 2, math.cos(turn) * FIBRE_WIDTH / 2)
+            ends = [(cx + r * math.cos(turn), cy + r * math.sin(turn)) for r in (FIBRE_FROM, FIBRE_TO)]
+            cell.fill(eye_points(side, [
+                (ends[0][0] + across[0], ends[0][1] + across[1]), (ends[1][0] + across[0], ends[1][1] + across[1]),
+                (ends[1][0] - across[0], ends[1][1] - across[1]), (ends[0][0] - across[0], ends[0][1] - across[1])]))
+        fibres.append(cell.coverage().load())
+
+    image = Image.new('RGB', (width, height))
+    pixels = image.load()
+    for py in range(height):
+        for px in range(width):
+            if not shown[px, py]:
+                continue
+            # Back from the cell to the eye's own box.
+            x, y = (px + 0.5 - width / 2) / unit, (py + 0.5 - height / 2) / unit
+            x, y = x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
+            far = min(1.0, math.hypot(x - cx, y - cy) / IRIS_RADIUS)
+            colour = mix(inner, middle, far * 2) if far < 0.5 else mix(middle, outer, far * 2 - 1)
+            for coverage, (tone, strength) in zip(fibres, (FIBRE_LIGHT, FIBRE_DARK)):
+                colour = mix(colour, rgb(tone), strength * coverage[px, py] / 255)
+            down = min(1.0, max(0.0, (y - SHADOW_TOP) / (SHADOW_END - SHADOW_TOP)))
+            colour = mix(colour, (0, 0, 0), SHADOW * (1 - down))
+            pixels[px, py] = tuple(int(c + 0.5) for c in colour)
+    return image
+
+
+# ------------------------------------------------------------------ the files
+
+def font(name, first, cells):
+    """A font of equal cells, its characters counting on from `first`: {file: content}."""
+    width, height = cells[0].size
+    gap = 1
+    columns = min(len(cells), max(1, 1000 // (width + gap)))
+    rows = math.ceil(len(cells) / columns)
+    sheet = Image.new('L', (columns * (width + gap), rows * (height + gap)), 0)
+    lines = []
+    for i, cell in enumerate(cells):
+        x, y = (i % columns) * (width + gap), (i // columns) * (height + gap)
+        sheet.paste(cell, (x, y))
+        lines.append(f'char id={first + i} x={x} y={y} width={width} height={height} '
+                     f'xoffset=0 yoffset=0 xadvance={width} page=0 chnl=15')
+    text = '\n'.join([
+        f'info face="{name}" size={height} bold=0 italic=0 charset="" unicode=0 stretchH=100 '
+        'smooth=1 aa=1 padding=0,0,0,0 spacing=1,1',
+        f'common lineHeight={height} base={height} scaleW={sheet.width} scaleH={sheet.height} pages=1 packed=0',
+        f'page id=0 file="{name}.png"',
+        f'chars count={len(cells)}'] + lines) + '\n'
+    # In greys, not white with an alpha: monkeyc takes a pixel's coverage from its brightness and
+    # ignores the alpha, so a white sheet compiles to hard edges, antialias="true" or not.
+    return {f'fonts/{name}.fnt': text, f'fonts/{name}.png': sheet}
+
+
+NOTE = '    <!-- Written by tools/make-artwork.py (make artwork): do not edit. -->\n'
+
+
+def artwork(side):
+    """Everything one resolution has: {path under its directory: text or image}."""
+    files = {}
+    files.update(font('Prints', FIRST_SLOT, [paw(side, 1, gait(s)) for s in range(SLOTS)]))
+    files.update(font('Hands', FIRST_SLOT, [paw(side, HANDS, gait(s)) for s in range(SLOTS)]))
+    files.update(font('RingHour', FIRST_SLOT, [paw(side, RING_HOUR, s * 6 + 90) for s in range(SLOTS)]))
+    files.update(font('RingMinute', FIRST_SLOT, [paw(side, RING_MINUTE, s * 6 + 90) for s in range(SLOTS)]))
+    files.update(font('Ticks', ord('A'), [dot(side, TICK), dot(side, TICK_TOP)]))
+    files.update(font('Nose', ord('A'), [nose(side)]))
+    for name, opening in OPENNESS:
+        files.update(font(f'Lids{name}', ord('A'),
+                          [eye for lid in LIDS for eye in both_eyes(lids(side, opening * lid))]))
+    x, y, r = PUPIL_ROUND
+    shapes = [outline(lens(w)) for w in PUPIL_WIDTHS] + [ellipse(x, y, r, r)]
+    files.update(font('Pupils', ord('A'), [eye for shape in shapes for eye in both_eyes(pupil(side, shape))]))
+    names = [os.path.basename(f)[:-4] for f in files if f.endswith('.fnt')]
+    files['fonts/fonts.xml'] = ('<fonts>\n' + NOTE + ''.join(
+        f'    <font id="{n}" filename="{n}.fnt" antialias="true"/>\n' for n in names) + '</fonts>\n')
+
+    ids = []
+    for name, stops in IRISES:
+        for which, image in zip(('Left', 'Right'), both_eyes(iris(side, stops))):
+            ids.append(f'Iris{name}{which}')
+            files[f'drawables/{ids[-1]}.png'] = image
+    files['drawables/irises.xml'] = ('<drawables>\n' + NOTE + ''.join(
+        f'    <bitmap id="{i}" filename="{i}.png"/>\n' for i in ids) + '</drawables>\n')
+    return files
+
+
+def directory(side):
+    return f'resources-round-{side}x{side}'
+
+
+def alike(image, drawn):
+    """Whether two images are one drawing: to the pixel in greys, within IRIS_ROUNDING in colour."""
+    if image.mode != drawn.mode or image.size != drawn.size:
+        return False
+    if image.mode == 'L':
+        return image.tobytes() == drawn.tobytes()
+    return all(high <= IRIS_ROUNDING for _, high in ImageChops.difference(image, drawn).getextrema())
+
+
+def same(path, content):
+    if not os.path.exists(path):
+        return False
+    if isinstance(content, str):
+        return open(path, encoding='utf-8').read() == content
+    with Image.open(path) as image:
+        return alike(image, content)
+
+
+def main(arguments):
+    if arguments not in ([], ['--check']):
+        sys.exit(__doc__)
+    check = bool(arguments)
+    wrong = 0
+    for side in SIDES:
+        files = artwork(side)
+        home = os.path.join(ROOT, directory(side))
+        there = {os.path.relpath(os.path.join(d, f), home) for d, _, fs in os.walk(home) for f in fs}
+        bad = [f for f, content in files.items() if not same(os.path.join(home, f), content)]
+        stray = sorted(there - set(files) - {'.DS_Store'})
+        if check:
+            for f in bad + stray:
+                print(f"  FAIL  {directory(side)}/{f} must be what tools/make-artwork.py draws"
+                      + (", which draws no such file" if f in stray else ""))
+            wrong += len(bad) + len(stray)
+            if not bad and not stray:
+                print(f"  OK    {directory(side)}: {len(files)} files")
+            continue
+        for f in stray:
+            os.remove(os.path.join(home, f))
+        for f in bad:
+            path = os.path.join(home, f)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            if isinstance(files[f], str):
+                with open(path, 'w', encoding='utf-8') as out:
+                    out.write(files[f])
+            else:
+                files[f].save(path, optimize=True)
+        print(f"  {directory(side)}: {len(files)} files, {len(bad)} written, {len(stray)} removed")
+    if wrong:
+        sys.exit(f"\n{wrong} PROBLEM(S): run make artwork\n")
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

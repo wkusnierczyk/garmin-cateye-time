@@ -1,7 +1,7 @@
 # Catpaw Time. Design
 
-Status: Design exploration; no code yet  
-Version: 0.1  
+Status: The first build, variant F, is under way towards 0.1.0  
+Version: 0.2  
 Date: 2026-12-10  
 Owner: Wacek  
 Platform: Garmin Connect IQ watch face, Monkey C  
@@ -25,6 +25,7 @@ Repository: https://github.com/wkusnierczyk/garmin-catpaw-time
 12. [Open questions](#12-open-questions)
 13. [Mockups](#13-mockups)
 14. [Decisions and rationale](#14-decisions-and-rationale)
+15. [Proportions](#15-proportions)
 
 ## 1. Overview
 
@@ -43,7 +44,7 @@ The current direction is the canvas's variant **F** ("Night eyes") with the time
 |:--|:--|:--|
 | epix 2 Pro 47 mm | AMOLED, round, 416 × 416 px | the owner's watch; all mockup coordinates are in its pixels, centre (208, 208) |
 
-At about 33 mm across, the screen has roughly 12.6 px per mm. Other devices and the display-type policy are to be settled per the playbook's new-face runbook. All sizes below should be expressed as fractions of the screen side when the build starts, so the layout carries over.
+At about 33 mm across, the screen has roughly 12.6 px per mm. Other devices and the display-type policy are to be settled per the playbook's new-face runbook. The build expresses every size below as a fraction of the screen side ([§15](#15-proportions)), so the layout carries over; the first build supports the round AMOLED watches (`docs/devices.md`).
 
 ## 3. Seconds trail
 
@@ -176,6 +177,8 @@ A small rounded triangle, 22 × 14 px, colour `#4A3A36`, centred under the eyes 
 | Lap blink depth | Half (lid at 50 %), Full (lid nearly shut, 6 % left), Off | Half |
 | Casual blink interval | Off, 3, 6, 10, 20, 30 s; each gap jittered by ±40 % | 10 s |
 
+On waking, the build draws the first casual blink from anywhere in the interval rather than a whole gap away: the watch is awake for seconds at a time, and the longer intervals would otherwise never show a blink.
+
 ### 6.3 Watch-accurate timing
 
 The watch redraws at most once per second in high power, so a blink is whole frames with no in-between states. The mockups now show exactly that: a casual blink is one closed frame starting on the next second tick; a lap blink is two frames.
@@ -242,7 +245,15 @@ All are still on the canvas.
 
 ## 9. Drawing on the watch
 
-Proposed, to be checked against `reference/performance.md` and `reference/graphics.md` in the playbook.
+How the first build does it (issue #2). Not yet measured on a watch (issue #10).
+
+- **Every shape is a glyph.** The prints, the hour and minute paws, the ticks, the nose, the pupils and the eyelids are bitmap fonts, drawn per resolution by `tools/make-artwork.py` from the outlines above. The watch draws a glyph in any colour with a smooth edge, so the colour settings and the fade need no bitmaps of their own.
+- **Trail:** one glyph per visible print, 59 at most, the whole trail redrawn every second. The fade is the print's colour scaled towards black, worked out once per age.
+- **Rotations:** 60 glyphs per font, one per slot, already turned and splayed; the foot follows from the slot.
+- **Eyes:** the iris (gradient, fibres and shadow) is a bitmap per colour and eye. The pupil is a black glyph over it, and the lids another: everything outside the eye's outline, in black. So the lids close over the iris, as §5.3 wants, and an openness or a blink is a glyph, not a bitmap.
+- The black of the lids would also cover anything drawn behind the eyes. That suits the rim face, and rules the method out for the wandering one (§7.3), whose eyes need a transparent surround.
+
+What was proposed before the build:
 
 - **Trail:** every print dims a little each second, so the whole visible trail is redrawn every second: N draws (15 to 60). If that is slow, quantise the fade into a handful of brightness levels with pre-coloured, pre-rotated paw bitmaps, so each draw is a plain bitmap copy.
 - **Rotations:** 60 slot rotations × 2 feet. Pre-render the rotated prints (or a small set of angles) rather than rotating at draw time.
@@ -293,7 +304,7 @@ Lite and Premium split: to be decided (playbook, `premium.md`).
 | Eye placement as settings or fixed | Proposed fixed | §5.2 |
 | Date | Open | off in the current picks; no place reserved |
 | Always-on face | Open | §10 |
-| Other devices and display policy | For the build | playbook `new-face.md` step 0 |
+| Other devices and display policy | Provisional | round AMOLED only in the first build (`docs/devices.md`) |
 | Faint trail end in daylight | Accepted for now | §3.3 |
 
 ## 13. Mockups
@@ -331,3 +342,22 @@ Per the playbook (`reference/mocks.md`), the next mock should be a standalone HT
 | Minute change blinks the right eye, hour change both | ties the eyes to the time |
 | Blinks shown as whole one-second frames in the mockups | that is what the watch can draw |
 | Always-on mode deferred | focus on the awake face first |
+
+## 15. Proportions
+
+The sizes of §3 to §5 as the build states them, in fractions of the screen's side, with the pixels they have on the 416 px mockups. The places are in `source/utils/Layout.mc`, the shapes' sizes in `tools/make-artwork.py`.
+
+| What | Fraction | At 416 px |
+|:--|--:|--:|
+| Trail radius | 0.43269 | 180 |
+| Gait, out or in | 0.01202 | 5 |
+| Hour paw in, minute paw out | 0.02163 | 9 |
+| Inner ring: trail radius | 0.44712 | 186 |
+| Inner ring: hour and minute paws' radius | 0.38942 | 162 |
+| Ticks' radius | 0.48317 | 201 |
+| Tick, and the one at 12 o'clock | 0.00721, 0.01202 | 3, 5 |
+| Seconds print | 0.03846 | 16 |
+| Eye centre, from the middle | 0.21875 | 91 (gap 182) |
+| Eye centre, from the top | 0.46635 | 194 |
+| Eye box, at size 1.05 | 0.30288 × 0.20192 | 126 × 84 |
+| Nose, from the top | 0.58654 | 244 |

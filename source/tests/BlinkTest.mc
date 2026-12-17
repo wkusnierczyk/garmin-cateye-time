@@ -1,0 +1,75 @@
+using Toybox.Test;
+
+import Toybox.Lang;
+
+
+(:test)
+class BlinkTest {
+
+    private static function lids(minute as Number, second as Number, depth as Blink.Lid) as String {
+        var both = Blink.lap(minute, second, depth);
+        return both[0] + "," + both[1];
+    }
+
+    // A new minute blinks the right eye, a new hour both, for the seconds :00 and :01.
+    (:test)
+    static function aNewMinuteBlinksTheRightEyeAndANewHourBoth(logger as Test.Logger) as Boolean {
+        Test.assertEqual(lids(7, 0, Blink.HALF), "0,1");
+        Test.assertEqual(lids(7, 1, Blink.SHUT), "0,2");
+        Test.assertEqual(lids(0, 0, Blink.HALF), "1,1");
+        Test.assertEqual(lids(0, 1, Blink.SHUT), "2,2");
+        Test.assertEqual(lids(0, 2, Blink.SHUT), "0,0");
+        Test.assertEqual(lids(7, 59, Blink.SHUT), "0,0");
+        Test.assertEqual(lids(0, 0, Blink.OPEN), "0,0");
+        return true;
+    }
+
+    (:test)
+    static function theGapIsTheIntervalGiveOrTakeTwoFifths(logger as Test.Logger) as Boolean {
+        Test.assertEqual(Blink.gap(10, 0.0), 6);
+        Test.assertEqual(Blink.gap(10, 0.5), 10);
+        Test.assertEqual(Blink.gap(10, 1.0), 14);
+        Test.assertEqualMessage(Blink.gap(3, 0.0), 2, "the eyes open between two blinks");
+        return true;
+    }
+
+    (:test)
+    static function theFirstBlinkIsAnywhereInTheInterval(logger as Test.Logger) as Boolean {
+        Test.assertEqual(Blink.first(10, 0.0), 1);
+        Test.assertEqual(Blink.first(10, 1.0), 10);
+        Test.assertEqual(Blink.first(30, 0.5), 16);
+        return true;
+    }
+
+    // With random at a half the first blink is 6 s on, and every gap after it the interval itself.
+    (:test)
+    static function aCasualBlinkLastsOneSecondAndComesBack(logger as Test.Logger) as Boolean {
+        var blink = new CasualBlink();
+        for (var now = 100; now <= 130; now++) {
+            var due = now == 106 || now == 116 || now == 126;
+            Test.assertEqualMessage(blink.isShut(now, 10, 0.5), due, "at " + now);
+            Test.assertEqualMessage(blink.isShut(now, 10, 0.5), due, "at " + now + ", drawn again");
+        }
+        return true;
+    }
+
+    (:test)
+    static function aBlinkMissedWhileAsleepIsDropped(logger as Test.Logger) as Boolean {
+        var blink = new CasualBlink();
+        Test.assertEqual(blink.isShut(100, 10, 0.5), false);
+        Test.assertEqualMessage(blink.isShut(500, 10, 0.5), false, "long after it was due");
+        Test.assertEqualMessage(blink.isShut(506, 10, 0.5), true, "a first gap after waking");
+        return true;
+    }
+
+    (:test)
+    static function aNewIntervalTakesEffectAtOnce(logger as Test.Logger) as Boolean {
+        var blink = new CasualBlink();
+        blink.isShut(100, 30, 0.5);
+        Test.assertEqual(blink.isShut(101, 3, 0.5), false);
+        Test.assertEqualMessage(blink.isShut(103, 3, 0.5), true, "not at 116");
+        Test.assertEqualMessage(blink.isShut(106, 0, 0.5), false, "off");
+        return true;
+    }
+
+}

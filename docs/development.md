@@ -22,6 +22,7 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 | `make run` | builds and loads it into the simulator |
 | `make test` | runs the unit tests in the simulator |
 | `make check` | the consistency checks, which need no SDK |
+| `make artwork` | draws the paws and the eyes again for every resolution ([`graphics.md`](graphics.md)) |
 | `make sideload` | builds for the watch connected over USB and copies it there |
 | `make export` | the signed store bundle, `export/CatpawTime-<version>.iq` |
 
@@ -33,6 +34,7 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 |:--|:--|
 | `source/` | the face; `source/utils/` the arithmetic, `source/tests/` its tests |
 | `resources/` | what every product shares |
+| `resources-round-<W>x<H>/` | the artwork for one resolution, written by `make artwork` |
 | `premium/` | what Premium alone has |
 | `monkey.jungle` | the build settings both editions share; `lite.jungle` and `premium.jungle` add each edition's |
 | `manifest.xml`, `manifest-premium.xml` | the editions' manifests |
