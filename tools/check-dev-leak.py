@@ -40,7 +40,8 @@ Heartrate Time's, with its fix for strings inside arrays of literals.
      CatpawTimeDev.prg, when it is there, is the control: it must hold every one of the
      strings, or this check could not have found them in a store build either.
 
-     And every other member of a bundle (its manifest, each product's settings JSON and debug
+     A bundle may hold no source file (.mc, .mcgen, .jungle, .mir) and nothing whose path lies
+     under the development build's directories. And every other member of a bundle (its manifest, each product's settings JSON and debug
      map), and the same files beside a .prg (<name>-settings.json, <name>.prg.debug.xml), are
      read as text for the strings, quoted or between tags, and for the ids of the development
      build's properties and strings, which a settings JSON names (devPremium, DevPremiumTitle);
@@ -395,9 +396,14 @@ def name_problem(path, bundle_id, ids):
     return None
 
 
+# Files a bundle never needs, which would carry source into the store.
+SOURCE_SUFFIXES = ('.mc', '.mcgen', '.jungle', '.mir')
+
+
 def bundle_members(path):
     """(application id, [(label, bytes) for each .prg], [(label, text) for every other member but
-    the signature and the key]) of the bundle `path`, or None when the bundle cannot be read.
+    the signature and the key], [every member's path]) of the bundle `path`, or None when the
+    bundle cannot be read.
 
     An .iq is a 7-zip archive, not a zip, and Python has no reader for one. libarchive's tar
     does: macOS's tar is it, and on Linux it is bsdtar (apt-get install libarchive-tools), where
@@ -414,17 +420,18 @@ def bundle_members(path):
             return None
         with open(manifest, encoding='utf-8') as handle:
             found = application_id(handle.read())
-        out, texts = [], []
+        out, texts, members = [], [], []
         for folder, _, names in sorted(os.walk(directory)):
             for name in sorted(names):
                 member = os.path.relpath(os.path.join(folder, name), directory)
+                members.append(member)
                 with open(os.path.join(folder, name), 'rb') as handle:
                     data = handle.read()
                 if name.endswith('.prg'):
                     out.append((f'{path}:{member}', data))
                 elif name not in ('manifest.sig2', 'dev_key.pub'):
                     texts.append((f'{path}:{member}', data.decode('utf-8', 'replace')))
-        return found, out, texts
+        return found, out, texts, members
 
 
 def store_binaries(arguments):
@@ -445,6 +452,12 @@ def store_binaries(arguments):
                 check(not problem, problem or f'{path} is named for the app whose id it carries, {read[0]}')
             out += inside or []
             texts += read[2] if read else []
+            if read:
+                dev = dev_dirs()
+                odd = [m for m in read[3] if m.endswith(SOURCE_SUFFIXES)
+                       or any(m == d or m.startswith(d + '/') or ('/' + d + '/') in m for d in dev + ['dev'])]
+                check(not odd, f'{path} must hold no source file (' + ', '.join(SOURCE_SUFFIXES)
+                      + ') and nothing under the development build\'s directories' + (f': {odd}' if odd else ''))
         else:
             with open(path, 'rb') as handle:
                 out.append((path, handle.read()))
