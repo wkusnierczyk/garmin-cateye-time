@@ -102,8 +102,8 @@ class Face extends WatchUi.WatchFace {
         var settings = scene.settings;
 
         var lids = Blink.lap(clock.min, clock.sec, settings.lapBlink);
-        if (_casual.isShut(now, settings.casualBlink, (Math.rand() % 1000) / 1000.0)) {
-            lids = [Blink.SHUT, Blink.SHUT];
+        if (_casual.blinks(now, settings.casualBlink, (Math.rand() % 1000) / 1000.0)) {
+            lids = Blink.casual(lids);
         }
         // First, since the lids blacken their cells' corners.
         scene.eyes.draw(dc, lids);

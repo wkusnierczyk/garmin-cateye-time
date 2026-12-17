@@ -96,7 +96,8 @@ class Component extends DCLogic {
     return k.base + (k.running ? (real - k.anchor) * k.speed : 0);
   }
 
-  // Casual blinks run on real time with a jittered interval, both eyes, quick and full.
+  // Casual blinks run on real time with a jittered interval, both eyes, half closed
+  // (as a lap blink's Half), so a sleepy cat rather than a wink (DESIGN.md §6.3).
   casualLid(real, sim) {
     const opt = this.props.casualBlink ?? '10s';
     if (opt === 'Off') { this.nb = null; return 1; }
@@ -106,12 +107,12 @@ class Component extends DCLogic {
       this.nb = real + every * (0.6 + 0.8 * Math.random());
     }
     // Watch-accurate: the face redraws once per displayed second, so a blink is
-    // one whole frame with the eyes closed, starting on the next tick.
+    // one whole frame with the eyes half closed, starting on the next tick.
     if (real >= this.nb) {
       this.cbSec = Math.floor(sim / 1000) + 1;
       this.nb = real + every * (0.6 + 0.8 * Math.random());
     }
-    return Math.floor(sim / 1000) === this.cbSec ? 0.06 : 1;
+    return Math.floor(sim / 1000) === this.cbSec ? 0.5 : 1;
   }
 
   renderVals() {
