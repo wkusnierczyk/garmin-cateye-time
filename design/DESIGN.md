@@ -2,7 +2,7 @@
 
 Status: The first build, variant F, is under way towards 0.1.0  
 Version: 0.2  
-Date: 2026-12-10  
+Date: 2026-12-17  
 Owner: Wacek  
 Platform: Garmin Connect IQ watch face, Monkey C  
 Repository: https://github.com/wkusnierczyk/garmin-catpaw-time
@@ -191,7 +191,7 @@ The watch redraws at most once per second in high power, so a blink is whole fra
 
 Observations from the mockup: a fully closed eye held for a whole second reads as abrupt, closer to a wink or a glitch than a blink. A half-closed casual blink reads better (a sleepy cat): decided, half (owner, 17 December 2026).
 
-Possible addition: one blink when the wrist is raised (the face's wake event), so the eyes react to being looked at. Planned for 0.2.0 (owner, 17 December 2026); issue #23.
+Planned addition: one blink when the wrist is raised (the face's wake event), so the eyes react to being looked at. Planned for 0.2.0 (owner, 17 December 2026); issue #23.
 
 ### 6.4 Parked. Pre-rendered blink animation
 
@@ -281,7 +281,7 @@ Constraints to respect when it is:
 
 ## 11. User settings
 
-Watch settings for the current direction (F, On trail). Values as in the mockup. The first build has them all but *Seconds style*, on the phone and on the watch (issue #3), with the defaults below and, for the colours, one palette of eight taken from the mockups' picks (peach `#FF9E6B` left out as too close to coral; kept (owner, 17 December 2026)). On the watch a colour is picked by name, without a preview of the face (owner, 17 December 2026):
+Watch settings for the current direction (F, On trail). Values as in the mockup. The owner decided the trail length, the hour and minute colours and the palette (owner, 17 December 2026); the other defaults are the canvas's picks, as built, and still proposed. The first build has them all but *Seconds style*, on the phone and on the watch (issue #3), with the defaults below and, for the colours, one palette of eight taken from the mockups' picks, kept as it is (owner, 17 December 2026): peach `#FF9E6B` stays out, as too close to coral. On the watch a colour is picked by name, without a preview of the face (owner, 17 December 2026):
 
 | Cream | Red | Coral | Amber | Rose | Pink | Mint | Sky |
 |:--|:--|:--|:--|:--|:--|:--|:--|
