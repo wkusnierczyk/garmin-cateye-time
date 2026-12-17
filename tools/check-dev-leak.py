@@ -3,7 +3,7 @@
 
 The development build (dev.jungle; playbook, reference/editions.md, "Three builds") has a
 switch between Lite and Premium and the instruments the store builds leave out. None of it may
-reach the Lite or the Premium binary. Three checks. Adapted from garmin-sauna-app's, itself from
+reach the Lite or the Premium binary. Four checks. Adapted from garmin-sauna-app's, itself from
 Heartrate Time's, with its fix for strings inside arrays of literals.
 
   1. The jungles, which need no build: each jungle excludes exactly the annotations it must,
@@ -13,7 +13,14 @@ Heartrate Time's, with its fix for strings inside arrays of literals.
      lite.jungle, premium.jungle and monkey.jungle, which every build shares, name nothing
      under dev/; dev.jungle has dev/source on its sourcePath.
 
-  2. The binaries: every store .prg given (or found: CatpawTime.prg, CatpawTimePremium.prg,
+  2. The sources, which need no build either, since a class without a string of its own
+     (DevPerf) leaves no string a search of the binaries could find: every top-level name
+     declared under dev/ starts Dev; no file a store build compiles (source/, premium/,
+     resources*/) is named Dev*, declares a Dev* name or names one declared under dev/, comments
+     and string literals aside; and (:dev) declarations outside dev/ are only where
+     DEV_ANNOTATED says (Edition.isPremium's switch and its test), which the store jungles exclude.
+
+  3. The binaries: every store .prg given (or found: CatpawTime.prg, CatpawTimePremium.prg,
      and the .prg inside each export/*.iq) is searched for the development build's strings.
      They are read from every file under dev/, so a string added there is looked for here: in
      each .mc file under dev/source but the tests, every string constant and every other string
@@ -26,7 +33,14 @@ Heartrate Time's, with its fix for strings inside arrays of literals.
      CatpawTimeDev.prg, when it is there, is the control: it must hold every one of the
      strings, or this check could not have found them in a store build either.
 
-  3. The bundles' names against their ids, since the name is what the owner picks the file to
+     And every other member of a bundle (its manifest, each product's settings JSON and debug
+     map), and the same files beside a .prg (<name>-settings.json, <name>.prg.debug.xml), are
+     read as text for the strings, quoted or between tags, and for the ids of the development
+     build's properties and strings, which a settings JSON names (devPremium, DevPremiumTitle);
+     a debug map besides for a file under dev/ and a class or module declared there. The
+     development build's own settings JSON and debug map are the control for those.
+
+  4. The bundles' names against their ids, since the name is what the owner picks the file to
      upload by, and an upload publishes at once: CatpawTime-<version>.iq must carry
      manifest.xml's id and CatpawTimePremium-<version>.iq manifest-premium.xml's; any other
      name, and any other id (the development build's among them), fails. make export cannot
@@ -231,6 +245,40 @@ def markers():
     return sorted(found - set(ALLOWED))
 
 
+def id_markers():
+    """The ids the development build's resources declare and a store build's settings JSON or
+    manifest would name: its properties, and its strings but those it overrides (AppName)."""
+    ids = set()
+    for path in sorted(glob.glob('dev/**/*.xml', recursive=True)):
+        text = re.sub(r'<!--.*?-->', '', open(path, encoding='utf-8').read(), flags=re.S)
+        ids.update(re.findall(r'<property\s+id="([^"]+)"', text))
+        ids.update(re.findall(r'<string\s+id="([^"]+)"', text))
+    shared = set()
+    for path in store_files():
+        if path.endswith('.xml'):
+            shared.update(re.findall(r'\bid="([^"]+)"', open(path, encoding='utf-8').read()))
+    return sorted(ids - shared)
+
+
+def in_text(text, strings, names):
+    """What of the development build a text member or file holds: a string or an id quoted or
+    between tags, a file under dev/ or a name declared there in a debug map."""
+    hits = [s for s in strings if f'"{s}"' in text or f'>{s}<' in text]
+    hits += sorted({f'file {m}' for m in re.findall(r'[\\/]dev[\\/](?:source|resources[^\\/"]*)[\\/][^"<>]*', text)})
+    hits += [f'globals/{n}' for n in names if re.search(r'globals/' + re.escape(n) + r'(?![\w])', text)]
+    return hits
+
+
+def dev_names():
+    return sorted({n for p in glob.glob('dev/**/*.mc', recursive=True) for n in top_level(code_of(p))})
+
+
+def beside(prg):
+    """The files monkeyc writes beside a .prg: its settings JSON and its debug map."""
+    stem = prg[:-len('.prg')]
+    return [p for p in (stem + '-settings.json', prg + '.debug.xml') if os.path.isfile(p)]
+
+
 def records(text):
     """The ways a .prg holds a string: in the string table, and inside an array of literals, where
     the length counts the zero byte (read from SDK 9.3.0's output, garmin-sauna-app)."""
@@ -271,9 +319,9 @@ def name_problem(path, bundle_id, ids):
     return None
 
 
-def bundle_binaries(path):
-    """(application id, [(label, bytes) for each .prg]) of the bundle `path`, or None when the
-    bundle cannot be read.
+def bundle_members(path):
+    """(application id, [(label, bytes) for each .prg], [(label, text) for every other member but
+    the signature and the key]) of the bundle `path`, or None when the bundle cannot be read.
 
     An .iq is a 7-zip archive, not a zip, and Python has no reader for one. libarchive's tar
     does: macOS's tar is it, and on Linux it is bsdtar (apt-get install libarchive-tools), where
@@ -290,24 +338,28 @@ def bundle_binaries(path):
             return None
         with open(manifest, encoding='utf-8') as handle:
             found = application_id(handle.read())
-        out = []
+        out, texts = [], []
         for folder, _, names in sorted(os.walk(directory)):
             for name in sorted(names):
+                member = os.path.relpath(os.path.join(folder, name), directory)
+                with open(os.path.join(folder, name), 'rb') as handle:
+                    data = handle.read()
                 if name.endswith('.prg'):
-                    member = os.path.relpath(os.path.join(folder, name), directory)
-                    with open(os.path.join(folder, name), 'rb') as handle:
-                        out.append((f'{path}:{member}', handle.read()))
-        return found, out
+                    out.append((f'{path}:{member}', data))
+                elif name not in ('manifest.sig2', 'dev_key.pub'):
+                    texts.append((f'{path}:{member}', data.decode('utf-8', 'replace')))
+        return found, out, texts
 
 
 def store_binaries(arguments):
-    """(label, bytes) for each store binary to search."""
-    out = []
+    """([(label, bytes)] for each store binary to search, [(label, text)] for each text member
+    of a bundle and each file beside a store .prg)."""
+    out, texts = [], []
     ids = store_ids()
     paths = arguments or [p for p in STORE.values() if glob.glob(p)] + sorted(glob.glob('export/*.iq'))
     for path in paths:
         if path.endswith('.iq'):
-            read = bundle_binaries(path)
+            read = bundle_members(path)
             inside = read[1] if read else None
             check(bool(inside), f'{path} must be readable and hold its .prg files (an .iq is a 7-zip '
                   'archive: this needs libarchive\'s tar, which is macOS\'s tar, and bsdtar on Linux)')
@@ -315,10 +367,14 @@ def store_binaries(arguments):
                 problem = name_problem(path, read[0], ids)
                 check(not problem, problem or f'{path} is named for the app whose id it carries, {read[0]}')
             out += inside or []
+            texts += read[2] if read else []
         else:
             with open(path, 'rb') as handle:
                 out.append((path, handle.read()))
-    return out
+            for side in beside(path):
+                with open(side, encoding='utf-8', errors='replace') as handle:
+                    texts.append((side, handle.read()))
+    return out, texts
 
 
 def check_binaries(arguments, require):
@@ -336,7 +392,22 @@ def check_binaries(arguments, require):
     else:
         check(not require, f'{DEV_PRG} must be there as the control (make build EDITION=dev)')
 
-    binaries = store_binaries(arguments)
+    ids, names = id_markers(), dev_names()
+    check(len(ids) >= 2, f'dev/ must declare the development build\'s property and string ids ({ids})')
+    dev_texts = ''
+    for side in beside(DEV_PRG) if glob.glob(DEV_PRG) else []:
+        with open(side, encoding='utf-8', errors='replace') as handle:
+            dev_texts += handle.read()
+    if dev_texts:
+        held = in_text(dev_texts, ids, names)
+        missing = [i for i in ids if i not in held]
+        check(not missing and any(h.startswith('file ') for h in held) and any(h.startswith('globals/') for h in held),
+              f'the files beside {DEV_PRG}, the control, must name its ids {ids}, files under dev/ and its classes'
+              + (f' (not found: {missing})' if missing else ''))
+    else:
+        check(not require, f'the files beside {DEV_PRG} must be there as the control (make build EDITION=dev)')
+
+    binaries, texts = store_binaries(arguments)
     if not arguments:
         for name, prg in STORE.items():
             if not glob.glob(prg):
@@ -344,6 +415,13 @@ def check_binaries(arguments, require):
     for label, binary in binaries:
         held = present(binary, strings)
         check(not held, f'{label} must hold none of them' + (f' (found: {", ".join(held)})' if held else ''))
+    stained = []
+    for label, text in texts:
+        held = in_text(text, strings + ids, names)
+        if held:
+            stained.append(f'{label}: {", ".join(held[:5])}')
+    check(not stained, f'the {len(texts)} other files of the store builds and their bundles (manifests, settings, '
+          'debug maps) must name nothing of the development build' + (f': {stained}' if stained else ''))
     if not binaries:
         print('  --    no store binary here: only the jungles were checked.')
 
