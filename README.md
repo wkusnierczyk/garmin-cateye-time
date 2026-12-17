@@ -37,7 +37,9 @@ There are no digits. Read it like an analog watch:
 The **eyes** blink with the time. The right one half closes as a minute begins, both as an hour
 begins, and both shut for a second now and then, as a cat's do.
 
-On watches with the always-on display set, the screen is dark between glances for now.
+With the watch's always-on display set, only the hour and the minute paws stay on the screen between
+glances, dimmed behind a fine mesh that moves every minute, so that they do not mark the screen. This
+is a stand-in until always-on has a design of its own.
 
 ## Settings
 

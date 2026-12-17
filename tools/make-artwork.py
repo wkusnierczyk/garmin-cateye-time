@@ -16,6 +16,8 @@ For each resolution, resources-round-<W>x<H>/ gets
   fonts/Nose          the nose (§5.6)
   fonts/Lids<How>     per openness (§5.3): everything outside the eye, to be drawn in black
                       over the iris, for the left and the right eye, open, half shut and shut
+  fonts/Veil          the always-on mask: every other pixel, as a checkerboard, over a little
+                      more than the cell of a paw of Hands (§10)
   fonts/Pupils        the four pupils (§5.4), for the left and the right eye
   fonts/fonts.xml
   drawables/Iris<Colour><Side>.png, irises.xml    the irises (§5.5)
@@ -63,6 +65,7 @@ RING_HOUR = 1.25      # ... and on the inner ring
 RING_MINUTE = 0.9
 TICK = 0.00721        # a 5-second tick's diameter (3 px)
 TICK_TOP = 0.01202    # ... at 12 o'clock (5 px)
+VEIL_MARGIN = 2       # pixels the always-on mask reaches past a paw's cell
 UNIT = 0.0024038      # one unit of the boxes the eyes and the nose are drawn in (1 px)
 
 # ------------------------------------------------------------------ the paw, in a 24 x 24 box
@@ -206,6 +209,14 @@ def dot(side, diameter):
     return cell.coverage()
 
 
+def veil(side):
+    """Every other pixel, the top left one among them, over a hand paw's cell and VEIL_MARGIN."""
+    size = paw(side, HANDS, 0).width + 2 * VEIL_MARGIN
+    cell = Image.new('L', (size, size), 0)
+    cell.putdata([255 if (x + y) % 2 == 0 else 0 for y in range(size) for x in range(size)])
+    return cell
+
+
 def nose(side):
     unit = side * UNIT
     cell = Cell(*[2 * math.ceil(h * unit) for h in NOSE_HALF])
@@ -347,6 +358,7 @@ def artwork(side):
     files.update(font('RingHour', FIRST_SLOT, [paw(side, RING_HOUR, s * 6 + 90) for s in range(SLOTS)]))
     files.update(font('RingMinute', FIRST_SLOT, [paw(side, RING_MINUTE, s * 6 + 90) for s in range(SLOTS)]))
     files.update(font('Ticks', ord('A'), [dot(side, TICK), dot(side, TICK_TOP)]))
+    files.update(font('Veil', ord('A'), [veil(side)]))
     files.update(font('Nose', ord('A'), [nose(side)]))
     for name, opening in OPENNESS:
         files.update(font(f'Lids{name}', ord('A'),

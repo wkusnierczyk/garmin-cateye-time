@@ -21,7 +21,7 @@ class Face extends WatchUi.WatchFace {
     // after a change of the settings.
     private var _scene as Scene? = null;
     private var _casual as CasualBlink = new CasualBlink();
-    // Set by the sleep callbacks; inLowPower() has the last word.
+    // Set by the sleep callbacks; onUpdate asks the display besides.
     private var _asleep as Boolean = false;
 
     function initialize() {
@@ -32,8 +32,10 @@ class Face extends WatchUi.WatchFace {
     function onUpdate(dc as Graphics.Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
-        // Always-on is not drawn yet (#4), and nothing may be while the display is off.
-        if (inLowPower()) {
+        // Updates come while the display is off too, and what they draw is shown
+        // (wkusnierczyk/garmin-matrix-time#212): the watch's sleep mode is to stay dark.
+        var mode = System.getDisplayMode();
+        if (mode == System.DISPLAY_MODE_OFF) {
             return;
         }
         var scene = _scene;
@@ -41,7 +43,15 @@ class Face extends WatchUi.WatchFace {
             scene = new Scene(Settings.read(), dc);
             _scene = scene;
         }
-        drawWoken(dc, scene, System.getClockTime(), Time.now().value());
+        var clock = System.getClockTime();
+        // The display's own mode, not the callbacks alone: always-on updates can come before
+        // onEnterSleep, and a woken scene drawn then has the burn-in protector shut the screen
+        // off (wkusnierczyk/garmin-matrix-time#191).
+        if (_asleep || mode != System.DISPLAY_MODE_HIGH_POWER) {
+            drawAlwaysOn(dc, scene, clock);
+        } else {
+            drawWoken(dc, scene, clock, Time.now().value());
+        }
     }
 
     // The settings are read again, and the scene made, at the next update.
@@ -59,11 +69,31 @@ class Face extends WatchUi.WatchFace {
         WatchUi.requestUpdate();
     }
 
-    // The display's own mode, not the callbacks alone: always-on updates can come before
-    // onEnterSleep, and a woken scene drawn then has the burn-in protector shut the screen off
-    // (wkusnierczyk/garmin-matrix-time#191).
-    private function inLowPower() as Boolean {
-        return _asleep || System.getDisplayMode() != System.DISPLAY_MODE_HIGH_POWER;
+    // The least that tells the time, until always-on has a design of its own: the hour and the
+    // minute paws alone, behind the checkerboard.
+    private function drawAlwaysOn(dc as Graphics.Dc, scene as Scene, clock as System.ClockTime) as Void {
+        var hour = Trail.hourSlot(clock.hour, clock.min);
+        drawHands(dc, scene, hour, clock.min);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        veil(dc, scene, scene.hours.middle(hour), clock.min);
+        veil(dc, scene, scene.minutes.middle(clock.min), clock.min);
+    }
+
+    private function veil(
+        dc as Graphics.Dc, scene as Scene, middle as [Number, Number], minute as Number
+    ) as Void {
+        var size = dc.getFontHeight(scene.veil);
+        var x = middle[0] - size / 2;
+        var y = middle[1] - size / 2;
+        dc.drawText(AlwaysOn.start(x, y, minute), y, scene.veil, "A", Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    // The minute paw over the hour paw (§4.2).
+    private function drawHands(dc as Graphics.Dc, scene as Scene, hour as Number, minute as Number) as Void {
+        dc.setColor(scene.settings.hourColour, Graphics.COLOR_TRANSPARENT);
+        scene.hours.draw(dc, hour, scene.slots[hour]);
+        dc.setColor(scene.settings.minuteColour, Graphics.COLOR_TRANSPARENT);
+        scene.minutes.draw(dc, minute, scene.slots[minute]);
     }
 
     private function drawWoken(
@@ -105,10 +135,7 @@ class Face extends WatchUi.WatchFace {
             dc.setColor(shades[age], Graphics.COLOR_TRANSPARENT);
             prints.draw(dc, slot, slots[slot]);
         }
-        dc.setColor(settings.hourColour, Graphics.COLOR_TRANSPARENT);
-        scene.hours.draw(dc, hour, slots[hour]);
-        dc.setColor(settings.minuteColour, Graphics.COLOR_TRANSPARENT);
-        scene.minutes.draw(dc, minute, slots[minute]);
+        drawHands(dc, scene, hour, minute);
     }
 
 }

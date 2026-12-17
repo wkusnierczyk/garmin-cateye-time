@@ -263,7 +263,11 @@ What was proposed before the build:
 
 ## 10. Always-on mode
 
-Not designed. Skipped by the owner for now. Constraints to respect when it is:
+Not designed. Skipped by the owner for now.
+
+Until it is, the build draws the least that tells the time (issue #4): the hour and minute paws alone, at their places and in their colours, behind a one-pixel black checkerboard that swaps every minute. No pixel is then lit for more than a minute at a time, and well under 1 % of the screen is lit. While the display is off (the watch's sleep mode), nothing is drawn.
+
+Constraints to respect when it is:
 
 - Redraw once a minute: no seconds trail, no blinks.
 - AMOLED always-on limits: a small share of pixels lit (about 10 %) and no pixel lit for too long (burn-in). The eyes' large lit areas will not pass as they are.
@@ -307,7 +311,7 @@ Lite and Premium split: to be decided (playbook, `premium.md`).
 | Wandering as a setting or a separate face | Open | §7 |
 | Eye placement as settings or fixed | Proposed fixed | §5.2 |
 | Date | Open | off in the current picks; no place reserved |
-| Always-on face | Open | §10 |
+| Always-on face | Open | a minimal stand-in in the build; §10 |
 | Other devices and display policy | Provisional | round AMOLED only in the first build (`docs/devices.md`) |
 | Faint trail end in daylight | Accepted for now | §3.3 |
 

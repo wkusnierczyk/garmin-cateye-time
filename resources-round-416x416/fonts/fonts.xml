@@ -5,6 +5,7 @@
     <font id="RingHour" filename="RingHour.fnt" antialias="true"/>
     <font id="RingMinute" filename="RingMinute.fnt" antialias="true"/>
     <font id="Ticks" filename="Ticks.fnt" antialias="true"/>
+    <font id="Veil" filename="Veil.fnt" antialias="true"/>
     <font id="Nose" filename="Nose.fnt" antialias="true"/>
     <font id="LidsSleepy" filename="LidsSleepy.fnt" antialias="true"/>
     <font id="LidsRelaxed" filename="LidsRelaxed.fnt" antialias="true"/>

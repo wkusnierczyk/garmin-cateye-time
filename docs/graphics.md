@@ -24,6 +24,7 @@ smooth edge with what is behind it:
 | `RingHour`, `RingMinute` | the same for the two paws on the inner ring |
 | `Ticks` | a 5-second dot (`A`) and the one at 12 o'clock (`B`) |
 | `Nose` | the nose (`A`) |
+| `Veil` | the mesh over the paws in always-on (`A`) |
 | `Pupils` | the four pupils, each for the left and the right eye, from `A` on |
 | `LidsSleepy`, `LidsRelaxed`, `LidsAlert`, `LidsWide` | what the eyelids cover when open, half shut and shut, each for the left and the right eye |
 

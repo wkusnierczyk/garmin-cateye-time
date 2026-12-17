@@ -11,6 +11,7 @@ class Glyphs {
     private var _font as Graphics.FontType;
     private var _xs as Array<Number>;
     private var _ys as Array<Number>;
+    private var _half as [Number, Number];
 
     // centres are fractions of the screen's side, from its top left corner.
     function initialize(font as ResourceId, dc as Graphics.Dc, centres as Array<[Float, Float]>) {
@@ -19,6 +20,7 @@ class Glyphs {
         // Every cell of a font is as wide as the next, and as high as the line.
         var width = dc.getTextWidthInPixels("A", _font);
         var height = dc.getFontHeight(_font);
+        _half = [width / 2, height / 2];
         _xs = new [centres.size()] as Array<Number>;
         _ys = new [centres.size()] as Array<Number>;
         for (var i = 0; i < centres.size(); i++) {
@@ -37,6 +39,11 @@ class Glyphs {
         return loaded as Graphics.FontType;
     }
 
+    // The middle of a place's cell.
+    function middle(place as Number) as [Number, Number] {
+        return [_xs[place] + _half[0], _ys[place] + _half[1]];
+    }
+
     function draw(dc as Graphics.Dc, place as Number, text as String) as Void {
         dc.drawText(_xs[place], _ys[place], _font, text, Graphics.TEXT_JUSTIFY_LEFT);
     }
@@ -44,7 +51,7 @@ class Glyphs {
 }
 
 
-// What the woken face draws with, prepared for one state of the settings: the fonts, loaded
+// What the face draws with, prepared for one state of the settings: the fonts, loaded
 // and placed, and the colours of the fading trail. Made again when a setting changes.
 class Scene {
 
@@ -55,6 +62,8 @@ class Scene {
     var minutes as Glyphs;
     var ticks as Glyphs;
     var nose as Glyphs;
+    // The always-on mask's font (AlwaysOn).
+    var veil as Graphics.FontType;
     // The trail's colours by age, the newest print's first.
     var shades as Array<Number>;
     // The character of each slot's glyph, which the fonts count on from '0'.
@@ -86,6 +95,7 @@ class Scene {
         ticks = new Glyphs(Rez.Fonts.Ticks, dc, tickPlaces);
         nose = new Glyphs(Rez.Fonts.Nose, dc, [[0.5, Layout.NOSE_Y]] as Array<[Float, Float]>);
 
+        veil = Glyphs.load(Rez.Fonts.Veil);
         shades = Trail.shades(from.trailColour, from.leaderColour, from.trail);
     }
 
