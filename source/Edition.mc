@@ -4,7 +4,7 @@ import Toybox.Lang;
 // Which edition this build behaves as. Every feature that differs between Lite and Premium
 // asks Edition.isPremium(), at run time, and nothing else decides it, so that the development
 // build's master switch reaches it. Today the two editions differ in their names alone, a
-// resource, so nothing asks yet but the development build's own label and screens.
+// resource, so nothing asks yet but the development build's own menu and screens.
 //
 // There are three declarations of it and each build compiles exactly one, picked by the
 // annotation its jungle does not exclude:
