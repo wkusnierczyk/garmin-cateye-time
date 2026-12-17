@@ -154,7 +154,7 @@ EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite check-dev-leak \
         check-store test-sideload \
-        artwork check-artwork check-settings icons check-icons check-release test-release \
+        artwork check-artwork check-settings icons check-icons check-icon-sizes check-release test-release \
         clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
@@ -438,6 +438,13 @@ check-icons:
 	@echo "Checking the launcher icons..."
 	@$(ICONS_TOOL) icons $(ICONS_README) --check
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
+
+# check-icons compares the mapping with the SDK's device definitions only where it finds them,
+# and passes without them; this check fails without them. CI runs it in the tester image.
+## Check each product's icon size against its device definition; needs the SDK's devices
+check-icon-sizes:
+	@echo "Checking the launcher icons' sizes against the device definitions..."
+	@python3 tools/check-icon-sizes.py
 
 ## Remove build output
 clean:

@@ -96,8 +96,8 @@ The screens, each headed with its number, the edition and the hours since the re
 
 | Screen | Shows |
 |:--|:--|
-| 1 | awake and always-on updates: the count and the count an hour, the median and the 95th percentile, the largest and the mean, in ms |
-| 2 | the same for the updates with the display off, and for the updates that made the scene |
+| 1 | awake and always-on (`AOD`) updates: the count and the count an hour, the median and the 95th percentile, the largest and the mean, in ms |
+| 2 | the same for the updates with the display off (`Off`), and for the updates that made the scene |
 | 3 | the wakes (and an hour), the settings changed, the app's starts, the saves skipped |
 | 4 | the reset's date and time, the battery then and now, its drop an hour (or that it was charged), the watch's own estimate in days, the least free memory and the memory the face has |
 

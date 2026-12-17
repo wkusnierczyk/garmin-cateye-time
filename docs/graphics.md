@@ -47,7 +47,12 @@ table below:
 ```bash
 make icons         # after a change to the drawing or to the products
 make check-icons   # in CI too; needs no SDK
+make check-icon-sizes   # each product's icon against its device's launcherIcon; needs the SDK's devices
 ```
+
+`check-icons` compares the sizes with the SDK's device definitions only where it finds them, so CI's
+checks job, which has none, would pass a product mapped to the wrong size. `check-icon-sizes` fails
+without them, and CI runs it in the build job, in the tester image.
 
 Each supported product is mapped to the icon its device asks for:
 
