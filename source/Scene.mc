@@ -13,10 +13,11 @@ class Glyphs {
     private var _ys as Array<Number>;
     private var _half as [Number, Number];
 
-    // centres are fractions of the screen's side, from its top left corner.
+    // centres are fractions of the face's side, from its square's top left corner (Layout.frame).
     function initialize(font as ResourceId, dc as Graphics.Dc, centres as Array<[Float, Float]>) {
         _font = load(font);
-        var side = dc.getWidth();
+        var frame = Layout.frame(dc.getWidth(), dc.getHeight());
+        var side = frame[0];
         // Every cell of a font is as wide as the next, and as high as the line.
         var width = dc.getTextWidthInPixels("A", _font);
         var height = dc.getFontHeight(_font);
@@ -24,8 +25,8 @@ class Glyphs {
         _xs = new [centres.size()] as Array<Number>;
         _ys = new [centres.size()] as Array<Number>;
         for (var i = 0; i < centres.size(); i++) {
-            _xs[i] = Layout.corner(centres[i][0], side, width);
-            _ys[i] = Layout.corner(centres[i][1], side, height);
+            _xs[i] = Layout.corner(centres[i][0], side, frame[1], width);
+            _ys[i] = Layout.corner(centres[i][1], side, frame[2], height);
         }
     }
 

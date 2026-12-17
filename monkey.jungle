@@ -65,7 +65,6 @@ fr965.resourcePath = $(fr965.resourcePath);resources-icon-65
 fr970.resourcePath = $(fr970.resourcePath);resources-icon-65
 instinct3amoled45mm.resourcePath = $(instinct3amoled45mm.resourcePath);resources-icon-60
 instinct3amoled50mm.resourcePath = $(instinct3amoled50mm.resourcePath);resources-icon-60
-instinctcrossoveramoled.resourcePath = $(instinctcrossoveramoled.resourcePath);resources-icon-38
 marq2.resourcePath = $(marq2.resourcePath);resources-icon-60
 marq2aviator.resourcePath = $(marq2aviator.resourcePath);resources-icon-60
 marq3.resourcePath = $(marq3.resourcePath);resources-icon-65
@@ -76,6 +75,9 @@ venu3.resourcePath = $(venu3.resourcePath);resources-icon-70
 venu3s.resourcePath = $(venu3s.resourcePath);resources-icon-70
 venu441mm.resourcePath = $(venu441mm.resourcePath);resources-icon-54
 venu445mm.resourcePath = $(venu445mm.resourcePath);resources-icon-65
+venusq2.resourcePath = $(venusq2.resourcePath);resources-icon-40
+venusq2m.resourcePath = $(venusq2m.resourcePath);resources-icon-40
+venux1.resourcePath = $(venux1.resourcePath);resources-icon-65
 vivoactive5.resourcePath = $(vivoactive5.resourcePath);resources-icon-56
 vivoactive6.resourcePath = $(vivoactive6.resourcePath);resources-icon-54
 # END generated launcher icon mapping

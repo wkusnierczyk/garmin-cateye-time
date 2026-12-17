@@ -17,7 +17,7 @@ import Toybox.Lang;
 // hear of is overridden here.
 class DevFace extends Face {
 
-    // How far down the label's top is, as a fraction of the screen's side: below the nose
+    // How far down the label's top is, as a fraction of the face's side: below the nose
     // (Layout.NOSE_Y), well inside the trail.
     private const LABEL_Y = 0.66;
 
@@ -48,7 +48,8 @@ class DevFace extends Face {
         Dev.timed(kind, ms);
         if (!_asleep && mode == System.DISPLAY_MODE_HIGH_POWER) {
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(dc.getWidth() / 2, (dc.getHeight() * LABEL_Y).toNumber(), Graphics.FONT_XTINY,
+            var frame = Layout.frame(dc.getWidth(), dc.getHeight());
+            dc.drawText(dc.getWidth() / 2, frame[2] + (frame[0] * LABEL_Y).toNumber(), Graphics.FONT_XTINY,
                 "DEV " + Dev.editionName().toUpper(), Graphics.TEXT_JUSTIFY_CENTER);
         }
     }

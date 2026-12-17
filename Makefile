@@ -379,7 +379,7 @@ test-sideload:
 check: check-manifests check-settings check-dev-leak test-release test-sideload check-help
 
 # The paws, the eyes and the rest of what the face draws, as fonts and bitmaps in
-# resources-round-<W>x<H>/ (docs/graphics.md). tools/make-artwork.py draws them from the
+# resources-<shape>-<W>x<H>/ (docs/graphics.md). tools/make-artwork.py draws them from the
 # design's outlines. It needs Pillow, and check-artwork the version the artwork was drawn
 # with, since it compares pixels: the family's pin, which garmin-graphics-generator's
 # environment has.

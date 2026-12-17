@@ -3,9 +3,11 @@ using Toybox.Math;
 import Toybox.Lang;
 
 
-// Where everything stands (design/DESIGN.md §3 to §5), as fractions of the screen's side, so
-// that one layout serves every resolution. §15 there has them beside the mockups' pixels. The
-// shapes' own sizes are in tools/make-artwork.py, which draws them.
+// Where everything stands (design/DESIGN.md §3 to §5), as fractions of the face's side, so
+// that one layout serves every resolution. The face is a circle: on a square screen its side is
+// the screen's, on a rectangular one the largest circle's that fits, centred (§2; frame). §15
+// there has them beside the mockups' pixels. The shapes' own sizes are in tools/make-artwork.py,
+// which draws them.
 module Layout {
 
     // The seconds trail's radius, and how far a print stands out of it or inside it (§3.1).
@@ -25,8 +27,15 @@ module Layout {
     // How far down the nose is (§5.6).
     const NOSE_Y = 0.58654;
 
+    // The face's square on a screen of width x height: its side, the narrower of the two, and
+    // where it starts along x and along y, so that it is centred. The rest is the corners, black.
+    function frame(width as Number, height as Number) as [Number, Number, Number] {
+        var side = width < height ? width : height;
+        return [side, (width - side) / 2, (height - side) / 2];
+    }
+
     // The point of the ring of 60 slots, slot 0 at 12 o'clock and clockwise, at a radius; both
-    // in fractions of the side, from the screen's top left corner.
+    // in fractions of the face's side, from its square's top left corner.
     function slotPoint(slot as Number, radius as Float) as [Float, Float] {
         var turn = slot * Math.PI / 30;
         return [(0.5 + radius * Math.sin(turn)).toFloat(), (0.5 - radius * Math.cos(turn)).toFloat()];
@@ -45,9 +54,10 @@ module Layout {
         return ring ? RING : TRACK + HAND;
     }
 
-    // Where a cell of `size` pixels starts, for its centre to be at a fraction of the side.
-    function corner(centre as Float, side as Number, size as Number) as Number {
-        return Math.round(centre * side - size / 2.0).toNumber();
+    // Where a cell of `size` pixels starts, for its centre to be at a fraction of the face's side,
+    // along an axis on which the face's square starts at `origin` (frame).
+    function corner(centre as Float, side as Number, origin as Number, size as Number) as Number {
+        return origin + Math.round(centre * side - size / 2.0).toNumber();
     }
 
 }

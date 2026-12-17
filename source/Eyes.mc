@@ -53,11 +53,12 @@ class Eyes {
     }
 
     function draw(dc as Graphics.Dc, lids as [Blink.Lid, Blink.Lid]) as Void {
-        var side = dc.getWidth();
-        var top = Layout.corner(Layout.EYE_Y, side, dc.getFontHeight(_lids));
+        var frame = Layout.frame(dc.getWidth(), dc.getHeight());
+        var side = frame[0];
+        var top = Layout.corner(Layout.EYE_Y, side, frame[2], dc.getFontHeight(_lids));
         var width = dc.getTextWidthInPixels("A", _lids);
         for (var eye = 0; eye < 2; eye++) {
-            var left = Layout.corner(0.5 + (eye == 0 ? -Layout.EYE_X : Layout.EYE_X), side, width);
+            var left = Layout.corner(0.5 + (eye == 0 ? -Layout.EYE_X : Layout.EYE_X), side, frame[1], width);
             dc.drawBitmap(left, top, _irises[eye]);
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
             dc.drawText(left, top, _pupils, glyph(_pupil, eye), Graphics.TEXT_JUSTIFY_LEFT);
