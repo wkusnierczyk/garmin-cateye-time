@@ -41,11 +41,11 @@ class LayoutTest {
         return true;
     }
 
-    // The hour ticks run from 201 to 207 at 416 px, on either layout: outside the minute paws and the
-    // inner ring's outer prints, which reach 200 and 199, and inside the rim (§3.1, §4.3).
+    // The hour ticks run from 200.5 to 206.5 at 416 px, on either layout: outside the minute paws and
+    // the inner ring's outer prints, which reach 200 and 199, and inside the rim (§3.1, §4.3).
     (:test)
     static function theHourTicksSitBetweenTheMinutePawsAndTheRim(logger as Test.Logger) as Boolean {
-        Test.assert(near(Layout.TICKS, 204.0 / 416));
+        Test.assert(near(Layout.TICKS, 203.5 / 416));
         Test.assert(Layout.TICKS > Layout.minuteRadius(false) && Layout.TICKS > Layout.printRadius(0, true));
         Test.assert(Layout.TICKS < 0.5);
         return true;

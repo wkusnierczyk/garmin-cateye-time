@@ -19,7 +19,7 @@ module Layout {
     const RING_TRACK = 0.44712;
     const RING = 0.38942;
     // The hour ticks' middle, between the minute paws and the rim on either layout (§3.1, §4.3).
-    const TICKS = 0.49038;
+    const TICKS = 0.48918;
 
     // The eyes' centres: how far from the middle, and how far down (§5.2).
     const EYE_X = 0.21875;

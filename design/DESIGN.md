@@ -60,9 +60,9 @@ At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresse
 - Track radius R = 180 px. The prints alternate across the track like a walking gait: even slots at R + 5, odd slots at R − 5.
 - Each print points along the direction of travel (toes clockwise): rotation = slot × 6° + 90°, then splayed outward by 10° (−10° on the outer foot, +10° on the inner).
 - Print size 16 px. The print is drawn from a 24-unit path: a main pad and four toe beans (see `design/canvas/Main.dc.html`).
-- **Hour ticks** (owner, 18 December 2026, issue #29; the *Hour ticks* setting, on by default): 12 short radial lines from radius 201 to 207 px, 2.5 px wide, the one at 12 o'clock 4 px wide, colour `#B8AEA0`, drawn behind the trail and the paws. They replace the first build's 5-second dots (3 px at radius 201, 5 px at 12, `#4A4540`), too small and too dark to see on the watch.
-  - The owner's pick, from a mock-up, drew them from 198 to 207, the one at 12 o'clock from 195. Measured on every supported resolution, the minute paw on a 5-minute mark reaches out to 200 px, and on the *Inner ring* layout (§4.3) the outer prints to 199; lines starting at 198 shared from 3 to 62 pixels with them, over the twelve ticks. Starting at 201 they share none (one pixel at 2 % coverage on the Venu Sq 2), on either layout, so the ticks keep a pixel's gap from everything. The 12 o'clock one could start a pixel further in at most before it touches the minute paw at :00, so it keeps the others' length and stands out by its width.
-  - 207 is the outer end because the face's edge is at 208: the tips' smooth edges stay on the screen, round or, as the inscribed circle, rectangular (§2).
+- **Hour ticks** (owner, 18 December 2026, issue #29; the *Hour ticks* setting, on by default): 12 short radial lines from radius 200.5 to 206.5 px, 6 px long, 2.5 px wide, the one at 12 o'clock 4 px wide, colour `#B8AEA0`, drawn behind the trail and the paws. They replace the first build's 5-second dots (3 px at radius 201, 5 px at 12, `#4A4540`), too small and too dark to see on the watch.
+  - The owner's pick, from a mock-up, drew them from 198 to 207, the one at 12 o'clock from 195. Measured on every supported resolution, the minute paw on a 5-minute mark reaches out to 200 px, and on the *Inner ring* layout (§4.3) the outer prints to 199; lines starting at 198 shared from 3 to 62 pixels with them, over the twelve ticks. Starting at 200.5 they share none (one pixel at 2 % coverage on the Venu Sq 2), on either layout, so the ticks keep about a pixel's gap from everything. The 12 o'clock one could start half a pixel further in at most before it touches the minute paw at :00, so it keeps the others' length and stands out by its width.
+  - 206.5 is the outer end so that the tips stay on the screen: no pixel the tips' smooth edges cover has its centre outside the face's circle, on any supported resolution, round or, as the inscribed circle, rectangular (§2). Ending at 207, as first built, a few faint tip pixels (2 % coverage) at 8, 10 and 11 o'clock lay just outside the 390 px screen (Venu 3S); the lines moved in half a pixel rather than lose length.
 
 ### 3.2 Fade and length
 
@@ -96,7 +96,7 @@ At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresse
 
 Kept on the canvas as the `Inner ring` setting, not the current direction:
 
-- The seconds trail moves out to R = 186. The hour ticks stay where they are, from 201 to 207 (§3.1): the outer prints reach 199, so the ticks still touch nothing, and they read as the rim of the dial outside the walk. The gap between the trail's inner prints (from about 174) and the paws' ring (to about 171) has no room for them (owner, 18 December 2026: the ticks show on this layout too; issue #29).
+- The seconds trail moves out to R = 186. The hour ticks stay where they are, from 200.5 to 206.5 (§3.1): the outer prints reach 199, so the ticks still touch nothing, and they read as the rim of the dial outside the walk. The gap between the trail's inner prints (from about 174) and the paws' ring (to about 171) has no room for them (owner, 18 December 2026: the ticks show on this layout too; issue #29).
 - The hour and minute paws sit on their own ring at radius 162, without the gait offset: hour 1.25 ×, minute 0.9 ×, minute drawn over hour.
 - With large eyes, the hour paw can nearly touch the outer eye corners at 3 and 9 o'clock.
 
@@ -359,7 +359,7 @@ Per the playbook (`reference/mocks.md`), the next mock should be a standalone HT
 | Minute change blinks the right eye, hour change both | ties the eyes to the time |
 | Blinks shown as whole one-second frames in the mockups | that is what the watch can draw |
 | Always-on mode deferred | focus on the awake face first |
-| Hour ticks as short radial lines from 201 to 207, on both layouts | the first build's dots were too small and dark to read the time by; the lines keep a pixel clear of the trail and the paws on every resolution (owner, 18 Dec 2026; §3.1) |
+| Hour ticks as short radial lines from 200.5 to 206.5, on both layouts | the first build's dots were too small and dark to read the time by; the lines keep a pixel clear of the trail and the paws on every resolution (owner, 18 Dec 2026; §3.1) |
 | On a rectangular screen, the largest circle that fits, centred; the corners black | the face is a ring at the rim: stretched to the screen it would be an oval, and nothing on it belongs in a corner (§2; the rectangular watches are in by the owner's decision, 17 Dec 2026) |
 | Instinct Crossover AMOLED left out | its physical hands pass over the face (owner, 17 Dec 2026) |
 
@@ -374,7 +374,7 @@ The sizes of §3 to §5 as the build states them, in fractions of the face's sid
 | Hour paw in, minute paw out | 0.02163 | 9 |
 | Inner ring: trail radius | 0.44712 | 186 |
 | Inner ring: hour and minute paws' radius | 0.38942 | 162 |
-| Hour ticks' middle | 0.49038 | 204 (from 201 to 207) |
+| Hour ticks' middle | 0.48918 | 203.5 (from 200.5 to 206.5) |
 | Hour tick, long | 0.01442 | 6 |
 | Hour tick, wide, and the one at 12 o'clock | 0.00601, 0.00962 | 2.5, 4 |
 | Seconds print | 0.03846 | 16 |

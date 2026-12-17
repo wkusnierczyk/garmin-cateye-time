@@ -112,10 +112,10 @@ class Component extends DCLogic {
     if (showTicks) {
       for (let q = 0; q < 12; q++) {
         const th = q * 30 * Math.PI / 180;
-        // Hour ticks: radial lines from 201 to 207, the one at 12 o'clock wider.
+        // Hour ticks: radial lines from 200.5 to 206.5, the one at 12 o'clock wider.
         const width = q === 0 ? 4 : 2.5;
-        const x = C + 204 * Math.sin(th);
-        const y = C - 204 * Math.cos(th);
+        const x = C + 203.5 * Math.sin(th);
+        const y = C - 203.5 * Math.cos(th);
         ticks.push({ left: (x - width / 2).toFixed(1), top: (y - 3).toFixed(1), width: width, rot: q * 30 });
       }
     }
