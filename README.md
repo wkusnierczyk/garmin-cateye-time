@@ -75,8 +75,8 @@ releases is in [`CHANGELOG.md`](CHANGELOG.md).
 
 Catpaw Time is laid out as two store apps built from one source tree: **Catpaw Time**, Lite, the free
 edition, and **Catpaw Time Premium**, the paid one. The first release, 0.1.0, is published as Lite
-alone; Premium is built but not released until it offers something of its own, which is not decided
-yet (today the two differ in their names alone). A third build, **Catpaw Time Dev**, is for development only: it
+alone; Premium is built but not released for now. What it would add is not decided yet (today the
+two differ in their names alone). A third build, **Catpaw Time Dev**, is for development only: it
 switches between the two and measures the face on the watch
 ([`docs/development.md`](docs/development.md#the-development-build)).
 
