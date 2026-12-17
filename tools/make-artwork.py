@@ -48,8 +48,10 @@ from PIL import Image, ImageChops, ImageDraw
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 # The screens of the manifests' products, as Connect IQ's device families name them: shape,
 # width, height (docs/devices.md). A product with another has no fonts, and its build fails.
-SCREENS = (('round', 360, 360), ('round', 390, 390), ('round', 416, 416), ('round', 454, 454),
-           ('round', 466, 466), ('rectangle', 320, 360), ('rectangle', 448, 486))
+# round 280 x 280 is in no manifest: it is the fenix 7X Solar's, for the MIP trial build
+# (make sideload TRIAL=fenix7x, issue #22), and goes when MIP is decided against.
+SCREENS = (('round', 280, 280), ('round', 360, 360), ('round', 390, 390), ('round', 416, 416),
+           ('round', 454, 454), ('round', 466, 466), ('rectangle', 320, 360), ('rectangle', 448, 486))
 
 # How many samples each way make a pixel's coverage.
 SUPERSAMPLE = 8

@@ -30,4 +30,7 @@ Left out (owner, 17 December 2026, [issue #7](https://github.com/wkusnierczyk/ga
 * the **Instinct Crossover AMOLED**: its physical hands pass over the face;
 * the **MIP** watches, for now: the fade and the irises would band in 64 colours. The decision waits for a
   try on a fēnix 7X Solar
-  ([issue #22](https://github.com/wkusnierczyk/garmin-catpaw-time/issues/22)).
+  ([issue #22](https://github.com/wkusnierczyk/garmin-catpaw-time/issues/22)), with the development
+  build made for it alone (`make sideload TRIAL=fenix7x`, [`development.md`](development.md#a-trial-on-another-watch)).
+  Its artwork, `resources-round-280x280`, is drawn with the rest, though no manifest lists a 280 × 280
+  product; it goes if MIP is left out.

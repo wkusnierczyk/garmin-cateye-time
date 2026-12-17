@@ -8,7 +8,7 @@ import Toybox.Lang;
 // The development build's face: the face itself, every update timed (Dev, DevPerf). It draws
 // nothing of its own, awake or in always-on: a label under the nose disturbed the face on the
 // wrist; the face list's name and the menu's Edition item tell the build and its edition. Each update adds three System.getTimer calls
-// (two here, one in Dev.timed), a System.getDisplayMode and a histogram count; the minute's and
+// (two here, one in Dev.timed), a Face.displayMode and a histogram count; the minute's and
 // the saves' work is Dev's (Dev, at its head), and the saves run inside the update that is due,
 // outside its timed span. The face keeps updating under the menu and the measurement screens, so
 // browsing them adds awake updates, and a setting changed there (the edition switch among them)
@@ -30,14 +30,14 @@ class DevFace extends Face {
         Face.onUpdate(dc);
         var ms = System.getTimer() - started;
         // As the face tells its scenes apart (Face.onUpdate).
-        var mode = System.getDisplayMode();
+        var mode = Face.displayMode();
         var kind = DevPerf.AWAKE;
         if (mode == System.DISPLAY_MODE_OFF) {
             kind = DevPerf.OFF;
         } else if (_building) {
             kind = DevPerf.BUILD;
             _building = false;
-        } else if (_asleep || mode != System.DISPLAY_MODE_HIGH_POWER) {
+        } else if (_asleep || (mode != null && mode != System.DISPLAY_MODE_HIGH_POWER)) {
             kind = DevPerf.LOW;
         }
         Dev.timed(kind, ms);
