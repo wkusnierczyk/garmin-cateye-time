@@ -30,6 +30,8 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 
 `EDITION` picks the build: `dev`, the default, the [development build](#the-development-build);
 `lite` and `premium` the store editions, which are built only when named. `make export` refuses `dev`.
+`TRIAL=<product>` makes the development build for a product no manifest lists, to try the face on it
+([below](#a-trial-on-another-watch)).
 
 ## Layout
 
@@ -71,13 +73,33 @@ measure the face on the watch, which no store build carries.
   wakes, the settings changed, the app's starts, the battery, and the least free memory after an
   update that drew.
 * **What measuring costs in always-on**, where nothing of it is drawn: each update, three
-  `System.getTimer` calls, a `System.getDisplayMode` and a histogram count; once a minute a
+  `System.getTimer` calls, a `System.getDisplayMode` (where the watch has it) and a histogram count; once a minute a
   `System.getSystemStats` for the battery; every ten minutes six `Storage.setValue` calls, about
   18 ms each on the watch, inside whichever update is running and in no histogram, so they lengthen
   that update without showing in its time; every two hours a summary line.
 * **What browsing adds.** The face keeps updating under the menu and under the measurement screens,
   so time spent in them adds awake updates to the figures, and an *Edition* toggle or any setting
   changed there makes the scene again, one more scene-made update. Browse briefly, or reset after.
+
+### A trial on another watch
+
+To try the face on a watch it does not ship on yet, before that is decided, the development build is
+made for it with `TRIAL`; the fēnix 7X Solar, for the MIP screens
+([issue #22](https://github.com/wkusnierczyk/garmin-catpaw-time/issues/22)):
+
+```bash
+make sideload TRIAL=fenix7x
+```
+
+The manifests stay as they are, so nothing of the trial reaches a store build: `tools/trial.py` writes
+`manifest-trial.xml`, `manifest-dev.xml` with the product added, and `trial/trial.jungle`, `dev.jungle`
+naming it with the product's launcher icon; `make build`, `test`, `run` and `sideload` take them, and
+refuse another `DEVICE`. `make sideload` refuses a watch that is not the product, as for an explicit
+`DEVICE`, and the other targets refuse `TRIAL`. CI builds the fēnix 7X's trial, so a change that breaks
+it fails there. Both files are build output, which `make clean` removes. It is the
+same app, **Catpaw Time Dev**, with its log. The product needs its artwork
+(`tools/make-artwork.py`'s screens) and an icon of its size; `tools/trial.py` refuses it without them.
+`make sideload` without `TRIAL`, with such a watch plugged in, says the manifest does not list it.
 
 ### A day of measurement
 
