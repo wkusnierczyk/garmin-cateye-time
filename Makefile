@@ -208,10 +208,9 @@ test:
 # Without DEVICE both failures are retried with the backoff.
 #
 # The development build then gets its device log (wkusnierczyk/garmin-heartrate-time#68): a
-# sideloaded app's System.println lines reach GARMIN/Apps/LOGS/<program>.TXT (DEVICE_LOG, CatpawTimeDev.TXT
-# by default) only if that
-# file exists, so an empty one is created when it is not there; one that is there is left as
-# it is. Retried only when no watch answered (exit 2), as detect is: any other failure, and
+# sideloaded app's System.println lines reach GARMIN/Apps/LOGS/<program>.TXT (DEVICE_LOG,
+# CatpawTimeDev.TXT by default) only if that file exists, so an empty one is created when it is
+# not there; one that is there is left as it is. Retried only when no watch answered (exit 2), as detect is: any other failure, and
 # every failure after the file was sent, is final, since a retry would find the file it had
 # just sent and pass without the check. The face is installed by then, so a failure says so.
 ## Build for the connected watch, or for DEVICE if it cannot be identified, and copy it over USB, retrying with backoff; for the development build, also create its device log if absent (MTP; brew install libmtp) [DEVICE EDITION DEV_KEY WAIT EVERY TRIES BACKOFF CIQ_HOME]
