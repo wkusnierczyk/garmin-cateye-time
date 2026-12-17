@@ -128,6 +128,93 @@ def check_jungles():
           'dev.jungle must have dev/source on its sourcePath')
 
 
+# The files a store build compiles: the shared sources and resources, and Premium's.
+STORE_TREES = ('source', 'premium', 'resources*')
+# Files outside dev/ that may carry (:dev) declarations, which lite.jungle and premium.jungle
+# exclude: Edition.isPremium's switch and its test. Each must still have one.
+DEV_ANNOTATED = {'source/Edition.mc', 'source/tests/EditionTest.mc'}
+# The prefix every top-level name under dev/ has, and no name outside it.
+PREFIX = 'Dev'
+
+
+def code_of(path):
+    """A Monkey C file's code, its comments and string literals blanked."""
+    text = open(path, encoding='utf-8').read()
+    text = re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', text)
+    text = re.sub(r"'(?:[^'\\\n]|\\.)'", "''", text)
+    text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.S)
+    return re.sub(r'//[^\n]*', '', text)
+
+
+DECLARATION_RE = re.compile(
+    r'\b(class|module|function|const|var|enum)\s+(\w+)|[{}]')
+
+
+def top_level(code):
+    """The names a file declares at its top level, outside every class and module: its classes,
+    modules, functions, constants and variables, which are global names."""
+    names, depth = [], 0
+    for found in DECLARATION_RE.finditer(code):
+        token = found.group(0)
+        if token == '{':
+            depth += 1
+        elif token == '}':
+            depth -= 1
+        elif depth == 0 and found.group(1) != 'enum':
+            names.append(found.group(2))
+    return names
+
+
+def store_files():
+    out = []
+    for tree in STORE_TREES:
+        for top in sorted(glob.glob(tree)):
+            out += sorted(p for p in glob.glob(f'{top}/**/*', recursive=True)
+                          if os.path.isfile(p) and p.endswith(('.mc', '.xml', '.json')))
+    return out
+
+
+def check_sources():
+    """What a store build compiles, read as source: no binary search can show that a class of the
+    development build without a string of its own (DevPerf) is absent, so its name is looked for
+    instead. Every top-level name declared under dev/ starts with PREFIX; no file a store build
+    compiles is named PREFIX*, declares a PREFIX* name, or names one declared under dev/; and
+    (:dev) declarations outside dev/ are in DEV_ANNOTATED alone."""
+    print('The sources:')
+    dev_names, misnamed = set(), []
+    for path in sorted(glob.glob('dev/**/*.mc', recursive=True)):
+        for name in top_level(code_of(path)):
+            dev_names.add(name)
+            if not name.startswith(PREFIX):
+                misnamed.append(f'{path}: {name}')
+    check(not misnamed, f'every top-level name under dev/ must start {PREFIX}' + (f', not {misnamed}' if misnamed else ''))
+    check(len(dev_names) >= 5, f'dev/ must declare the development build\'s classes and modules ({len(dev_names)} found)')
+    files = store_files()
+    check(len([p for p in files if p.endswith('.mc')]) >= 5, 'the store builds\' sources must be found')
+    named_dev, declares, names, annotated = [], [], [], set()
+    for path in files:
+        if os.path.basename(path).startswith(PREFIX):
+            named_dev.append(path)
+        if path.endswith('.mc'):
+            code = code_of(path)
+            declares += [f'{path}: {n}' for n in top_level(code) if n.startswith(PREFIX)]
+            if re.search(r'\(:[^)]*\bdev\b[^)]*\)', code):
+                annotated.add(path)
+        else:
+            code = re.sub(r'<!--.*?-->', '', open(path, encoding='utf-8').read(), flags=re.S)
+        names += [f'{path}: {n}' for n in sorted(dev_names) if re.search(r'\b' + re.escape(n) + r'\b', code)]
+    print(f'  --    {len(dev_names)} names of the development build ({", ".join(sorted(dev_names))}), '
+          f'looked for in the {len(files)} files of {", ".join(STORE_TREES)}')
+    check(not named_dev, f'no file a store build compiles may be named {PREFIX}*' + (f': {named_dev}' if named_dev else ''))
+    check(not declares, f'no file a store build compiles may declare a {PREFIX}* name' + (f': {declares}' if declares else ''))
+    check(not names, 'no file a store build compiles may name what dev/ declares' + (f': {names}' if names else ''))
+    stray = sorted(annotated - DEV_ANNOTATED)
+    check(not stray, 'only ' + ', '.join(sorted(DEV_ANNOTATED)) + ' may hold (:dev) declarations outside dev/'
+          + (f', not {stray}' if stray else ''))
+    gone = sorted(DEV_ANNOTATED - annotated)
+    check(not gone, 'DEV_ANNOTATED must name only files with (:dev) declarations' + (f': stale {gone}' if gone else ''))
+
+
 def markers():
     found = set()
     sources = [p for p in sorted(glob.glob('dev/source/**/*.mc', recursive=True)) if '/tests/' not in p]
@@ -272,6 +359,7 @@ def main():
         else:
             arguments.append(argument)
     check_jungles()
+    check_sources()
     check_binaries(arguments, require)
     if fail:
         print(f'\n{len(fail)} check(s) failed: something of the development build is, or could be, in a store build.')
