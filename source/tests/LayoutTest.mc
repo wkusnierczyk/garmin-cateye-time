@@ -42,12 +42,16 @@ class LayoutTest {
     }
 
     // The hour ticks run from 200.5 to 206.5 at 416 px, on either layout: outside the minute paws and
-    // the inner ring's outer prints, which reach 200 and 199, and inside the rim (§3.1, §4.3).
+    // the inner ring's outer prints, which reach 200 and 199, and inside the rim (§3.1, §4.3). Their
+    // length, 6 px at 416, is tools/make-artwork.py's; the reaches were measured on the artwork.
     (:test)
     static function theHourTicksSitBetweenTheMinutePawsAndTheRim(logger as Test.Logger) as Boolean {
+        var half = 3.0 / 416;
+        var inner = Layout.TICKS - half;
         Test.assert(near(Layout.TICKS, 203.5 / 416));
-        Test.assert(Layout.TICKS > Layout.minuteRadius(false) && Layout.TICKS > Layout.printRadius(0, true));
-        Test.assert(Layout.TICKS < 0.5);
+        Test.assertMessage(inner > 200.0 / 416, "the ticks' inner end must be outside the minute paw's reach");
+        Test.assertMessage(inner > 199.0 / 416, "and outside the inner ring's outer prints'");
+        Test.assertMessage(Layout.TICKS + half < 0.5, "and the outer end inside the rim");
         return true;
     }
 

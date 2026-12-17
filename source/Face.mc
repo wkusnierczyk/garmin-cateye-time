@@ -122,7 +122,7 @@ class Face extends WatchUi.WatchFace {
             dc.setColor(NOSE_COLOUR, Graphics.COLOR_TRANSPARENT);
             scene.nose.draw(dc, 0, "A");
         }
-        // Outside the trail and the minute paws on either layout, touching neither (§3.1, §4.3).
+        // Outside the trail and the minute paws on either layout, overlapping neither (§3.1, §4.3).
         if (settings.ticks) {
             dc.setColor(TICK_COLOUR, Graphics.COLOR_TRANSPARENT);
             for (var i = 0; i < 12; i++) {
