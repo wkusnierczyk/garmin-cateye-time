@@ -142,7 +142,8 @@ BUILD_FLAGS  += $(if $(RELEASE),-r,)
 TEST_FLAGS   := $(BUILD_FLAGS) --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
-.PHONY: all build sim run test sideload export check check-manifests check-lite test-sideload \
+.PHONY: all build sim run test sideload export check check-manifests check-lite check-dev-leak \
+        check-store test-sideload \
         artwork check-artwork check-settings icons check-icons check-release test-release \
         clean help check-help
 
@@ -292,10 +293,30 @@ check-manifests:
 	@echo "Checking the manifests against each other..."
 	@python3 tools/check-manifests.py
 
-# Lite must build byte for byte the same with and without the Premium-only files.
+# Nothing of the development build (the switch, the timed face, the menu, the measurements)
+# may be in a store build. tools/check-dev-leak.py checks each jungle's exclusions, and searches
+# every Lite and Premium .prg it finds here, and the .prg inside each export/*.iq, for the
+# development build's strings, which it reads from dev/. Pure Python: it checks what is built
+# and says what is not, so on a bare clone (make check) it checks the jungles alone.
+## Check the jungles' exclusions, and that no store build here holds anything of the development build
+check-dev-leak:
+	@echo "Checking the store builds for the development build..."
+	@python3 tools/check-dev-leak.py
+
+# The same check with the three builds made first, so that none is missing or stale.
+## Build Lite, Premium and the development build for DEVICE, then check that no store build holds anything of the development build [DEVICE DEV_KEY]
+check-store:
+	@$(SUBMAKE) --no-print-directory build EDITION=lite
+	@$(SUBMAKE) --no-print-directory build EDITION=premium
+	@$(SUBMAKE) --no-print-directory build EDITION=dev
+	@echo "Checking the store builds for the development build..."
+	@python3 tools/check-dev-leak.py --require
+
+# Lite must build byte for byte the same with and without the Premium-only files, and the
+# development build's.
 ## The products check-lite compares Lite on
 DEVICES ?= $(DEVICE)
-## Check that nothing of Premium reaches the Lite build [DEVICES DEV_KEY]
+## Check that nothing of Premium or of the development build reaches the Lite build [DEVICES DEV_KEY]
 check-lite:
 	$(require_sdk)
 	$(require_key)
@@ -330,8 +351,8 @@ test-sideload:
 	@python3 tools/test-sideload.py
 
 # Every check that needs no SDK, so it runs on a bare clone.
-## Run the consistency checks: the manifests, the settings, the release check, sideload's device log step, and the help
-check: check-manifests check-settings test-release test-sideload check-help
+## Run the consistency checks: the manifests, the settings, the development build's exclusions, the release check, sideload's device log step, and the help
+check: check-manifests check-settings check-dev-leak test-release test-sideload check-help
 
 # The paws, the eyes and the rest of what the face draws, as fonts and bitmaps in
 # resources-round-<W>x<H>/ (docs/graphics.md). tools/make-artwork.py draws them from the
