@@ -78,7 +78,8 @@ class SceneTest {
         return true;
     }
 
-    // The face draws an always-on update, asleep, and an awake one after.
+    // The face draws an always-on update, asleep, and an awake one after: a smoke test of the whole
+    // always-on path (the scene, its fonts, the drawing) on every device; the layout is AlwaysOnTest's.
     (:test)
     static function theFaceDrawsAlwaysOn(logger as Test.Logger) as Boolean {
         var face = new Face();

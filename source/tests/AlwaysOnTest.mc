@@ -53,10 +53,12 @@ class AlwaysOnTest {
         Test.assert(scene.veilX + canvas.getTextWidthInPixels("A", scene.veil) > right);
         Test.assert(scene.veilY < scene.hourY);
         Test.assert(scene.veilY + canvas.getFontHeight(scene.veil) > bottom);
-        // The rows clear of the eyes, a fifth of the digits' height and more apart.
+        // The rows clear of the eyes by a fifth of the digits' height above and below: the eyes' line
+        // holds the eyes (about two fifths of the digits) and both gaps, so it is three quarters of
+        // the digits' height and more; with the gaps gone or halved it would be well under that.
         Test.assert(scene.eyesY == scene.hourY + canvas.getFontHeight(scene.digits));
         Test.assert(scene.minuteY == scene.eyesY + canvas.getFontHeight(scene.eyes));
-        Test.assert(canvas.getFontHeight(scene.eyes) > 2 * canvas.getFontHeight(scene.digits) / 5);
+        Test.assert(canvas.getFontHeight(scene.eyes) >= 3 * canvas.getFontHeight(scene.digits) / 4);
         return true;
     }
 
