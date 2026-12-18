@@ -31,8 +31,8 @@ centre blink as the time changes.
 * The **time** is under the nose, hours and minutes, `H:MM`: on 24 hours or 12, as the watch is set.
   It is in the colour of the eyes unless you choose light grey.
 * The **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
-  the oldest, a minute old, is gone. With *Seconds paws* off there is no trail, and the face shows the
-  time, the eyes, the nose and the hour ticks alone.
+  the oldest, a minute old, is gone. With *Seconds paws* off there is no trail; the rest of the face
+  stays as it is.
 
 Short lines at the rim mark the hours, with a longer and wider one at 12.
 
