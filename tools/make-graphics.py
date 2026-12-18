@@ -25,7 +25,7 @@ real simulator. That makes the captures deterministic: the same face draws the s
     CateyeTimeCapture.png              the first frame's raw screen, nothing composited
     CateyeTime1.png .. 4.png           watch renders at 200px, for the store gallery and the
                                        README
-    CateyeTimeHero.png                 five screens on five epix Pro watches on white, 1440x720,
+    CateyeTimeHero.png                 five screens on five epix Pro watches (5d-black), 1440x720,
                                        the size the store takes, by ghg
     CateyeTimeHero-small.png           the same, made by ghg at 900x450: the README's banner
 
@@ -446,6 +446,10 @@ def write_preview(tools, shots, frames, arguments, work: str):
     from PIL import Image, ImageDraw
 
     candidates = []
+    if arguments.device != DEFAULT_DEVICE:
+        # ghg's layouts are epix Pro watches and take only its 416x416 screens.
+        print(f"no hero candidates: ghg takes {DEFAULT_DEVICE}'s screens, not {arguments.device}'s")
+        return
     for layout in arguments.hero_layout:
         path = os.path.join(directory, f"hero-{layout}.png")
         heroes(shots, frames, work, quiet, layout, {path: HEROES["CateyeTimeHero.png"]})
