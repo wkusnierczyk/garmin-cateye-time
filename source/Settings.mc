@@ -24,7 +24,10 @@ class Settings {
     var paws as Boolean;
     // The trail's length in seconds.
     var trail as Number;
-    // The colour of the time's digits: the eyes', or the light grey.
+    // Whether the time is in the eyes' colour, the middle of the iris's gradient (§4.3), rather
+    // than a grey (Light grey): the awake face's TIME_GREY, or always-on's own (timeColourOr).
+    var timeInEyesColour as Boolean;
+    // The colour of the awake time's digits: the eyes', or the light grey.
     var timeColour as Number;
     var trailColour as Number;
     var leaderColour as Number;
@@ -47,13 +50,20 @@ class Settings {
         leaderColour = chosen[4] == 0 ? trailColour : PALETTE[chosen[4] - 1];
         iris = chosen[5] as Eyes.Iris;
         // The first value is the eyes' colour, whichever iris is chosen.
-        timeColour = chosen[2] == 0 ? IRIS_MIDDLES[iris] : TIME_GREY;
+        timeInEyesColour = chosen[2] == 0;
+        timeColour = timeColourOr(TIME_GREY);
         openness = chosen[6] as Eyes.Openness;
         pupil = chosen[7] as Eyes.Pupil;
         lapBlink = LAPS[chosen[8]];
         casualBlink = CASUALS[chosen[9]];
         ticks = chosen[10] == 1;
         nose = chosen[11] == 1;
+    }
+
+    // The time's colour as the Time colour setting has it: the eyes', or else the grey given, which
+    // the awake face and always-on each have their own of.
+    function timeColourOr(grey as Number) as Number {
+        return timeInEyesColour ? IRIS_MIDDLES[iris] : grey;
     }
 
     // The settings as they are stored now.

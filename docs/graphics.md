@@ -28,7 +28,7 @@ smooth edge with what is behind it:
 | `Ticks` | an hour tick, a short radial line, for each hour, already turned, from `A` at 12 o'clock on; the one at 12 is longer and wider |
 | `Nose` | the nose (`A`) |
 | `AlwaysOnDigits` | the always-on time: `0` to `9` in Fredoka Medium, each centred in a cell as wide as the widest, the line as high as their ink ([*The time*](#the-time)) |
-| `AlwaysOnEyes` | the always-on colon: the two eyes filled (`A`) and their slit pupils (`B`), as wide as the ink of `00`, with the gaps to the rows above and below |
+| `AlwaysOnEyes` | the always-on colon: the two eyes filled, for each openness from `A` (Sleepy) to `D` (Wide), and their pupils, for each pupil from `E` (Slit) to `H` (Wide), all in one cell as wide as the ink of `00`, with the gaps to the rows above and below |
 | `Veil` | the mesh over the always-on block (`A`), a little larger than it |
 | `Pupils` | the four pupils, each for the left and the right eye, from `A` on |
 | `LidsSleepy`, `LidsRelaxed`, `LidsAlert`, `LidsWide` | what the eyelids cover when open, half shut and shut, each for the left and the right eye |

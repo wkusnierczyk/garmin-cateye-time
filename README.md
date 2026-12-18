@@ -40,8 +40,9 @@ The **eyes** blink with the time. The right one half closes as a minute begins, 
 begins, and both half close for a second now and then, as a sleepy cat's do.
 
 With the watch's always-on display set, the time stays on the screen between glances, large and
-stacked: the hour over the minutes, always two digits (`09`, and `01` to `12` on 12 hours), in light
-grey, and between them, in place of a colon, the cat's two eyes in their colour, with slit pupils. A
+stacked: the hour over the minutes, always two digits (`09`, and `01` to `12` on 12 hours), and between
+them, in place of a colon, the cat's two eyes in their colour, as open and with the pupils you choose
+for them awake. The digits follow *Time colour* too: the colour of the eyes, or a light grey. A
 fine mesh over it all moves every minute, so that no pixel stays lit for more than a minute and the
 screen is not marked; under 10 % of the screen is lit at any time.
 
@@ -65,7 +66,8 @@ On the watch, select steps a setting to its next value.
 | Hour ticks | on, off | on |
 | Nose | on, off | on |
 
-With *eyes*, the time takes the colour of the eyes, whichever you choose: amber, green or blue.
+With *eyes*, the time takes the colour of the eyes, whichever you choose: amber, green or blue. The
+always-on time follows *Time colour*, *Eye colour*, *Eyes* and *Pupils* too.
 
 With *Seconds paws* off, the trail's settings (*Trail length*, *Trail colour*, *Newest print*) leave
 the watch's menu, and come back when the paws are on again. The phone's list keeps them; there they

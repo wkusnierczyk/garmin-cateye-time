@@ -19,8 +19,9 @@ For each resolution, resources-<shape>-<W>x<H>/ (Connect IQ's device family) get
   fonts/AlwaysOnDigits  the always-on time's digits (§10): Fredoka Medium, 145 points at 416 px,
                       each centred in a cell as wide as the widest digit, the line cropped to
                       the digits' ink
-  fonts/AlwaysOnEyes  the always-on colon (§10): the pair of eyes, filled (A), and their slit
-                      pupils (B), as wide as the ink of "00", with the rows' gap above and below
+  fonts/AlwaysOnEyes  the always-on colon (§10): the pair of eyes, filled, per openness (A to D,
+                      §5.3), and their pupils, per pupil (E to H, §5.4), all in one cell as wide
+                      as the ink of "00", with the rows' gap above and below
   fonts/Veil          the always-on mask: every other pixel, as a checkerboard, over a little
                       more than the always-on block, its two rows and the eyes (§10)
   fonts/Pupils        the four pupils (§5.4), for the left and the right eye
@@ -148,14 +149,13 @@ TIME_GLYPHS = '0123456789:'
 
 # ------------------------------------------------------------------ the always-on time (§10)
 # The hour over the minutes, two digits each, and between them, in place of a colon, the face's
-# two eyes, mirrored as awake, wide open, with the slit pupil (the owner's pick X, 18 December
-# 2026, issue #44).
+# two eyes, mirrored as awake (the owner's pick X, 18 December 2026, issue #44), open and with the
+# pupils the settings choose, as awake (issue #46).
 ALWAYS_ON_POINTS = 145        # at TIME_REFERENCE, in proportion elsewhere: 105 px of ink at 416
 ALWAYS_ON_WEIGHT = 500        # Fredoka Medium
 ALWAYS_ON_DIGITS = '0123456789'
 ALWAYS_ON_ROW_GAP = 0.2       # between a row's ink and the eyes', of the digits' ink height
 ALWAYS_ON_EYE_GAP = 0.61      # between the two eyes, of an eye's width, as on the face
-ALWAYS_ON_PUPIL = 2           # the slit, of PUPIL_WIDTHS
 INK = 128                     # the coverage from which a pixel counts as the glyph's visible edge
 
 
@@ -318,12 +318,17 @@ def always_on_points(side):
 
 def always_on(side):
     """The always-on block (§10): the digits' glyphs (coverage, xoffset, xadvance), their line's
-    baseline, the eyes' two cells, filled and pupils, and the veil's cell.
+    baseline, the eyes' cells, the pair filled per openness and then the pair's pupils per pupil,
+    and the veil's cell.
 
     The block is laid out about the screen's middle, x = 0 here: a row of two digits from -cell to
     cell, each digit centred in its cell by its xoffset, and the eyes' cell from -half to half. The
-    digits' line is cropped to their ink, so it is as high as the ink; the eyes' cell is their ink,
-    with the rows' gap above and below it. The watch reads the whole layout off the fonts' sizes."""
+    digits' line is cropped to their ink, so it is as high as the ink; the eyes' cell is the ink of
+    the widest open pair, with the rows' gap above and below it, and holds every other openness and
+    every pupil at the same place: only the lids and the pupils change, as on the face. A pupil may
+    reach past a narrower eye's edge, as it does under the face's lids: drawn in black over the
+    black around the eye, that part shows nothing, and it ends at the cell, so it never reaches
+    the rows. The watch reads the whole layout off the fonts' sizes."""
     glyphs, _, ascent = lettering(always_on_points(side), ALWAYS_ON_WEIGHT, ALWAYS_ON_DIGITS)
     cell = max(advance for _, _, advance in glyphs)
     boxes = [image.getbbox() for image, _, _ in glyphs]
@@ -340,18 +345,19 @@ def always_on(side):
     width = (right - left) / (2 + ALWAYS_ON_EYE_GAP)
     across = [x for x, _ in outline(EYE)]
     scale = width / ((max(across) - min(across)) * UNIT * EYE_SIZE)
-    opening = max(o for _, o in OPENNESS)
     middle, apart = (left + right) / 2, width * (1 + ALWAYS_ON_EYE_GAP) / 2
     reach = 2 * math.ceil(right - left)
     eyes = []
-    for shape in (eye_points(scale, [(x, y * opening) for x, y in outline(EYE)]),
-                  eye_points(scale, outline(lens(PUPIL_WIDTHS[ALWAYS_ON_PUPIL])))):
+    for shape in ([eye_points(scale, [(x, y * opening) for x, y in outline(EYE)]) for _, opening in OPENNESS]
+                  + [eye_points(scale, shape) for shape in pupil_shapes()]):
         pair = Cell(reach, reach)
         # The right eye as the face has it, and the left its mirror.
         pair.fill([(middle + apart + x, y) for x, y in shape])
         pair.fill([(middle - apart - x, y) for x, y in shape])
         eyes.append(pair.coverage())
-    box = eyes[0].getbbox()
+    # The widest open pair's ink, which every other openness is inside of.
+    widest = max(range(len(OPENNESS)), key=lambda k: OPENNESS[k][1])
+    box = eyes[widest].getbbox()
     half = max(reach // 2 - box[0], box[2] - reach // 2)
     box = (reach // 2 - half, box[1], reach // 2 + half, box[3])
     cells = []
@@ -409,6 +415,12 @@ def lens(w):
     bottom, middle = 6 + w * 0.6, -8 + w * 0.3
     return (f'M-2 -38C{-2 + w:.2f} -24 {-2 + w * 1.2:.2f} {middle:.2f} -2 {bottom:.2f}'
             f'C{-2 - w * 1.2:.2f} {middle:.2f} {-2 - w:.2f} -24 -2 -38Z')
+
+
+def pupil_shapes():
+    """The pupils' outlines, in the order of the setting (§5.4): the lens of each width, then the round one."""
+    x, y, r = PUPIL_ROUND
+    return [outline(lens(w)) for w in PUPIL_WIDTHS] + [ellipse(x, y, r, r)]
 
 
 def pupil(side, shape):
@@ -531,9 +543,7 @@ def artwork(side):
     for name, opening in OPENNESS:
         files.update(font(f'Lids{name}', ord('A'),
                           [eye for lid in LIDS for eye in both_eyes(lids(side, opening * lid))]))
-    x, y, r = PUPIL_ROUND
-    shapes = [outline(lens(w)) for w in PUPIL_WIDTHS] + [ellipse(x, y, r, r)]
-    files.update(font('Pupils', ord('A'), [eye for shape in shapes for eye in both_eyes(pupil(side, shape))]))
+    files.update(font('Pupils', ord('A'), [eye for shape in pupil_shapes() for eye in both_eyes(pupil(side, shape))]))
     names = [os.path.basename(f)[:-4] for f in files if f.endswith('.fnt')]
     files['fonts/fonts.xml'] = ('<fonts>\n' + NOTE + ''.join(
         f'    <font id="{n}" filename="{n}.fnt" antialias="true"/>\n' for n in names) + '</fonts>\n')
