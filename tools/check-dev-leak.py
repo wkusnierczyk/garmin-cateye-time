@@ -26,7 +26,7 @@ Heartrate Time's, with its fix for strings inside arrays of literals.
      a fixed list (string literals too, but in DEV_ANNOTATED's files), which holds every id
      declared under dev/ but the shared ones it overrides.
 
-  3. The binaries: every store .prg given (or found: CatpawTime.prg and CatpawTimePremium.prg
+  3. The binaries: every store .prg given (or found: CateyeTime.prg and CateyeTimePremium.prg
      in --build-dir, and the .prg inside each .iq in --export-dir, the Makefile's BUILD_DIR and
      EXPORT_DIR) is searched for the development build's strings.
      They are read from every file under dev/, so a string added there is looked for here: in
@@ -37,7 +37,7 @@ Heartrate Time's, with its fix for strings inside arrays of literals.
      and with the zero byte counted, and those whole records are what is searched for, so that
      a short storage key cannot match by chance, nor a label match inside a longer name.
 
-     CatpawTimeDev.prg, when it is there, is the control: it must hold every one of the
+     CateyeTimeDev.prg, when it is there, is the control: it must hold every one of the
      strings, or this check could not have found them in a store build either.
 
      A bundle may hold no source file (.mc, .mcgen, .jungle, .mir) and nothing whose path lies
@@ -49,8 +49,8 @@ Heartrate Time's, with its fix for strings inside arrays of literals.
      development build's own settings JSON and debug map are the control for those.
 
   4. The bundles' names against their ids, since the name is what the owner picks the file to
-     upload by, and an upload publishes at once: CatpawTime-<version>.iq must carry
-     manifest.xml's id and CatpawTimePremium-<version>.iq manifest-premium.xml's; any other
+     upload by, and an upload publishes at once: CateyeTime-<version>.iq must carry
+     manifest.xml's id and CateyeTimePremium-<version>.iq manifest-premium.xml's; any other
      name, and any other id (the development build's among them), fails. make export cannot
      produce a mismatch; a copy, a rename or a stale file can. The ids are read by
      tools/manifest_id.py and compared as the bundle writes them.
@@ -72,8 +72,8 @@ import tempfile
 
 from manifest_id import application_id, normal
 
-STORE = {'lite.jungle': 'CatpawTime.prg', 'premium.jungle': 'CatpawTimePremium.prg'}
-DEV_PRG = 'CatpawTimeDev.prg'
+STORE = {'lite.jungle': 'CateyeTime.prg', 'premium.jungle': 'CateyeTimePremium.prg'}
+DEV_PRG = 'CateyeTimeDev.prg'
 # Where the builds and the bundles are: the Makefile's BUILD_DIR and EXPORT_DIR, which it passes.
 BUILD_DIR = '.'
 EXPORT_DIR = 'export'
@@ -369,7 +369,7 @@ def present(binary, strings):
 
 
 # The store bundles' names, as make export writes them, and the manifest whose id each must carry.
-STORE_BUNDLES = {'CatpawTime': 'manifest.xml', 'CatpawTimePremium': 'manifest-premium.xml'}
+STORE_BUNDLES = {'CateyeTime': 'manifest.xml', 'CateyeTimePremium': 'manifest-premium.xml'}
 STORE_NAME_RE = re.compile(r'^(' + '|'.join(STORE_BUNDLES) + r')-\d+\.\d+\.\d+\.iq$')
 
 

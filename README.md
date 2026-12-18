@@ -1,6 +1,6 @@
-# Catpaw Time
+# Cateye Time
 
-[![build](https://github.com/wkusnierczyk/garmin-catpaw-time/actions/workflows/build.yml/badge.svg)](https://github.com/wkusnierczyk/garmin-catpaw-time/actions/workflows/build.yml)
+[![build](https://github.com/wkusnierczyk/garmin-cateye-time/actions/workflows/build.yml/badge.svg)](https://github.com/wkusnierczyk/garmin-cateye-time/actions/workflows/build.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 A Garmin Connect IQ watch face with a cat and no digits. The seconds are a trail of paw prints walking
@@ -8,10 +8,10 @@ round the rim and fading behind the newest one, the hour and the minute are two 
 trail, and two cat eyes in the centre blink as the time changes.
 
 > **Note**  
-> Catpaw Time is part of a [collection of unconventional Garmin watch faces](https://github.com/wkusnierczyk/garmin-watch-faces), where it is tracked as [`wkusnierczyk/garmin-watch-faces#59`](https://github.com/wkusnierczyk/garmin-watch-faces/issues/59). It has been developed for fun, as a proof of concept, and as a learning experience.
+> Cateye Time is part of a [collection of unconventional Garmin watch faces](https://github.com/wkusnierczyk/garmin-watch-faces), where it is tracked as [`wkusnierczyk/garmin-watch-faces#59`](https://github.com/wkusnierczyk/garmin-watch-faces/issues/59). It has been developed for fun, as a proof of concept, and as a learning experience.
 > It is shared _as is_ as an open source project, with no commitment to long term maintenance and further feature development.
 >
-> Please use [issues](https://github.com/wkusnierczyk/garmin-catpaw-time/issues) to provide bug reports, feature requests or any other comments.
+> Please use [issues](https://github.com/wkusnierczyk/garmin-cateye-time/issues) to provide bug reports, feature requests or any other comments.
 >
 > All feedback is wholeheartedly welcome.
 
@@ -75,10 +75,10 @@ releases is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Editions
 
-Catpaw Time is laid out as two store apps built from one source tree: **Catpaw Time**, Lite, the free
-edition, and **Catpaw Time Premium**, the paid one. The first release, 0.1.0, is published as Lite
+Cateye Time is laid out as two store apps built from one source tree: **Cateye Time**, Lite, the free
+edition, and **Cateye Time Premium**, the paid one. The first release, 0.1.0, is published as Lite
 alone; Premium is built but not released for now. What it would add is not decided yet (today the
-two differ in their names alone). A third build, **Catpaw Time Dev**, is for development only: it
+two differ in their names alone). A third build, **Cateye Time Dev**, is for development only: it
 switches between the two and measures the face on the watch
 ([`docs/development.md`](docs/development.md#the-development-build)).
 
@@ -92,9 +92,9 @@ Instinct Crossover AMOLED, whose hands would pass over the face. The face was de
 ## Build, test, deploy
 
 ```bash
-git clone https://github.com/wkusnierczyk/garmin-catpaw-time.git
-cd garmin-catpaw-time
-make build       # the development build, CatpawTimeDev.prg, for the epix Pro (Gen 2) 47 mm
+git clone https://github.com/wkusnierczyk/garmin-cateye-time.git
+cd garmin-cateye-time
+make build       # the development build, CateyeTimeDev.prg, for the epix Pro (Gen 2) 47 mm
 make run         # ... and into the simulator
 make test        # the unit tests
 make sideload    # onto the watch connected over USB

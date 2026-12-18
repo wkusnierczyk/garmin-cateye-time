@@ -7,7 +7,7 @@ export/
 *.prg
 *.prg.*
 # monkeyc writes <prg>-settings.json beside a .prg once the app has settings.
-CatpawTime*-settings.json
+CateyeTime*-settings.json
 test_build-settings.json
 test_build.log
 # CI's builds of each edition for each family.

@@ -1,6 +1,6 @@
 # Changelog
 
-Everything in Catpaw Time that a user could notice, newest first. The format follows
+Everything in Cateye Time that a user could notice, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
 [semantic versioning](https://semver.org/spec/v2.0.0.html). A section is a code release, tagged `vX.Y.Z`
 and shared by both editions. Each edition's version is the one in its own manifest, `manifest.xml`
@@ -11,5 +11,5 @@ differ.
 Each section is headed `## X.Y.Z -- YYYY-MM-DD`, two hyphens and the date the tag is pushed.
 
 Issue numbers in parentheses point at
-[the tracker](https://github.com/wkusnierczyk/garmin-catpaw-time/issues), where the reasoning behind
+[the tracker](https://github.com/wkusnierczyk/garmin-cateye-time/issues), where the reasoning behind
 each change is recorded in full.

@@ -12,8 +12,8 @@ import Toybox.Lang;
 (:test)
 function premiumSourceStaysOutOfLite(logger as Test.Logger) as Boolean {
     var name = Application.loadResource(Rez.Strings.AppName) as String;
-    Test.assertMessage(name.equals("Catpaw Time Premium") || name.equals("Catpaw Time Dev"),
+    Test.assertMessage(name.equals("Cateye Time Premium") || name.equals("Cateye Time Dev"),
         "premium/source is compiled only into Premium and the development build, not into Lite, "
-            + "which is named Catpaw Time");
+            + "which is named Cateye Time");
     return true;
 }

@@ -138,7 +138,7 @@ jobs:
 
       # The same make export a developer runs before an upload: one signed .iq
       # covering every product the edition's manifest names, named by the
-      # manifest's version, CatpawTime-0.1.0.iq. The name is checked against the
+      # manifest's version, CateyeTime-0.1.0.iq. The name is checked against the
       # app and version the version check read for that edition, so a mismatch
       # fails the job rather than attaching a misnamed bundle. HOME, because the image
       # keeps the device definitions in root's home while a container job runs with
@@ -164,7 +164,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: store-bundle-${{ matrix.edition }}
-          path: export/CatpawTime*-*.iq
+          path: export/CateyeTime*-*.iq
           if-no-files-found: error
 
   release:
@@ -221,5 +221,5 @@ jobs:
             --verify-tag \
             --title "$GITHUB_REF_NAME" \
             --notes-file artifacts/notes.md \
-            artifacts/CatpawTime*-*.iq
+            artifacts/CateyeTime*-*.iq
           echo "Draft release $GITHUB_REF_NAME created. Review the notes and publish it."

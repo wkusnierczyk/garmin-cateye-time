@@ -450,7 +450,7 @@ cmd_install() {
 # A log that is there is left exactly as it is, whatever its size: it holds what the
 # build logged so far, and sending would not replace it anyway but add a second object
 # of the same name (as for the .prg above). It is looked for regardless of case, so
-# that one created by hand as "catpawtimedev.txt" is not doubled either. Only when
+# that one created by hand as "cateyetimedev.txt" is not doubled either. Only when
 # there is none is an empty file sent, and then checked: one object of that name in
 # the folder, of 0 bytes.
 cmd_log() {

@@ -21,8 +21,8 @@ import Toybox.Lang;
 (:test :lite)
 function liteDeclarationsStayOutOfPremium(logger as Test.Logger) as Boolean {
     Test.assertEqualMessage(
-        Application.loadResource(Rez.Strings.AppName), "Catpaw Time",
-        "a (:lite) declaration is compiled only into Lite, which is named Catpaw Time");
+        Application.loadResource(Rez.Strings.AppName), "Cateye Time",
+        "a (:lite) declaration is compiled only into Lite, which is named Cateye Time");
     Test.assertMessage(!Edition.isPremium(), "Lite is not Premium");
     return true;
 }
@@ -31,8 +31,8 @@ function liteDeclarationsStayOutOfPremium(logger as Test.Logger) as Boolean {
 (:test :premium)
 function premiumDeclarationsStayOutOfLite(logger as Test.Logger) as Boolean {
     Test.assertEqualMessage(
-        Application.loadResource(Rez.Strings.AppName), "Catpaw Time Premium",
-        "a (:premium) declaration is compiled only into Premium, which is named Catpaw Time Premium");
+        Application.loadResource(Rez.Strings.AppName), "Cateye Time Premium",
+        "a (:premium) declaration is compiled only into Premium, which is named Cateye Time Premium");
     Test.assertMessage(Edition.isPremium(), "Premium is Premium");
     return true;
 }
@@ -41,8 +41,8 @@ function premiumDeclarationsStayOutOfLite(logger as Test.Logger) as Boolean {
 (:test :dev)
 function devDeclarationsStayOutOfTheStoreBuilds(logger as Test.Logger) as Boolean {
     Test.assertEqualMessage(
-        Application.loadResource(Rez.Strings.AppName), "Catpaw Time Dev",
-        "a (:dev) declaration is compiled only into the development build, which is named Catpaw Time Dev");
+        Application.loadResource(Rez.Strings.AppName), "Cateye Time Dev",
+        "a (:dev) declaration is compiled only into the development build, which is named Cateye Time Dev");
     return true;
 }
 

@@ -1,6 +1,6 @@
 <strings>
     <!-- Lite's name; Premium's is in premium/resources-base/strings/strings.xml. -->
-    <string id="AppName">Catpaw Time</string>
+    <string id="AppName">Cateye Time</string>
 
     <!-- The settings' names and values, on the phone (settings/settings.xml) and on the watch
          (source/Options.mc). -->
