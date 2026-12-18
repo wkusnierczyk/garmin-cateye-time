@@ -188,7 +188,7 @@ def check(directory, shape, width, height):
                 hours[label] = screen.text(digits, row_x, hour_y, label)
             frame = hours[label] | pair | minutes[minute]
             everything |= frame
-            lit = frame & ~black[(veil_x + veil_y + minute) & 1]
+            lit = frame & ~black[minute & 1]
             shown = count(lit & screen.area)
             name = f"{label}:{minute:02d} on {'24' if is24 else '12'} hours"
             if shown > most:
