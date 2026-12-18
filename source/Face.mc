@@ -90,24 +90,26 @@ class Face extends WatchUi.WatchFace {
         WatchUi.requestUpdate();
     }
 
-    // The least that tells the time, until always-on has a design of its own: the time alone,
-    // where and as it is awake, behind the checkerboard (§10).
+    // The time stacked, the hour over the minutes, the eyes between them, behind the
+    // checkerboard (§10).
     private function drawAlwaysOn(dc as Graphics.Dc, scene as Scene, clock as System.ClockTime) as Void {
-        drawTime(dc, scene, clock);
-        var corner = scene.veilCorner;
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(AlwaysOn.start(corner[0], corner[1], clock.min), corner[1], scene.veil, "A",
-            Graphics.TEXT_JUSTIFY_LEFT);
+        scene.alwaysOn(dc).draw(dc, Clock.stackedHour(clock.hour, is24(clock.min)), clock.min,
+            Settings.IRIS_MIDDLES[scene.settings.iris]);
     }
 
-    // H:MM, centred on its point (§4). The watch's own 12 or 24 hours, read once a minute rather than
-    // every second (getDeviceSettings builds a whole object), so a change there shows within a minute.
-    private function drawTime(dc as Graphics.Dc, scene as Scene, clock as System.ClockTime) as Void {
-        if (clock.min != _is24ReadAt) {
+    // The watch's own 12 or 24 hours, read once a minute rather than every second
+    // (getDeviceSettings builds a whole object), so a change there shows within a minute.
+    private function is24(minute as Number) as Boolean {
+        if (minute != _is24ReadAt) {
             _is24 = System.getDeviceSettings().is24Hour;
-            _is24ReadAt = clock.min;
+            _is24ReadAt = minute;
         }
-        var text = Clock.text(clock.hour, clock.min, _is24);
+        return _is24;
+    }
+
+    // H:MM, centred on its point (§4).
+    private function drawTime(dc as Graphics.Dc, scene as Scene, clock as System.ClockTime) as Void {
+        var text = Clock.text(clock.hour, clock.min, is24(clock.min));
         dc.setColor(scene.settings.timeColour, Graphics.COLOR_TRANSPARENT);
         dc.drawText(scene.time[0], scene.time[1], scene.digits, text,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);

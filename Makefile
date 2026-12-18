@@ -189,7 +189,7 @@ EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite check-dev-leak \
         check-store test-sideload trial \
-        artwork check-artwork check-settings icons check-icons check-icon-sizes check-release test-release \
+        artwork check-artwork check-always-on check-settings icons check-icons check-icon-sizes check-release test-release \
         clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
@@ -399,6 +399,14 @@ check-settings:
 	@echo "Checking the settings..."
 	@python3 tools/check-settings.py
 
+# A day of always-on, laid out from the fonts make artwork draws, on every resolution: under 10 % of
+# the screen lit in every minute, no pixel lit two minutes running (design/DESIGN.md §10). Pure
+# Python, no SDK and no Pillow.
+## Check that always-on keeps to the burn-in limits on every resolution, a day of it simulated
+check-always-on:
+	@echo "Checking always-on against the burn-in limits..."
+	@python3 tools/check-always-on.py
+
 # What release.yml checks before it builds anything, run here before the tag exists: the
 # manifests, CHANGELOG.md's dated section and the store texts. Prints the release's notes.
 ## Check that VERSION (x.y.z, no v) can be tagged: the manifests, CHANGELOG.md and the store texts [VERSION]
@@ -421,8 +429,8 @@ test-sideload:
 	@python3 tools/test-sideload.py
 
 # Every check that needs no SDK, so it runs on a bare clone.
-## Run the consistency checks: the manifests, the settings, the development build's exclusions, the release check, sideload's device log step, and the help
-check: check-manifests check-settings check-dev-leak test-release test-sideload check-help
+## Run the consistency checks: the manifests, the settings, always-on's burn-in limits, the development build's exclusions, the release check, sideload's device log step, and the help
+check: check-manifests check-settings check-always-on check-dev-leak test-release test-sideload check-help
 
 # The paws, the eyes and the rest of what the face draws, as fonts and bitmaps in
 # resources-<shape>-<W>x<H>/ (docs/graphics.md). tools/make-artwork.py draws them from the

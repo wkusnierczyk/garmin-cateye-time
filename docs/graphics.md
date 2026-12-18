@@ -27,7 +27,9 @@ smooth edge with what is behind it:
 | `Digits` | the time: `0` to `9` and `:`, in Fredoka Light ([*The time*](#the-time)) |
 | `Ticks` | an hour tick, a short radial line, for each hour, already turned, from `A` at 12 o'clock on; the one at 12 is longer and wider |
 | `Nose` | the nose (`A`) |
-| `Veil` | the mesh over the time in always-on (`A`), a little larger than the widest time |
+| `AlwaysOnDigits` | the always-on time: `0` to `9` in Fredoka Medium, each centred in a cell as wide as the widest, the line as high as their ink ([*The time*](#the-time)) |
+| `AlwaysOnEyes` | the always-on colon: the two eyes filled (`A`) and their slit pupils (`B`), as wide as the ink of `00`, with the gaps to the rows above and below |
+| `Veil` | the mesh over the always-on block (`A`), a little larger than it |
 | `Pupils` | the four pupils, each for the left and the right eye, from `A` on |
 | `LidsSleepy`, `LidsRelaxed`, `LidsAlert`, `LidsWide` | what the eyelids cover when open, half shut and shut, each for the left and the right eye |
 
@@ -47,7 +49,8 @@ Open Font License 1.1, which declares no Reserved Font Name:
 | [`fonts/OFL-Fredoka.txt`](../fonts/OFL-Fredoka.txt) | its licence, `ofl/fredoka/OFL.txt` at the same commit |
 
 It is a variable font; Light (weight 300, normal width) is its default instance, which `make artwork`
-draws. The bitmap font `Digits` holds `0` to `9` and the colon alone, at 42 points on the 416 px face
+draws for the awake time, and Medium (weight 500) for the always-on one, `AlwaysOnDigits`, at 145 points
+on the 416 px face and in proportion elsewhere (design/DESIGN.md §10). The bitmap font `Digits` holds `0` to `9` and the colon alone, at 42 points on the 416 px face
 and in proportion to the face's side elsewhere (28 at 280 px, 46 at 454, 31 and 43 on the rectangles'
 308 and 430 px faces). Each glyph is drawn at 8 times its size by the FreeType in Pillow's wheels and
 averaged down, as the shapes are, so that the result does not hang on hinting and `make check-artwork`

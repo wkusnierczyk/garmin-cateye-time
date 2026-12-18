@@ -69,4 +69,25 @@ class SceneTest {
         return true;
     }
 
+    // Always-on's fonts are loaded at its first update, once: the scene keeps them.
+    (:test)
+    static function theAlwaysOnSceneIsMadeOnce(logger as Test.Logger) as Boolean {
+        var canvas = dc();
+        var scene = new Scene(new Settings(chosen(true)), canvas);
+        Test.assert(scene.alwaysOn(canvas) == scene.alwaysOn(canvas));
+        return true;
+    }
+
+    // The face draws an always-on update, asleep, and an awake one after.
+    (:test)
+    static function theFaceDrawsAlwaysOn(logger as Test.Logger) as Boolean {
+        var face = new Face();
+        var canvas = dc();
+        face.onEnterSleep();
+        face.onUpdate(canvas);
+        face.onExitSleep();
+        face.onUpdate(canvas);
+        return true;
+    }
+
 }
