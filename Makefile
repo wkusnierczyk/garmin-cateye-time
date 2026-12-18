@@ -525,7 +525,7 @@ graphics:
 	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py $(if $(PLATFORM),--platform $(PLATFORM),)
 
 # The same frames at full size, on a labelled contact sheet, for review. Writes nothing outside
-# PREVIEW_DIR, under the gitignored .dev/.
+# PREVIEW_DIR, which .gitignore ignores.
 PREVIEW_DIR := .dev/scratchpad/preview
 ## Capture the gallery's frames onto a contact sheet in .dev/scratchpad/preview [DEVICE PLATFORM GRAPHICS_PYTHON]
 preview:

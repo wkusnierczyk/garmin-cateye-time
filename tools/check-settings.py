@@ -242,7 +242,8 @@ listed = re.findall(r'^- ([^:\n]+):', open(STORE_TEXT, encoding='utf-8').read(),
 ok(listed == named, f"{STORE_TEXT} must list every setting, as '- <name>:', in the watch's order: "
    + ', '.join(named))
 readme = open(README, encoding='utf-8').read()
-rows = re.findall(r'^\| ([^|]+?) \|', re.search(r'\n## Settings\n(.*?)\n## ', readme, re.S).group(1), re.M)
+rows = [r for r in re.findall(r'^\|\s*([^|]+?)\s*\|', re.search(r'\n## Settings\n(.*?)\n## ', readme, re.S).group(1), re.M)
+        if not re.fullmatch(r':?-+:?', r)]
 ok(rows[1:] == named and rows[:1] == ['Setting'],
    f"{README}'s settings table must have a row for every setting, in the watch's order")
 
