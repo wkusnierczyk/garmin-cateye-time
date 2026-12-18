@@ -1,13 +1,13 @@
-# Catpaw Time. Design
+# Cateye Time. Design
 
 Status: The first build, variant F, is under way towards 0.1.0  
 Version: 0.2  
-Date: 2026-12-17  
+Date: 2026-12-18  
 Owner: Wacek  
 Platform: Garmin Connect IQ watch face, Monkey C  
-Repository: https://github.com/wkusnierczyk/garmin-catpaw-time
+Repository: https://github.com/wkusnierczyk/garmin-cateye-time
 
-"Catpaw Time" is the name (owner, 17 December 2026). This document records what has been decided, what is proposed, and what is open. Proposed values are marked as such; everything else is a decision. The design was worked out on an interactive canvas of mockups (§13); the files in `design/canvas/` are its source and hold the reference arithmetic for everything below.
+"Cateye Time" is the name (owner, 18 December 2026, issue #37; until then the face was Catpaw Time, a name that now goes to a face of its own, `wkusnierczyk/garmin-apps#69`). This document records what has been decided, what is proposed, and what is open. Proposed values are marked as such; everything else is a decision. The design was worked out on an interactive canvas of mockups (§13); the files in `design/canvas/` are its source and hold the reference arithmetic for everything below.
 
 ## Contents
 
@@ -365,6 +365,7 @@ Per the playbook (`reference/mocks.md`), the next mock should be a standalone HT
 | Hour ticks as short radial lines from 197.5 to 206.5 (194.5 at 12), 3.5 px wide (5.5 at 12), on both layouts | the first build's dots were too small and dark to read the time by; the owner picked the longer and wider lines from a mock-up, accepting that the minute paw covers a tick's inner end on a 5-minute mark (owner, 18 Dec 2026; §3.1) |
 | On a rectangular screen, 96 % of the largest circle that fits, centred; the corners black | the face is a ring at the rim: stretched to the screen it would be an oval, and nothing on it belongs in a corner (§2; the rectangular watches are in by the owner's decision, 17 Dec 2026); at 96 % the hour ticks clear the screen's sides, which at 100 % they reach (the owner's pick from a mock-up, 18 Dec 2026, issue #36) |
 | Instinct Crossover AMOLED left out | its physical hands pass over the face (owner, 17 Dec 2026) |
+| The name Cateye Time; as the launcher icon, one green eye with the slit pupil, filling the icon | the owner's naming, and option C of five icons in a mock-up (18 Dec 2026, issue #37); "Catpaw Time" goes to a face of its own. The eye is the face's own right eye, wide open, from `tools/make-artwork.py`'s shapes (`tools/launcher_icon.py`) |
 
 ## 15. Proportions
 

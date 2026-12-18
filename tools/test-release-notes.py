@@ -113,12 +113,12 @@ class ReleaseNotes(unittest.TestCase):
         self.assertIn('- The second thing.', result.stdout)
         self.assertNotIn('The first thing', result.stdout)
         self.assertNotIn('## 0.2.0', result.stdout)
-        self.assertIn('`CatpawTime-0.2.0.iq`: Lite 0.2.0, a new version', result.stdout)
-        self.assertIn('`CatpawTimePremium-0.2.0.iq`: Premium 0.2.0, a new version',
+        self.assertIn('`CateyeTime-0.2.0.iq`: Lite 0.2.0, a new version', result.stdout)
+        self.assertIn('`CateyeTimePremium-0.2.0.iq`: Premium 0.2.0, a new version',
                       result.stdout)
         self.assertEqual(self.bundles(), [
-            {'edition': 'lite', 'app': 'CatpawTime', 'version': '0.2.0', 'new': True},
-            {'edition': 'premium', 'app': 'CatpawTimePremium', 'version': '0.2.0',
+            {'edition': 'lite', 'app': 'CateyeTime', 'version': '0.2.0', 'new': True},
+            {'edition': 'premium', 'app': 'CateyeTimePremium', 'version': '0.2.0',
              'new': True}])
 
     def test_tag_without_v(self):
@@ -211,11 +211,11 @@ class ReleaseNotes(unittest.TestCase):
         self.assertIn('v0.2.0: new versions of no edition', result.stderr)
         with open(self.path('notes.md'), encoding='utf-8') as handle:
             notes = handle.read()
-        self.assertIn('`CatpawTime-0.1.0.iq`: Lite 0.1.0, carried over', notes)
-        self.assertIn('`CatpawTimePremium-0.1.0.iq`: Premium 0.1.0, carried over', notes)
+        self.assertIn('`CateyeTime-0.1.0.iq`: Lite 0.1.0, carried over', notes)
+        self.assertIn('`CateyeTimePremium-0.1.0.iq`: Premium 0.1.0, carried over', notes)
         self.assertEqual(self.bundles(), [
-            {'edition': 'lite', 'app': 'CatpawTime', 'version': '0.1.0', 'new': False},
-            {'edition': 'premium', 'app': 'CatpawTimePremium', 'version': '0.1.0',
+            {'edition': 'lite', 'app': 'CateyeTime', 'version': '0.1.0', 'new': False},
+            {'edition': 'premium', 'app': 'CateyeTimePremium', 'version': '0.1.0',
              'new': False}])
 
     def test_only_premium_moves(self):
@@ -234,13 +234,13 @@ class ReleaseNotes(unittest.TestCase):
         self.assertTrue(notes.startswith('### Added\n\n- Premium.\n'), notes)
         self.assertTrue(notes.endswith(
             '### Bundles\n\n'
-            "- `CatpawTime-0.1.0.iq`: Lite 0.1.0, carried over: this release does not change "
+            "- `CateyeTime-0.1.0.iq`: Lite 0.1.0, carried over: this release does not change "
             "Lite's version.\n"
-            '- `CatpawTimePremium-1.0.0.iq`: Premium 1.0.0, a new version in this release.\n'),
+            '- `CateyeTimePremium-1.0.0.iq`: Premium 1.0.0, a new version in this release.\n'),
             notes)
         self.assertEqual(self.bundles(), [
-            {'edition': 'lite', 'app': 'CatpawTime', 'version': '0.1.0', 'new': False},
-            {'edition': 'premium', 'app': 'CatpawTimePremium', 'version': '1.0.0',
+            {'edition': 'lite', 'app': 'CateyeTime', 'version': '0.1.0', 'new': False},
+            {'edition': 'premium', 'app': 'CateyeTimePremium', 'version': '1.0.0',
              'new': True}])
 
     def test_only_premium_moves_without_its_texts(self):
@@ -256,8 +256,8 @@ class ReleaseNotes(unittest.TestCase):
         os.remove(self.path('store/premium/whats-new-0.2.0.txt'))
         result = self.run_script('v0.2.0', '-b', 'bundles.json')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('`CatpawTime-0.2.0.iq`: Lite 0.2.0, a new version', result.stdout)
-        self.assertIn('`CatpawTimePremium-0.1.0.iq`: Premium 0.1.0, carried over',
+        self.assertIn('`CateyeTime-0.2.0.iq`: Lite 0.2.0, a new version', result.stdout)
+        self.assertIn('`CateyeTimePremium-0.1.0.iq`: Premium 0.1.0, carried over',
                       result.stdout)
         self.assertEqual([(b['edition'], b['version'], b['new']) for b in self.bundles()],
                          [('lite', '0.2.0', True), ('premium', '0.1.0', False)])
@@ -301,12 +301,12 @@ class ReleaseNotes(unittest.TestCase):
             notes = handle.read()
         self.assertTrue(notes.startswith('### Added\n\n- The second thing.\n'), notes)
         self.assertTrue(notes.endswith(
-            '### Bundles\n\n- `CatpawTime-0.2.0.iq`: Lite 0.2.0, a new version in this release.\n'
-            '- `CatpawTimePremium-0.2.0.iq`: Premium 0.2.0, a new version in this release.\n'),
+            '### Bundles\n\n- `CateyeTime-0.2.0.iq`: Lite 0.2.0, a new version in this release.\n'
+            '- `CateyeTimePremium-0.2.0.iq`: Premium 0.2.0, a new version in this release.\n'),
             notes)
         self.assertEqual(self.bundles(), [
-            {'edition': 'lite', 'app': 'CatpawTime', 'version': '0.2.0', 'new': True},
-            {'edition': 'premium', 'app': 'CatpawTimePremium', 'version': '0.2.0',
+            {'edition': 'lite', 'app': 'CateyeTime', 'version': '0.2.0', 'new': True},
+            {'edition': 'premium', 'app': 'CateyeTimePremium', 'version': '0.2.0',
              'new': True}])
 
     def test_a_refused_tag_writes_no_files(self):

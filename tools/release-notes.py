@@ -77,7 +77,7 @@ import sys
 MANIFESTS = {'lite': 'manifest.xml', 'premium': 'manifest-premium.xml'}
 # Edition to the name its bundle starts with: APP in the Makefile, which names the
 # bundle <app>-<version>.iq.
-APPS = {'lite': 'CatpawTime', 'premium': 'CatpawTimePremium'}
+APPS = {'lite': 'CateyeTime', 'premium': 'CateyeTimePremium'}
 NAMES = {'lite': 'Lite', 'premium': 'Premium'}
 CHANGELOG = 'CHANGELOG.md'
 # The store's texts, one directory per edition.

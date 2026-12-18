@@ -1,4 +1,5 @@
-"""The launcher icon's renderer: the face's two eyes over one paw print, on black.
+"""The launcher icon's renderer: one of the face's eyes, wide open with the slit pupil, filling
+the icon, on black.
 
 make icons hands render() to garmin-graphics-generator, which draws it at each size the products
 ask for. The shapes are the face's own, from tools/make-artwork.py, at the icon's proportions.
@@ -18,15 +19,14 @@ _spec = importlib.util.spec_from_file_location('artwork', os.path.join(TOOLS, 'm
 artwork = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(artwork)
 
-# Fractions of the icon's edge.
-EYE_WIDTH = 0.46
-EYE_X, EYE_Y = 0.25, 0.37
-PAW_WIDTH, PAW_Y = 0.36, 0.76
+# The width of the eye's box (its iris bitmap), a fraction of the icon's edge: a little over the
+# whole of it. The lids are narrower than the box, so the eye itself ends 2 to 4 px inside the
+# icon's sides (option C of the owner's pick, issue #37).
+EYE_WIDTH = 1.04
 
 IRIS = dict(artwork.IRISES)['Green']
 OPENNESS = dict(artwork.OPENNESS)['Wide']
 PUPIL = artwork.PUPIL_WIDTHS[-1]
-PAW_COLOUR = '#E9DCCB'
 
 
 def _corner(size, x, y, cell):
@@ -34,9 +34,8 @@ def _corner(size, x, y, cell):
 
 
 def render(size):
-    # The screen on which the face's own eye, and its own print, would be this large.
+    # The screen on which the face's own (right) eye would be this wide.
     eye_side = size * EYE_WIDTH / (2 * artwork.EYE_HALF[0] * artwork.UNIT * artwork.EYE_SIZE)
-    paw_side = size * PAW_WIDTH / artwork.PRINT
 
     eye = artwork.iris(eye_side, IRIS)
     black = Image.new('RGB', eye.size)
@@ -44,11 +43,7 @@ def render(size):
     shown = ImageChops.invert(artwork.lids(eye_side, OPENNESS))
 
     icon = Image.new('RGB', (size, size))
-    for x, image, mask in zip((0.5 - EYE_X, 0.5 + EYE_X), artwork.both_eyes(eye), artwork.both_eyes(shown)):
-        icon.paste(image, _corner(size, x, EYE_Y, image), mask)
-    paw = artwork.paw(paw_side, 1, 0)
-    icon.paste(artwork.rgb(PAW_COLOUR), _corner(size, 0.5, PAW_Y, paw) + tuple(
-        c + s for c, s in zip(_corner(size, 0.5, PAW_Y, paw), paw.size)), paw)
+    icon.paste(eye, _corner(size, 0.5, 0.5, eye), shown)
     return icon
 
 

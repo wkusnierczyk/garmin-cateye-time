@@ -19,13 +19,13 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 
 | Command | Does |
 |:--|:--|
-| `make build` | builds the development build, `CatpawTimeDev.prg`, for `DEVICE` (default `epix2pro47mm`) |
+| `make build` | builds the development build, `CateyeTimeDev.prg`, for `DEVICE` (default `epix2pro47mm`) |
 | `make run` | builds and loads it into the simulator |
 | `make test` | runs the unit tests in the simulator |
 | `make check` | the consistency checks, which need no SDK |
 | `make artwork` | draws the paws and the eyes again for every resolution ([`graphics.md`](graphics.md)) |
 | `make sideload` | builds for the watch connected over USB and copies it there; for the development build, also creates its log file there |
-| `make export EDITION=lite` | the signed store bundle, `export/CatpawTime-<version>.iq` (`EDITION=premium`: `CatpawTimePremium-<version>.iq`) |
+| `make export EDITION=lite` | the signed store bundle, `export/CateyeTime-<version>.iq` (`EDITION=premium`: `CateyeTimePremium-<version>.iq`) |
 | `make check-store` | builds all three and checks that nothing of the development build is in a store build |
 
 `EDITION` picks the build: `dev`, the default, the [development build](#the-development-build);
@@ -58,7 +58,7 @@ of each bundle in `export/`, for the development build's strings, ids and names,
 
 ## The development build
 
-The build to sideload and wear: an app of its own, **Catpaw Time Dev**, beside a store install of either
+The build to sideload and wear: an app of its own, **Cateye Time Dev**, beside a store install of either
 edition. It has everything Premium has, a switch between Lite and Premium, and the instruments that
 measure the face on the watch, which no store build carries.
 
@@ -66,7 +66,7 @@ measure the face on the watch, which no store build carries.
   phone. Code that differs between the editions asks `Edition.isPremium()` at run time, so the switch
   reaches it; today the editions differ in their names alone.
 * **No label.** The face looks as the store builds' do, awake and in always-on: a label under the
-  nose disturbed it on the wrist. The face list names the build *Catpaw Time Dev*, and *Edition* in
+  nose disturbed it on the wrist. The face list names the build *Cateye Time Dev*, and *Edition* in
   its menu shows the edition it runs as.
 * **The measurements.** Every update is timed and counted, by kind: awake, always-on, display off, and
   the one that makes the scene (the first after a start or a change of the settings). Besides: the
@@ -81,11 +81,24 @@ measure the face on the watch, which no store build carries.
   so time spent in them adds awake updates to the figures, and an *Edition* toggle or any setting
   changed there makes the scene again, one more scene-made update. Browse briefly, or reset after.
 
+A watch sideloaded before the face was renamed
+([issue #37](https://github.com/wkusnierczyk/garmin-cateye-time/issues/37)) has the old build installed
+as *Catpaw Time Dev* (or *Catpaw Time*, *Catpaw Time Premium*), a separate app from the renamed one:
+the watch files an app's settings and storage by its program's name, so `CateyeTimeDev.prg` starts
+with default settings and no stored measurements. Before installing the renamed build:
+
+1. If a day of measurement is running on the old build, photograph its four *Measurements* screens
+   first; the figures live in its storage, which cannot be read back.
+2. Copy its logs off: `GARMIN/Apps/LOGS/CatpawTimeDev.TXT` and `.BAK`.
+3. After the renamed build is installed, remove *Catpaw Time Dev* in the watch's Connect IQ list;
+   its `.prg` has left `GARMIN/Apps` at the watch's first restart anyway. Its files in
+   `GARMIN/Apps/SETTINGS` and `DATA` (`CatpawTimeDev.*`) may stay behind; they can be deleted.
+
 ### A trial on another watch
 
 To try the face on a watch it does not ship on yet, before that is decided, the development build is
 made for it with `TRIAL`; the fēnix 7X Solar, for the MIP screens
-([issue #22](https://github.com/wkusnierczyk/garmin-catpaw-time/issues/22)):
+([issue #22](https://github.com/wkusnierczyk/garmin-cateye-time/issues/22)):
 
 ```bash
 make sideload TRIAL=fenix7x
@@ -97,14 +110,14 @@ naming it with the product's launcher icon; `make build`, `test`, `run` and `sid
 refuse another `DEVICE`. `make sideload` refuses a watch that is not the product, as for an explicit
 `DEVICE`, and the other targets refuse `TRIAL`. CI builds the fēnix 7X's trial, so a change that breaks
 it fails there. Both files are build output, which `make clean` removes. It is the
-same app, **Catpaw Time Dev**, with its log. The product needs its artwork
+same app, **Cateye Time Dev**, with its log. The product needs its artwork
 (`tools/make-artwork.py`'s screens) and an icon of its size; `tools/trial.py` refuses it without them.
 `make sideload` without `TRIAL`, with such a watch plugged in, says the manifest does not list it.
 
 ### A day of measurement
 
-1. `make sideload` installs `CatpawTimeDev.prg` and creates the empty log file
-   `GARMIN/Apps/LOGS/CatpawTimeDev.TXT`, without which the watch logs nothing. Unplug the cable.
+1. `make sideload` installs `CateyeTimeDev.prg` and creates the empty log file
+   `GARMIN/Apps/LOGS/CateyeTimeDev.TXT`, without which the watch logs nothing. Unplug the cable.
 2. On the watch, choose the face, then in its menu *Reset measurements*: the figures start from there.
    Set the display to always-on for the always-on figures.
 3. Wear it for the day. The figures are stored every ten minutes and when the face stops, so they
@@ -130,7 +143,7 @@ A percentile is the top of its bucket: exact to 15 ms, then up to a quarter too 
 ### The log
 
 The log has events, and a summary every two hours and when the face stops, never a line an update:
-the file rotates into `CatpawTimeDev.BAK` at about 5 KB. Each line starts `CTD <month>-<day> <hh>:<mm>`.
+the file rotates into `CateyeTimeDev.BAK` at about 5 KB. Each line starts `CTD <month>-<day> <hh>:<mm>`.
 The shape, with made-up figures:
 
 ```

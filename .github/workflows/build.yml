@@ -137,7 +137,7 @@ jobs:
         run: |
           make export EDITION=lite SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
           make export EDITION=premium SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
-          ls -l export/CatpawTime-*.iq export/CatpawTimePremium-*.iq
+          ls -l export/CateyeTime-*.iq export/CateyeTimePremium-*.iq
 
       # Builds Lite, Premium and the development build for the owner's watch, then searches
       # them and every product's binary in the two bundles above for the development build's

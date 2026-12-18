@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something Catpaw Time does wrong, on the watch or in the simulator
+about: Something Cateye Time does wrong, on the watch or in the simulator
 title: "[BUG] "
 labels: bug
 assignees: wkusnierczyk

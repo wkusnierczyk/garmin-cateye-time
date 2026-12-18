@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest something Catpaw Time should show or do
+about: Suggest something Cateye Time should show or do
 title: "[FEATURE] "
 labels: enhancement, category:G-features
 assignees: wkusnierczyk

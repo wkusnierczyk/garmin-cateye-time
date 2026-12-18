@@ -1,7 +1,7 @@
 <strings>
     <!-- Overrides the name in the development build, so that it can be told apart on the watch
          from a store install of either edition. -->
-    <string id="AppName">Catpaw Time Dev</string>
+    <string id="AppName">Cateye Time Dev</string>
 
     <!-- The master switch between Lite and Premium, on the phone's settings screen. -->
     <string id="DevPremiumTitle">Premium edition</string>

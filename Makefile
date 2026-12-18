@@ -45,13 +45,13 @@ endif
 override LOGGED :=
 ifeq ($(EDITION),lite)
   MANIFEST := manifest.xml
-  APP := CatpawTime
+  APP := CateyeTime
 else ifeq ($(EDITION),premium)
   MANIFEST := manifest-premium.xml
-  APP := CatpawTimePremium
+  APP := CateyeTimePremium
 else ifeq ($(EDITION),dev)
   MANIFEST := manifest-dev.xml
-  APP := CatpawTimeDev
+  APP := CateyeTimeDev
   # The development build keeps a device log (DEVICE_LOG, below); the store editions none.
   override LOGGED := 1
 else
@@ -113,7 +113,7 @@ SUBMAKE := $(MAKE)
 RELEASE ?=
 
 # The store bundle export writes, named by the edition's version, read from its manifest:
-# export/CatpawTime-0.1.0.iq for Lite, export/CatpawTimePremium-0.1.0.iq for Premium. Only
+# export/CateyeTime-0.1.0.iq for Lite, export/CateyeTimePremium-0.1.0.iq for Premium. Only
 # MAJOR.MINOR.PATCH from exactly one <iq:application> start tag is taken, so the name never
 # splits in the shell; anything else reads as no version, which export refuses. Recursive,
 # so the manifest is read only when export asks for the name.
@@ -255,7 +255,7 @@ test:
 #
 # The development build then gets its device log (wkusnierczyk/garmin-heartrate-time#68): a
 # sideloaded app's System.println lines reach GARMIN/Apps/LOGS/<program>.TXT (DEVICE_LOG,
-# CatpawTimeDev.TXT by default) only if that file exists, so an empty one is created when it is
+# CateyeTimeDev.TXT by default) only if that file exists, so an empty one is created when it is
 # not there; one that is there is left as it is. Retried only when no watch answered (exit 2), as detect is: any other failure, and
 # every failure after the file was sent, is final, since a retry would find the file it had
 # just sent and pass without the check. The face is installed by then, so a failure says so.
@@ -363,7 +363,7 @@ check-manifests:
 LEAK_DIRS = --build-dir "$(or $(BUILD_DIR),.)" --export-dir "$(EXPORT_DIR)"
 define refuse_output
 @test "$(origin OUTPUT)" = file || { \
-  echo "make $@ reads CatpawTime.prg, CatpawTimePremium.prg and CatpawTimeDev.prg from BUILD_DIR,"; \
+  echo "make $@ reads CateyeTime.prg, CateyeTimePremium.prg and CateyeTimeDev.prg from BUILD_DIR,"; \
   echo "so it takes no OUTPUT: name their directory with BUILD_DIR."; exit 1; }
 endef
 ## Check the jungles' exclusions and the sources, and that no store build in BUILD_DIR or bundle in EXPORT_DIR holds anything of the development build [BUILD_DIR EXPORT_DIR]
@@ -494,7 +494,7 @@ check-icon-sizes:
 
 ## Remove build output
 clean:
-	@rm -Rf CatpawTime*.prg CatpawTime*-settings.json test_build* *.debug.xml gen/ internal-mir/ external-mir/ export/ bin/ \
+	@rm -Rf CateyeTime*.prg CateyeTime*-settings.json test_build* *.debug.xml gen/ internal-mir/ external-mir/ export/ bin/ \
 	  manifest-trial.xml trial/
 	@echo "Clean complete."
 

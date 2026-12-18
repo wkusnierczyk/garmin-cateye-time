@@ -39,8 +39,8 @@ brightness and ignores the alpha, so a white sheet compiles without smooth edges
 
 ## The launcher icon
 
-[`tools/launcher_icon.py`](../tools/launcher_icon.py) draws the icon from the face's own shapes, the two
-eyes over one print, and
+[`tools/launcher_icon.py`](../tools/launcher_icon.py) draws the icon from the face's own shapes: one green eye,
+wide open with the slit pupil, filling the icon.
 [`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) writes it at
 every size the products ask for into `resources-icon-<size>/`, with the mapping in `monkey.jungle` and the
 table below:
