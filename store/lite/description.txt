@@ -1,0 +1,28 @@
+Cateye Time is a watch face for cat lovers.
+Two customizable cat eyes stare at you as you check the time.
+
+The time is shown as hours and minutes, in the colour of the eyes or in light grey. Short ticks at the rim mark the hours. The right eye blinks as each minute begins and both eyes as each hour begins. Now and then both half close for a second, as a sleepy cat's do.
+The seconds are a trail of paw prints walking round the rim.
+
+In always-on mode the time stays on the screen, large and stacked: the hour over the minutes, and between them, the cat's two eyes. No pixel stays lit for more than a minute and the screen is protected; under 10% of the screen is lit at any time.
+
+The watch face is customizable:
+
+* Seconds paws: on or off. With the paws off, the face has no trail.
+* Trail length: 15, 30, 45 or 60 seconds.
+* Time colour: the colour of the eyes, or light grey.
+* Trail colour: cream, red, coral, amber, rose, pink, mint or sky.
+* Newest print: as the trail, or any of the trail's colours.
+* Eye colour: amber, green or blue.
+* Eyes: sleepy, relaxed, alert or wide open.
+* Pupils: slit, narrow, medium or wide.
+* Minute and hour blink: half, full or off.
+* Casual blink: off, or about every 3, 6, 10, 20 or 30 seconds.
+* Hour ticks: on or off.
+* Nose: on or off.
+
+This version ships only on watches with an AMOLED screen. On the rectangular Venu Sq 2 and Venu X1 the face is a circle, with the corners black.
+
+Note: watch faces redraw at most once per second, so the paws step from one second to the next rather than walk smoothly.
+
+The time is drawn in bitmap fonts made from Fredoka, Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One). The bitmaps are a modified version, licensed like the original under the SIL Open Font License, Version 1.1. The licence's full text, with this notice: https://github.com/wkusnierczyk/garmin-cateye-time/blob/main/fonts/OFL-Fredoka.txt. The licence: https://openfontlicense.org/open-font-license-official-text/ and its FAQ: https://openfontlicense.org/ofl-faq/

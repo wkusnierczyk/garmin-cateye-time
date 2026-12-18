@@ -30,3 +30,6 @@ __pycache__/
 
 # Developer key (CRITICAL: never commit this)
 developer_key*
+
+# make preview's contact sheet (tools/make-graphics.py).
+/.dev/scratchpad/preview/

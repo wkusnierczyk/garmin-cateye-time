@@ -9,7 +9,8 @@
 * A developer key. The `Makefile` looks for `../garmin-keys/developer_key` beside the repository; pass
   another with `DEV_KEY=/path/to/developer_key`.
 * `make` and Python 3. To draw the artwork or the icons, Pillow 11.3.0 and `garmin-graphics-generator` 0.8.1
-  for the Python that `GRAPHICS_PYTHON` names ([`graphics.md`](graphics.md)). For `make sideload`, `libmtp` (`brew install libmtp`).
+  for the Python that `GRAPHICS_PYTHON` names ([`graphics.md`](graphics.md)); to capture the store
+  images, Docker as well. For `make sideload`, `libmtp` (`brew install libmtp`).
 
 macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 
@@ -24,6 +25,7 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 | `make test` | runs the unit tests in the simulator |
 | `make check` | the consistency checks, which need no SDK |
 | `make artwork` | draws the paw prints, the eyes and the time's digits again for every resolution ([`graphics.md`](graphics.md)) |
+| `make graphics` | captures the store gallery and the README's pictures, and makes the hero, into `store/lite/graphics/` ([`graphics.md`](graphics.md#store-and-readme-images)) |
 | `make sideload` | builds for the watch connected over USB and copies it there; for the development build, also creates its log file there |
 | `make export EDITION=lite` | the signed store bundle, `export/CateyeTime-<version>.iq` (`EDITION=premium`: `CateyeTimePremium-<version>.iq`) |
 | `make check-store` | builds all three and checks that nothing of the development build is in a store build |
@@ -42,6 +44,8 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 | `resources-<shape>-<W>x<H>/` | the artwork for one resolution, round or rectangular, written by `make artwork` |
 | `premium/` | what Premium alone has |
 | `dev/` | what the development build alone has: `dev/source/` its code, `dev/resources-base/` its name and switch |
+| `store/lite/` | the store texts, `description.txt` and `whats-new-<version>.txt`, and in `graphics/` the store and README images |
+| `capture/`, `graphics.jungle` | the capture build of `make graphics`, which freezes the clock; never shipped |
 | `monkey.jungle` | the build settings every build shares; `lite.jungle`, `premium.jungle` and `dev.jungle` add each build's |
 | `manifest.xml`, `manifest-premium.xml`, `manifest-dev.xml` | the manifests, one per build, each with its own application id |
 | `design/` | the design and its mockups |

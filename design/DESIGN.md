@@ -325,7 +325,7 @@ Watch settings for the current direction (F, with the time as digits). Values as
 | Nose | on, off | on |
 | Seconds style | Rim, Wandering (temperament) | Rim; Wandering is a later setting (#8) |
 
-Lite and Premium split: to be decided (playbook, `premium.md`). 0.1.0 ships Lite alone (owner, 17 December 2026).
+Editions: Lite carries every setting, none locked, and 0.1.0 ships Lite alone. A Premium edition is split off only if new functionality calls for one later (owner, 18 December 2026, issue #7: "this app is fairly simple now. i'd keep a fully functional lite for now"). The Premium build stays in the repository and in CI meanwhile.
 
 ## 12. Open questions
 

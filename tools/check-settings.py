@@ -12,6 +12,9 @@ And a value must do what its name says: the tables of source/Settings.mc and sou
 that turn an index into seconds, a colour, a lid or a shape must follow the names' order. The
 colours are those of the palette in design/DESIGN.md §11.
 
+And what users read must name them all: the store description and the README's settings table
+list every setting, by the watch's names, in its order.
+
 Pure Python, no SDK.
 """
 import re
@@ -230,6 +233,20 @@ ok(re.search(r"chr\(ord\('" + chr(ord('A') + len(opened)) + r"'\) \+ p\)", burn)
 tuples = {n: re.findall(r"'(\w+)'", t) for n, t in re.findall(r'\n(OPENNESS|PUPILS) = \((.*?)\)', burn)}
 ok(tuples.get('OPENNESS') == list(opened) and len(tuples.get('PUPILS', [])) == len(shown(values['pupil'])),
    f"{BURN} must try every openness, in OPENNESS's order, and every pupil")
+
+# What users read of the settings: the store description lists each as a "* <name>: ..." line
+# ("- " is read too), and
+# the README's table has a row for each, both in the watch's order and by the watch's names (#17).
+named = shown([name for _, name, _, _ in on_watch])
+STORE_TEXT, README = 'store/lite/description.txt', 'README.md'
+listed = re.findall(r'^[-*] ([^:\n]+):', open(STORE_TEXT, encoding='utf-8').read(), re.M)
+ok(listed == named, f"{STORE_TEXT} must list every setting, as '* <name>:' (or '- '), in the watch's order: "
+   + ', '.join(named))
+readme = open(README, encoding='utf-8').read()
+rows = [r for r in re.findall(r'^\|\s*([^|]+?)\s*\|', re.search(r'\n## Settings\n(.*?)\n## ', readme, re.S).group(1), re.M)
+        if not re.fullmatch(r':?-+:?', r)]
+ok(rows[1:] == named and rows[:1] == ['Setting'],
+   f"{README}'s settings table must have a row for every setting, in the watch's order")
 
 print(f"\n{'ALL CONSISTENT' if not fail else f'{len(fail)} PROBLEM(S)'}\n")
 sys.exit(1 if fail else 0)
