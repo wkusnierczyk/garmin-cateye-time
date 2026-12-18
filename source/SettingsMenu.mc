@@ -62,8 +62,8 @@ class SettingsMenu extends WatchUi.Menu2 {
     // off, the menu is made again with the trail's rows in or out, the focus on the paws' row.
     function refresh() as Void {
         if (shown(_options).size() != _shown.size()) {
-            while (getItem(0) != null) {
-                deleteItem(0);
+            // deleteItem gives null once the index is past the last row.
+            while (deleteItem(0) != null) {
             }
             fill();
             var at = findItemById(PAWS);

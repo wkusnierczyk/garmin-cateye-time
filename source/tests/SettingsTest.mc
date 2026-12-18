@@ -121,7 +121,8 @@ class SettingsTest {
         var options = Options.all();
         var keys = [] as Array<String>;
         for (var i = 0; i < options.size(); i++) {
-            if (paws || SettingsMenu.TRAIL.indexOf(options[i].key) < 0) {
+            // The trail's settings, named here rather than taken from SettingsMenu.TRAIL.
+            if (paws || ["trailLength", "trailColour", "leaderColour"].indexOf(options[i].key) < 0) {
                 keys.add(options[i].key);
             }
         }
@@ -148,7 +149,7 @@ class SettingsTest {
         Properties.setValue("secondsPaws", false);
         try {
             var menu = new SettingsMenu();
-            Test.assertEqual(expectedKeys(false).size(), Options.all().size() - SettingsMenu.TRAIL.size());
+            Test.assertEqual(expectedKeys(false).size(), Options.all().size() - 3);
             Test.assertMessage(sameKeys(rowKeys(menu), expectedKeys(false)), "no trail rows with the paws off");
             var first = menu.getItem(0);
             Test.assertMessage(first != null && (first.getSubLabel() as String).equals(
