@@ -19,6 +19,9 @@ class Settings {
     private static const LAPS = [Blink.HALF, Blink.SHUT, Blink.OPEN] as Array<Blink.Lid>;
     private static const CASUALS = [0, 3, 6, 10, 20, 30] as Array<Number>;
 
+    // Whether the seconds are drawn, as the trail of prints. Off, the trail's own settings
+    // (its length and colours) are kept but do nothing.
+    var paws as Boolean;
     // The trail's length in seconds.
     var trail as Number;
     // The colour of the time's digits: the eyes', or the light grey.
@@ -37,19 +40,20 @@ class Settings {
 
     // chosen: the index of each setting's value, in the order of Options.all().
     function initialize(chosen as Array<Number>) {
-        trail = TRAILS[chosen[0]];
-        trailColour = PALETTE[chosen[2]];
+        paws = chosen[0] == 1;
+        trail = TRAILS[chosen[1]];
+        trailColour = PALETTE[chosen[3]];
         // The first value is the trail's own colour, whatever that is.
-        leaderColour = chosen[3] == 0 ? trailColour : PALETTE[chosen[3] - 1];
-        iris = chosen[4] as Eyes.Iris;
+        leaderColour = chosen[4] == 0 ? trailColour : PALETTE[chosen[4] - 1];
+        iris = chosen[5] as Eyes.Iris;
         // The first value is the eyes' colour, whichever iris is chosen.
-        timeColour = chosen[1] == 0 ? IRIS_MIDDLES[iris] : TIME_GREY;
-        openness = chosen[5] as Eyes.Openness;
-        pupil = chosen[6] as Eyes.Pupil;
-        lapBlink = LAPS[chosen[7]];
-        casualBlink = CASUALS[chosen[8]];
-        ticks = chosen[9] == 1;
-        nose = chosen[10] == 1;
+        timeColour = chosen[2] == 0 ? IRIS_MIDDLES[iris] : TIME_GREY;
+        openness = chosen[6] as Eyes.Openness;
+        pupil = chosen[7] as Eyes.Pupil;
+        lapBlink = LAPS[chosen[8]];
+        casualBlink = CASUALS[chosen[9]];
+        ticks = chosen[10] == 1;
+        nose = chosen[11] == 1;
     }
 
     // The settings as they are stored now.

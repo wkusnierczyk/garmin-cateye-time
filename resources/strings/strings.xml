@@ -4,6 +4,7 @@
 
     <!-- The settings' names and values, on the phone (settings/settings.xml) and on the watch
          (source/Options.mc). -->
+    <string id="SettingSecondsPaws">Seconds paws</string>
     <string id="SettingTrailLength">Trail length</string>
     <string id="SettingTimeColour">Time colour</string>
     <string id="SettingTrailColour">Trail colour</string>

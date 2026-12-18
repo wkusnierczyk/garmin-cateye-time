@@ -22,6 +22,7 @@
          Gone, with the hour and minute paws (issue #38): timeMarks, hourColour and minuteColour.
          Their keys are never used again: a watch may still hold what an older build stored under
          them, which nothing reads. -->
+    <property id="secondsPaws" type="boolean">true</property>
     <property id="trailLength" type="number">3</property>
     <property id="timeColour" type="number">0</property>
     <property id="trailColour" type="number">0</property>

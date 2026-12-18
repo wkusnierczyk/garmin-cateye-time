@@ -15,6 +15,10 @@ class DevMenu extends SettingsMenu {
 
     function initialize() {
         SettingsMenu.initialize();
+    }
+
+    // After the settings' rows, also when the menu is made again (SettingsMenu.refresh).
+    function addRows() as Void {
         addItem(new WatchUi.MenuItem("Edition", Dev.editionName(), EDITION, null));
         addItem(new WatchUi.MenuItem("Measurements", "What the watch measured", MEASUREMENTS, null));
         addItem(new WatchUi.MenuItem("Reset measurements", since(), RESET, null));

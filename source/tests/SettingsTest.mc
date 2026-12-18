@@ -1,4 +1,6 @@
 using Toybox.Application;
+using Toybox.Application.Properties;
+using Toybox.WatchUi;
 using Toybox.Test;
 
 import Toybox.Lang;
@@ -20,6 +22,7 @@ class SettingsTest {
     (:test)
     static function theDefaultsAreTheDesigns(logger as Test.Logger) as Boolean {
         var settings = new Settings(defaults());
+        Test.assertEqual(settings.paws, true);
         Test.assertEqual(settings.trail, 60);
         // The eyes' colour, and they are green.
         Test.assertEqual(settings.timeColour, 0xA9CF3E);
@@ -53,9 +56,9 @@ class SettingsTest {
     (:test)
     static function theNewestPrintTakesTheTrailsColourUnlessGivenOne(logger as Test.Logger) as Boolean {
         var chosen = defaults();
-        chosen[2] = 7;
+        chosen[3] = 7;
         Test.assertEqual(new Settings(chosen).leaderColour, 0x9FD3E6);
-        chosen[3] = 2;
+        chosen[4] = 2;
         Test.assertEqual(new Settings(chosen).leaderColour, 0xFE0101);
         return true;
     }
@@ -66,10 +69,10 @@ class SettingsTest {
         var chosen = defaults();
         var middles = [0xF5B42E, 0xA9CF3E, 0x8EC9E8];
         for (var iris = 0; iris < 3; iris++) {
-            chosen[4] = iris;
-            chosen[1] = 0;
+            chosen[5] = iris;
+            chosen[2] = 0;
             Test.assertEqual(new Settings(chosen).timeColour, middles[iris]);
-            chosen[1] = 1;
+            chosen[2] = 1;
             Test.assertEqual(new Settings(chosen).timeColour, 0x9A8F84);
         }
         return true;
@@ -90,6 +93,79 @@ class SettingsTest {
         return true;
     }
 
+    // The seconds paws off keep the trail's own settings as they are, to come back with the paws.
+    (:test)
+    static function thePawsOffKeepTheTrailsSettings(logger as Test.Logger) as Boolean {
+        var chosen = defaults();
+        chosen[0] = 0;
+        chosen[1] = 1;
+        chosen[3] = 7;
+        var settings = new Settings(chosen);
+        Test.assertEqual(settings.paws, false);
+        Test.assertEqual(settings.trail, 30);
+        Test.assertEqual(settings.trailColour, 0x9FD3E6);
+        return true;
+    }
+
+    // The keys of a menu's rows, in order, up to the first missing row.
+    static function rowKeys(menu as WatchUi.Menu2) as Array<String> {
+        var keys = [] as Array<String>;
+        for (var i = 0; menu.getItem(i) != null; i++) {
+            keys.add((menu.getItem(i) as WatchUi.MenuItem).getId() as String);
+        }
+        return keys;
+    }
+
+    // The keys of the settings, without the trail's when the paws are off.
+    static function expectedKeys(paws as Boolean) as Array<String> {
+        var options = Options.all();
+        var keys = [] as Array<String>;
+        for (var i = 0; i < options.size(); i++) {
+            // The trail's settings, named here rather than taken from SettingsMenu.TRAIL.
+            if (paws || ["trailLength", "trailColour", "leaderColour"].indexOf(options[i].key) < 0) {
+                keys.add(options[i].key);
+            }
+        }
+        return keys;
+    }
+
+    static function sameKeys(a as Array<String>, b as Array<String>) as Boolean {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (var i = 0; i < a.size(); i++) {
+            if (!a[i].equals(b[i])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // With the paws off, the watch's menu has no rows for the trail's settings; stepping the paws on
+    // brings them back in their places, and off again takes them out (issue #41).
+    (:test)
+    static function theMenuHidesTheTrailsRowsWithThePawsOff(logger as Test.Logger) as Boolean {
+        var before = Properties.getValue("secondsPaws");
+        Properties.setValue("secondsPaws", false);
+        try {
+            var menu = new SettingsMenu();
+            Test.assertEqual(expectedKeys(false).size(), Options.all().size() - 3);
+            Test.assertMessage(sameKeys(rowKeys(menu), expectedKeys(false)), "no trail rows with the paws off");
+            var first = menu.getItem(0);
+            Test.assertMessage(first != null && (first.getSubLabel() as String).equals(
+                Application.loadResource(Rez.Strings.Off) as String), "the paws show Off");
+            menu.step("secondsPaws");
+            menu.refresh();
+            Test.assertMessage(sameKeys(rowKeys(menu), expectedKeys(true)), "every row with the paws on");
+            menu.step("secondsPaws");
+            menu.refresh();
+            Test.assertMessage(sameKeys(rowKeys(menu), expectedKeys(false)), "the trail rows gone again");
+        } finally {
+            Properties.setValue("secondsPaws", before as Boolean);
+        }
+        return true;
+    }
+
     (:test)
     static function steppingGoesRoundToTheFirstValue(logger as Test.Logger) as Boolean {
         var options = Options.all();
@@ -103,20 +179,28 @@ class SettingsTest {
     // Each row steps its own property, shows the new value, and comes round to the first.
     (:test)
     static function theMenuStepsEverySettingRound(logger as Test.Logger) as Boolean {
-        var menu = new SettingsMenu();
-        var options = Options.all();
-        for (var i = 0; i < options.size(); i++) {
-            var option = options[i];
-            var before = option.read();
-            for (var n = 1; n <= option.values.size(); n++) {
-                menu.step(option.key);
-                menu.refresh();
-                var now = (before + n) % option.values.size();
-                Test.assertEqualMessage(option.read(), now, option.key + " after " + n + " steps");
-                var item = menu.getItem(i);
-                Test.assertMessage(item != null && (item.getSubLabel() as String).equals(
-                    Application.loadResource(option.values[now]) as String), option.key + " shows its value");
+        var paws = Properties.getValue("secondsPaws");
+        // With the paws on, every setting has its row.
+        Properties.setValue("secondsPaws", true);
+        try {
+            var menu = new SettingsMenu();
+            var options = Options.all();
+            for (var i = 0; i < options.size(); i++) {
+                var option = options[i];
+                var before = option.read();
+                for (var n = 1; n <= option.values.size(); n++) {
+                    menu.step(option.key);
+                    menu.refresh();
+                    var now = (before + n) % option.values.size();
+                    Test.assertEqualMessage(option.read(), now, option.key + " after " + n + " steps");
+                    var at = menu.findItemById(option.key);
+                    var item = at >= 0 ? menu.getItem(at) : null;
+                    Test.assertMessage(item != null && (item.getSubLabel() as String).equals(
+                        Application.loadResource(option.values[now]) as String), option.key + " shows its value");
+                }
             }
+        } finally {
+            Properties.setValue("secondsPaws", paws as Boolean);
         }
         return true;
     }

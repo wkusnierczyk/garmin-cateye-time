@@ -11,7 +11,9 @@ import Toybox.Lang;
 // View overflows the stack in its initialiser (wkusnierczyk/garmin-heartrate-time#33).
 //
 // The whole scene is drawn at every update, since every print on the trail fades a little each
-// second. What does not change from one second to the next is in a Scene, prepared once.
+// second. What does not change from one second to the next is in a Scene, prepared once. With
+// the seconds paws off the trail is not drawn, but an awake update still comes every second, as
+// the system sends it, and the eyes still need it: a blink lasts a second (§6).
 class Face extends WatchUi.WatchFace {
 
     private const TICK_COLOUR = 0xB8AEA0;
@@ -65,6 +67,12 @@ class Face extends WatchUi.WatchFace {
     // apart.
     static function displayMode() as System.DisplayMode? {
         return (System has :getDisplayMode) ? System.getDisplayMode() : null;
+    }
+
+    // The scene the last update drew, for the tests (left out of a release build).
+    (:debug)
+    function lastScene() as Scene? {
+        return _scene;
     }
 
     // The settings are read again, and the scene made, at the next update.
@@ -130,14 +138,17 @@ class Face extends WatchUi.WatchFace {
             }
         }
 
-        // Back to front: the oldest print first, the newest last (§3.2).
+        // Back to front: the oldest print first, the newest last (§3.2). None with the seconds
+        // paws off (§11): the scene has no prints then.
         var prints = scene.prints;
-        var shades = scene.shades;
-        var slots = scene.slots;
-        for (var age = shades.size() - 1; age >= 0; age--) {
-            var slot = Trail.slotOf(clock.sec, age);
-            dc.setColor(shades[age], Graphics.COLOR_TRANSPARENT);
-            prints.draw(dc, slot, slots[slot]);
+        if (prints != null) {
+            var shades = scene.shades;
+            var slots = scene.slots;
+            for (var age = shades.size() - 1; age >= 0; age--) {
+                var slot = Trail.slotOf(clock.sec, age);
+                dc.setColor(shades[age], Graphics.COLOR_TRANSPARENT);
+                prints.draw(dc, slot, slots[slot]);
+            }
         }
     }
 

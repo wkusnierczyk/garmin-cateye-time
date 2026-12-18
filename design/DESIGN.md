@@ -56,6 +56,10 @@ At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresse
 
 ## 3. Seconds trail
 
+The trail can be turned off with the *Seconds paws* setting (§11; owner, 18 December 2026, issue #41), on by default. Off, no print is drawn; the hour ticks (§3.1), the eyes, the nose and the time stay as they are. The trail's own settings (length, colours) leave the watch's menu while the paws are off, and come back in their places when they are on again (owner, 18 December 2026); the phone's list keeps them, doing nothing until the paws are on, since the phone's settings screen cannot hide one setting on another's value.
+
+With the paws off the build skips the trail's work: the scene (§9) loads no print font and works out neither the 60 places nor the fade, and an awake update draws none of the up to 59 prints, which is most of its drawing. It still updates every second while awake: the system sends those updates, not the face, and the blinks (§6) are whole seconds. What it saves on the watch is not measured yet (issue #10).
+
 ### 3.1 Geometry
 
 - 60 slots, one per second, at 6° steps, slot 0 at 12 o'clock, clockwise.
@@ -263,7 +267,7 @@ All are still on the canvas.
 How the first build does it (issue #2). Not yet measured on a watch (issue #10).
 
 - **Every shape is a glyph.** The prints, the ticks, the nose, the pupils and the eyelids are bitmap fonts, drawn per resolution by `tools/make-artwork.py` from the outlines above, and so are the time's digits, from the typeface (§4.2). The watch draws a glyph in any colour with a smooth edge, so the colour settings and the fade need no bitmaps of their own.
-- **Trail:** one glyph per visible print, 59 at most, the whole trail redrawn every second. The fade is the print's colour scaled towards black, worked out once per age.
+- **Trail:** one glyph per visible print, 59 at most, the whole trail redrawn every second; none, and no print font loaded, with the *Seconds paws* off (§3). The fade is the print's colour scaled towards black, worked out once per age.
 - **Rotations:** 60 glyphs per font, one per slot, already turned and splayed; the foot follows from the slot.
 - **Eyes:** the iris (gradient, fibres and shadow) is a bitmap per colour and eye. The pupil is a black glyph over it, and the lids another: everything outside the eye's outline, in black. So the lids close over the iris, as §5.3 wants, and an openness or a blink is a glyph, not a bitmap.
 - The black of the lids would also cover anything drawn behind the eyes. That suits the rim face, and rules the method out for the wandering one (§7.3), whose eyes need a transparent surround.
@@ -298,6 +302,7 @@ Watch settings for the current direction (F, with the time as digits). Values as
 
 | Setting | Values | Default |
 |:--|:--|:--|
+| Seconds paws | on, off | on (owner, 18 December 2026, issue #41); off, the trail's settings leave the watch's menu; the phone keeps them, inert (§3) |
 | Trail length | 15, 30, 45, 60 s | 60 s |
 | Time colour | Eyes, Light grey | Eyes |
 | Trail colour | palette | `#E9DCCB` |
