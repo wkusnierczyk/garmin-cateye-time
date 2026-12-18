@@ -540,7 +540,8 @@ preview:
 	$(require_graphics_tool)
 	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py --preview $(PREVIEW_DIR) -d $(DEVICE) \
 	  $(if $(PLATFORM),--platform $(PLATFORM),) $(foreach layout,$(HERO_LAYOUTS),--hero-layout $(layout))
-	@echo "Contact sheet: $(PREVIEW_DIR)/contact-sheet.png; candidate heroes: $(PREVIEW_DIR)/heroes.png"
+	@echo "Contact sheet: $(PREVIEW_DIR)/contact-sheet.png"
+	@if [ -f "$(PREVIEW_DIR)/heroes.png" ]; then echo "Candidate heroes: $(PREVIEW_DIR)/heroes.png"; fi
 
 ## Remove build output
 clean:

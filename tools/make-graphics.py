@@ -173,7 +173,7 @@ HERO_LAYOUT = "5d-black"
 # the largest slot, the others round it so that the green eyes do not stand side by side.
 HERO_ORDERS = {
     "5a": (4, 1, 0, 2, 3),  # arc: 73, 83, 100, 82, 74 %
-    "5b": (4, 0, 2, 1, 3),  # two near: 67, 100, 63, 87, 60 %
+    "5b": (3, 0, 2, 1, 4),  # two near: 67, 100, 63, 87, 60 %; the greens at either end
     "5c": (0, 1, 4, 2, 3),  # cascade from the largest: 100, 97, 90, 87, 79 %
     "5d": (4, 1, 0, 2, 3),  # row, centre largest: 58, 73, 100, 73, 58 %
 }
@@ -182,9 +182,9 @@ HERO_ORDERS = {
 def hero_order(layout: str):
     """The shots, by index, in the layout's slots; a layout this has no order for is refused."""
     order = HERO_ORDERS.get(layout.split("-")[0])
-    if order is None:
-        sys.exit(f"no slot order for hero layout {layout}: add one to HERO_ORDERS "
-                 f"(the five-watch layouts are {', '.join(sorted(HERO_ORDERS))})")
+    if order is None or not re.fullmatch(r"5[a-d]-(white|black)", layout):
+        sys.exit(f"unknown hero layout {layout}: the five-watch layouts are "
+                 f"{', '.join(sorted(HERO_ORDERS))}, each -white or -black")
     return order
 
 SHEET_NAME = "contact-sheet.png"
@@ -448,7 +448,8 @@ def write_preview(tools, shots, frames, arguments, work: str):
     candidates = []
     if arguments.device != DEFAULT_DEVICE:
         # ghg's layouts are epix Pro watches and take only its 416x416 screens.
-        print(f"no hero candidates: ghg takes {DEFAULT_DEVICE}'s screens, not {arguments.device}'s")
+        if not arguments.silent:
+            print(f"no hero candidates: ghg takes {DEFAULT_DEVICE}'s screens, not {arguments.device}'s")
         return
     for layout in arguments.hero_layout:
         path = os.path.join(directory, f"hero-{layout}.png")
@@ -517,6 +518,8 @@ def main():
         parser.error("the store has one hero: name one --hero-layout, or use --preview")
     for layout in arguments.hero_layout:
         hero_order(layout)
+    if not shutil.which("uvx"):
+        sys.exit(f"the heroes need uv's uvx, which runs the hero generator ({GHG}): install uv")
     if not arguments.preview and arguments.device != DEFAULT_DEVICE:
         parser.error(
             f"the store images are taken on {DEFAULT_DEVICE}; --device is for --preview"
