@@ -101,7 +101,7 @@ code = open(SETTINGS, encoding='utf-8').read()
 
 # Settings reads each setting by its place in Options.all(): each field must read the place of the
 # setting it is for, so that settings reordered or swapped in the lists cannot cross over.
-FIELDS = {'paws': 'secondsPaws', 'trail': 'trailLength', 'timeColour': 'timeColour',
+FIELDS = {'paws': 'secondsPaws', 'trail': 'trailLength', 'timeInEyesColour': 'timeColour',
           'trailColour': 'trailColour', 'leaderColour': 'leaderColour', 'iris': 'irisColour',
           'openness': 'eyeOpenness', 'pupil': 'pupil', 'lapBlink': 'lapBlink',
           'casualBlink': 'casualBlink', 'ticks': 'ticks', 'nose': 'nose'}
@@ -215,6 +215,9 @@ ok(fonts == [t.split()[0] for t in shown(values['eyeOpenness'])], f"{EYES} must 
 scales = {n: float(s) for n, s in re.findall(r'\n\| (\w+)[^|]*\| ([\d.]+) \|', section('5.3 Openness'))}
 opened = {n: float(s) for n, s in re.findall(r"\('(\w+)', ([\d.]+)\)", re.search(r'OPENNESS = (.*)', artwork).group(1))}
 ok(opened == scales and set(opened) >= set(fonts), f"{ARTWORK}'s OPENNESS must be {DESIGN} §5.3's scales")
+# Always-on's eyes font holds a pair per openness in OPENNESS's order, and AlwaysOnScene picks one by
+# the setting's index: the two orders must be one.
+ok(list(opened) == fonts, f"{ARTWORK}'s OPENNESS must be in the order of eyeOpenness's values")
 
 print(f"\n{'ALL CONSISTENT' if not fail else f'{len(fail)} PROBLEM(S)'}\n")
 sys.exit(1 if fail else 0)

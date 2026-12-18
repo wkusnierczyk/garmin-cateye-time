@@ -91,4 +91,39 @@ class SceneTest {
         return true;
     }
 
+    // A change of Eyes, Pupils or Time colour, on the phone or the watch (App.onSettingsChanged),
+    // shows at the next always-on update: the scene, and its always-on scene with it, is made again.
+    (:test)
+    static function alwaysOnFollowsAChangeOfTheSettings(logger as Test.Logger) as Boolean {
+        var keys = ["eyeOpenness", "pupil", "timeColour"];
+        var before = [] as Array<Number>;
+        for (var i = 0; i < keys.size(); i++) {
+            before.add(Properties.getValue(keys[i]) as Number);
+        }
+        try {
+            var face = new Face();
+            var canvas = dc();
+            face.onEnterSleep();
+            var cases = [[0, 0, 1, "A", "E"], [2, 3, 0, "C", "H"]];
+            for (var k = 0; k < cases.size(); k++) {
+                for (var i = 0; i < keys.size(); i++) {
+                    Properties.setValue(keys[i], cases[k][i] as Number);
+                }
+                face.settingsChanged();
+                face.onUpdate(canvas);
+                var scene = face.lastScene() as Scene;
+                var alwaysOn = scene.alwaysOn(canvas);
+                Test.assertEqual(alwaysOn.fill, cases[k][3]);
+                Test.assertEqual(alwaysOn.pupils, cases[k][4]);
+                Test.assertEqual(alwaysOn.digitsColour,
+                    cases[k][2] == 1 ? AlwaysOnScene.GREY : Settings.IRIS_MIDDLES[scene.settings.iris]);
+            }
+        } finally {
+            for (var i = 0; i < keys.size(); i++) {
+                Properties.setValue(keys[i], before[i]);
+            }
+        }
+        return true;
+    }
+
 }

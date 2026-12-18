@@ -94,12 +94,12 @@ class Scene {
         time = Layout.timeCentre(dc.getWidth(), dc.getHeight());
     }
 
-    // What always-on draws: its fonts loaded and its places worked out once, at the first
-    // always-on update, so that a face that never goes to always-on never loads them.
+    // What always-on draws, for these settings: its fonts loaded and its places worked out once,
+    // at the first always-on update, so that a face that never goes to always-on never loads them.
     function alwaysOn(dc as Graphics.Dc) as AlwaysOnScene {
         var made = _alwaysOn;
         if (made == null) {
-            made = new AlwaysOnScene(dc);
+            made = new AlwaysOnScene(dc, settings);
             _alwaysOn = made;
         }
         return made;

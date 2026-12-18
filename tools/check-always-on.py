@@ -3,7 +3,8 @@
 
 For each resources-<shape>-<W>x<H>/, a day of always-on scenes is laid out from the fonts there
 (AlwaysOnDigits, AlwaysOnEyes, Veil), as source/AlwaysOnScene.mc lays them out and draws them, on
-24 hours and on 12, and through the veil as source/utils/AlwaysOn.mc places it each minute. Then:
+24 hours and on 12, and through the veil as source/utils/AlwaysOn.mc places it each minute; for
+every pair of the Eyes and Pupils settings, the 16 eyes always-on can draw. Then, for each:
 
   - in every minute, the pixels lit are under LIMIT of the screen's (the round screen's disc, or
     the whole rectangle), Garmin's guideline for always-on;
@@ -12,8 +13,14 @@ For each resources-<shape>-<W>x<H>/, a day of always-on scenes is laid out from 
   - every pixel the block can light is under the veil, wherever the minute puts it.
 
 A pixel counts as lit if anything of it shows: any coverage of a digit; any of an eye that its
-pupil does not cover in full. Pure Python, no Pillow: the font sheets are read with the small PNG
-reader below, which takes the 8-bit greys tools/make-artwork.py writes.
+pupil does not cover in full. Colour plays no part: the Time colour setting and the iris change
+what colour a lit pixel is, never whether it is lit, so one check covers every colour. Pure
+Python, no Pillow: the font sheets are read with the small PNG reader below, which takes the 8-bit
+greys tools/make-artwork.py writes.
+
+The eyes lie between the rows, apart from every digit (checked), so a frame's lit pixels are the
+rows' and the eyes', counted apart: the day is laid out once for the rows, and each pair of eyes
+added to it, lit by the veil's phase of the minute.
 
 Usage:
   tools/check-always-on.py
@@ -26,6 +33,10 @@ import zlib
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 LIMIT = 0.10
+# AlwaysOnEyes' glyphs, as source/AlwaysOnScene.mc picks them: the pair filled for each value of
+# Eyes (Eyes.Openness) from A, and the pair's pupils for each value of Pupils (Eyes.Pupil) from E.
+OPENNESS = ('Sleepy', 'Relaxed', 'Alert', 'Wide')
+PUPILS = ('Slit', 'Narrow', 'Medium', 'Wide')
 SCREEN = re.compile(r'^resources-(round|rectangle)-(\d+)x(\d+)$')
 
 
@@ -166,18 +177,16 @@ def check(directory, shape, width, height):
     veil_x = middle - veil.width('A') // 2
     veil_y = centre - veil.height // 2
 
-    # The eyes in their colour, less what their pupils cover in full.
-    filled = screen.text(eyes, eyes_x, eyes_y, 'A')
-    covered = screen.text(eyes, eyes_x, eyes_y, 'B', lambda v: v == 255)
-    pair = filled & ~covered
     # The veil's black pixels, as it stands in an even and an odd minute.
     black = [screen.text(veil, start(veil_x, veil_y, m), veil_y, 'A', lambda v: v == 255) for m in (0, 1)]
     under = screen.box(veil_x + 1, veil_y, veil.width('A') - 1, veil.height)
 
-    problems, most, when = [], 0, None
-    hours = {}
+    # The rows through a day: what each minute lights of them, and the veil's phase then. No pixel
+    # of them is lit two minutes running, and a pair of eyes, apart from them, cannot change that.
+    problems = []
+    hours, rows = {}, []
     minutes = [screen.text(digits, row_x, minute_y, f'{m:02d}') for m in range(60)]
-    everything = pair
+    everything = 0
     for is24 in (True, False):
         previous = None
         # A day and the minute after it, so that 23:59 to 0:00 is checked too.
@@ -186,18 +195,44 @@ def check(directory, shape, width, height):
             label = stacked_hour(hour, is24)
             if label not in hours:
                 hours[label] = screen.text(digits, row_x, hour_y, label)
-            frame = hours[label] | pair | minutes[minute]
+            frame = hours[label] | minutes[minute]
             everything |= frame
             lit = frame & ~black[minute & 1]
-            shown = count(lit & screen.area)
             name = f"{label}:{minute:02d} on {'24' if is24 else '12'} hours"
-            if shown > most:
-                most, when = shown, name
-            if shown >= LIMIT * screen.pixels:
-                problems.append(f"{name} lights {shown / screen.pixels:.2%} of the screen, {LIMIT:.0%} or more")
+            rows.append((name, minute & 1, count(lit & screen.area)))
             if previous is not None and previous & lit:
                 problems.append(f"{count(previous & lit)} pixels are lit at {name} and the minute before")
             previous = lit
+
+    # Each pair of eyes in its colour, less what its pupils cover in full.
+    pairs = {}
+    for o, openness in enumerate(OPENNESS):
+        filled = screen.text(eyes, eyes_x, eyes_y, chr(ord('A') + o))
+        for p, pupil in enumerate(PUPILS):
+            covered = screen.text(eyes, eyes_x, eyes_y, chr(ord('E') + p), lambda v: v == 255)
+            pairs[f'{openness} and {pupil}'] = filled & ~covered
+    every_pair = 0
+    for pair in pairs.values():
+        every_pair |= pair
+    if every_pair & everything:
+        return [f"{count(every_pair & everything)} pixels of the eyes are the rows' too"], 0, None
+    everything |= every_pair
+
+    # Each pair through the day, lit through the veil as the minute has it: one minute's pixels of
+    # it are never the next's, its two phases sharing none.
+    most, when = 0, None
+    for which, pair in pairs.items():
+        lit = [pair & ~black[phase] for phase in (0, 1)]
+        if lit[0] & lit[1]:
+            problems.append(f"{which}: {count(lit[0] & lit[1])} pixels of the eyes are lit two minutes running")
+        shown = [count(lit[phase] & screen.area) for phase in (0, 1)]
+        for name, phase, rows_shown in rows:
+            total = rows_shown + shown[phase]
+            if total > most:
+                most, when = total, f"{which}, {name}"
+            if total >= LIMIT * screen.pixels:
+                problems.append(f"{which}, {name} lights {total / screen.pixels:.2%} of the screen,"
+                                f" {LIMIT:.0%} or more")
     outside = everything & ~under
     if outside:
         problems.append(f"{count(outside)} pixels of the block are not under the veil")

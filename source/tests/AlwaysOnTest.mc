@@ -33,6 +33,15 @@ class AlwaysOnTest {
         return true;
     }
 
+    private static function defaults() as Array<Number> {
+        var options = Options.all();
+        var chosen = [] as Array<Number>;
+        for (var i = 0; i < options.size(); i++) {
+            chosen.add(options[i].fallback);
+        }
+        return chosen;
+    }
+
     private static function dc() as Graphics.Dc {
         return (Graphics.createBufferedBitmap({ :width => 16, :height => 16 }).get()
             as Graphics.BufferedBitmap).getDc();
@@ -43,7 +52,7 @@ class AlwaysOnTest {
     (:test)
     static function theVeilCoversTheBlock(logger as Test.Logger) as Boolean {
         var canvas = dc();
-        var scene = new AlwaysOnScene(canvas);
+        var scene = new AlwaysOnScene(canvas, new Settings(defaults()));
         var row = canvas.getTextWidthInPixels("00", scene.digits);
         var eyes = canvas.getTextWidthInPixels("A", scene.eyes);
         var left = scene.rowX < scene.eyesX ? scene.rowX : scene.eyesX;
@@ -68,7 +77,7 @@ class AlwaysOnTest {
     (:test)
     static function theBlockStandsStill(logger as Test.Logger) as Boolean {
         var canvas = dc();
-        var scene = new AlwaysOnScene(canvas);
+        var scene = new AlwaysOnScene(canvas, new Settings(defaults()));
         var cell = canvas.getTextWidthInPixels("0", scene.digits);
         for (var digit = 0; digit < 10; digit++) {
             Test.assertEqual(canvas.getTextWidthInPixels(digit.format("%d"), scene.digits), cell);
@@ -88,6 +97,58 @@ class AlwaysOnTest {
         Test.assert((2 * scene.veilX + canvas.getTextWidthInPixels("A", scene.veil) - width).abs() <= 1);
         var height = canvas.getHeight();
         Test.assert((scene.hourY + scene.minuteY + canvas.getFontHeight(scene.digits) - height).abs() <= 1);
+        return true;
+    }
+
+    // The eyes as open as Eyes has them, A to D for Sleepy to Wide, and Pupils' pupils, E to H for
+    // Slit to Wide; every glyph is in the font, in the one cell. The defaults, Wide and Medium, are
+    // the eyes always-on had before it followed the settings (issue #44).
+    (:test)
+    static function theEyesFollowTheSettings(logger as Test.Logger) as Boolean {
+        var canvas = dc();
+        var chosen = defaults();
+        var fills = ["A", "B", "C", "D"];
+        var pupils = ["E", "F", "G", "H"];
+        for (var openness = 0; openness < 4; openness++) {
+            for (var pupil = 0; pupil < 4; pupil++) {
+                chosen[6] = openness;
+                chosen[7] = pupil;
+                var scene = new AlwaysOnScene(canvas, new Settings(chosen));
+                Test.assertEqual(scene.fill, fills[openness]);
+                Test.assertEqual(scene.pupils, pupils[pupil]);
+                var cell = canvas.getTextWidthInPixels("A", scene.eyes);
+                Test.assert(cell > 0);
+                Test.assertEqual(canvas.getTextWidthInPixels(scene.fill, scene.eyes), cell);
+                Test.assertEqual(canvas.getTextWidthInPixels(scene.pupils, scene.eyes), cell);
+            }
+        }
+        var scene = new AlwaysOnScene(canvas, new Settings(defaults()));
+        Test.assertEqual(scene.fill, "D");
+        Test.assertEqual(scene.pupils, "G");
+        return true;
+    }
+
+    // The digits in the eyes' colour, the iris's middle as awake, or with Light grey in always-on's
+    // own grey, not the awake one; the eyes in the iris's colour either way.
+    (:test)
+    static function theDigitsFollowTheTimeColour(logger as Test.Logger) as Boolean {
+        var canvas = dc();
+        var chosen = defaults();
+        var middles = [0xF5B42E, 0xA9CF3E, 0x8EC9E8];
+        for (var iris = 0; iris < 3; iris++) {
+            chosen[5] = iris;
+            chosen[2] = 0;
+            var scene = new AlwaysOnScene(canvas, new Settings(chosen));
+            Test.assertEqual(scene.digitsColour, middles[iris]);
+            Test.assertEqual(scene.eyesColour, middles[iris]);
+            chosen[2] = 1;
+            var settings = new Settings(chosen);
+            scene = new AlwaysOnScene(canvas, settings);
+            Test.assertEqual(scene.digitsColour, 0xA8A8A8);
+            Test.assertEqual(scene.eyesColour, middles[iris]);
+            // The awake time keeps its own grey.
+            Test.assertEqual(settings.timeColour, 0x9A8F84);
+        }
         return true;
     }
 
