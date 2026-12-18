@@ -98,6 +98,24 @@ for key, name, values, default in on_watch:
 
 print("\nWHAT THE VALUES DO")
 code = open(SETTINGS, encoding='utf-8').read()
+
+# Settings reads each setting by its place in Options.all(): each field must read the place of the
+# setting it is for, so that settings reordered or swapped in the lists cannot cross over.
+FIELDS = {'paws': 'secondsPaws', 'trail': 'trailLength', 'timeColour': 'timeColour',
+          'trailColour': 'trailColour', 'leaderColour': 'leaderColour', 'iris': 'irisColour',
+          'openness': 'eyeOpenness', 'pupil': 'pupil', 'lapBlink': 'lapBlink',
+          'casualBlink': 'casualBlink', 'ticks': 'ticks', 'nose': 'nose'}
+body = re.search(r'function initialize\(chosen as Array<Number>\) \{(.*?)\n    \}', code, re.S).group(1)
+places = [o[0] for o in on_watch]
+read = {}
+for field, rhs in re.findall(r'\n\s*(\w+) = (.*?);', body):
+    used = {int(n) for n in re.findall(r'chosen\[(\d+)\]', rhs)}
+    if len(used) == 1:
+        place = used.pop()
+        read[field] = places[place] if place < len(places) else None
+ok(read == FIELDS, f"{SETTINGS} must read each setting at its place in {OPTIONS}: "
+   + ', '.join(f"{f} reads {k}" for f, k in read.items() if FIELDS.get(f) != k))
+ok(set(FIELDS.values()) == set(places), f"every setting of {OPTIONS} must be read by {SETTINGS}")
 eyes = open(EYES, encoding='utf-8').read()
 values = {key: names for key, _, names, _ in on_watch}
 

@@ -70,6 +70,12 @@ class Face extends WatchUi.WatchFace {
     }
 
     // The settings are read again, and the scene made, at the next update.
+    // The scene the last update drew, for the tests (left out of a release build).
+    (:debug)
+    function lastScene() as Scene? {
+        return _scene;
+    }
+
     function settingsChanged() as Void {
         _scene = null;
     }

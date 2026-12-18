@@ -47,8 +47,8 @@ class SceneTest {
         return true;
     }
 
-    // The face draws an update with the paws off, and on again, without an error: the scene is
-    // made from the stored setting, and made again after the change.
+    // The face draws an update with the paws off, and on again: the scene is made from the stored
+    // setting, and made again after the change, so the paws come back without a restart.
     (:test)
     static function theFaceDrawsWithThePawsOffAndOn(logger as Test.Logger) as Boolean {
         var before = Properties.getValue("secondsPaws");
@@ -58,9 +58,11 @@ class SceneTest {
             Properties.setValue("secondsPaws", false);
             face.settingsChanged();
             face.onUpdate(canvas);
+            Test.assert((face.lastScene() as Scene).prints == null);
             Properties.setValue("secondsPaws", true);
             face.settingsChanged();
             face.onUpdate(canvas);
+            Test.assert((face.lastScene() as Scene).prints != null);
         } finally {
             Properties.setValue("secondsPaws", before as Boolean);
         }
