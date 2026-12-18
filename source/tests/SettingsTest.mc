@@ -178,20 +178,28 @@ class SettingsTest {
     // Each row steps its own property, shows the new value, and comes round to the first.
     (:test)
     static function theMenuStepsEverySettingRound(logger as Test.Logger) as Boolean {
-        var menu = new SettingsMenu();
-        var options = Options.all();
-        for (var i = 0; i < options.size(); i++) {
-            var option = options[i];
-            var before = option.read();
-            for (var n = 1; n <= option.values.size(); n++) {
-                menu.step(option.key);
-                menu.refresh();
-                var now = (before + n) % option.values.size();
-                Test.assertEqualMessage(option.read(), now, option.key + " after " + n + " steps");
-                var item = menu.getItem(i);
-                Test.assertMessage(item != null && (item.getSubLabel() as String).equals(
-                    Application.loadResource(option.values[now]) as String), option.key + " shows its value");
+        var paws = Properties.getValue("secondsPaws");
+        // With the paws on, every setting has its row.
+        Properties.setValue("secondsPaws", true);
+        try {
+            var menu = new SettingsMenu();
+            var options = Options.all();
+            for (var i = 0; i < options.size(); i++) {
+                var option = options[i];
+                var before = option.read();
+                for (var n = 1; n <= option.values.size(); n++) {
+                    menu.step(option.key);
+                    menu.refresh();
+                    var now = (before + n) % option.values.size();
+                    Test.assertEqualMessage(option.read(), now, option.key + " after " + n + " steps");
+                    var at = menu.findItemById(option.key);
+                    var item = at >= 0 ? menu.getItem(at) : null;
+                    Test.assertMessage(item != null && (item.getSubLabel() as String).equals(
+                        Application.loadResource(option.values[now]) as String), option.key + " shows its value");
+                }
             }
+        } finally {
+            Properties.setValue("secondsPaws", paws as Boolean);
         }
         return true;
     }
