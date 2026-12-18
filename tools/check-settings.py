@@ -138,7 +138,7 @@ ok(table('LAPS') == [lids.get(t) for t in shown(values['lapBlink'])], "LAPS must
 names, codes = re.search(r'\n\|( Cream \|.*)\n\|[:|-]+\n\|(.*)\n', design).groups()
 palette = dict(zip((n.strip() for n in names.split('|')), (c.strip(' `') for c in codes.split('|'))))
 palette.pop('', None)
-ok([c.replace('0x', '#') for c in table('PALETTE')] == [palette.get(t) for t in shown(values['hourColour'])],
+ok([c.replace('0x', '#') for c in table('PALETTE')] == [palette.get(t) for t in shown(values['trailColour'])],
    f"PALETTE must be the colours the values say, as {DESIGN} has them")
 
 # The irises: Eyes loads one pair of bitmaps per value, which make-artwork.py draws from IRISES in
@@ -151,6 +151,18 @@ designed = {n: ', '.join(f"'{c}'" for c in re.findall(r'`(#\w+)`', rest))
             for n, rest in re.findall(r'\n  - (\w+)[^`]*(.*)', section('5.5 Iris'))}
 ok(drawn == designed and set(drawn) >= {left for left, _ in pairs},
    f"{ARTWORK}'s IRISES must be {DESIGN} §5.5's colours")
+
+# The time's colour: the first value is the eyes', the middle of the chosen iris's gradient, which
+# IRIS_MIDDLES holds in the irises' order; the second the light grey of DESIGN.md §4.
+middles = [stops.split(', ')[1].strip("'") for _, stops in
+           re.findall(r"\('(\w+)', \(('#\w+', '#\w+', '#\w+')\)\)", artwork)]
+grey = re.search(r'const TIME_GREY = (0x\w+);', code)
+designed_grey = re.search(r'light grey `(#\w+)`', section('4.3 Colour'))
+ok(shown(values['timeColour']) == ['Eyes', 'Light grey'], "timeColour's values must be Eyes, then Light grey")
+ok([c.replace('0x', '#') for c in table('IRIS_MIDDLES')] == middles and len(middles) == len(pairs),
+   f"IRIS_MIDDLES must be the middle colours of {ARTWORK}'s IRISES, in the irises' order")
+ok(grey is not None and designed_grey is not None and grey.group(1).replace('0x', '#') == designed_grey.group(1),
+   f"TIME_GREY must be {DESIGN} §4.3's light grey")
 
 
 def enum(name):

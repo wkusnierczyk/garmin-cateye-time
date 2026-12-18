@@ -3,9 +3,9 @@
 [![build](https://github.com/wkusnierczyk/garmin-cateye-time/actions/workflows/build.yml/badge.svg)](https://github.com/wkusnierczyk/garmin-cateye-time/actions/workflows/build.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-A Garmin Connect IQ watch face with a cat and no digits. The seconds are a trail of paw prints walking
-round the rim and fading behind the newest one, the hour and the minute are two coloured paws on that
-trail, and two cat eyes in the centre blink as the time changes.
+A Garmin Connect IQ watch face with a cat. The seconds are a trail of paw prints walking round the rim
+and fading behind the newest one, the time is written under the cat's nose, and two cat eyes in the
+centre blink as the time changes.
 
 > **Note**  
 > Cateye Time is part of a [collection of unconventional Garmin watch faces](https://github.com/wkusnierczyk/garmin-watch-faces), where it is tracked as [`wkusnierczyk/garmin-watch-faces#59`](https://github.com/wkusnierczyk/garmin-watch-faces/issues/59). It has been developed for fun, as a proof of concept, and as a learning experience.
@@ -28,11 +28,9 @@ trail, and two cat eyes in the centre blink as the time changes.
 
 ## The face
 
-There are no digits. Read it like an analog watch:
-
-* the **hour** is the large paw, red unless you change it, just inside the trail, which moves a step every 12 minutes;
-* the **minute** is the large paw, coral unless you change it, just outside it;
-* the **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
+* The **time** is under the nose, hours and minutes, `H:MM`: on 24 hours or 12, as the watch is set.
+  It is in the colour of the eyes unless you choose light grey.
+* The **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
   the oldest, a minute old, is gone.
 
 Short lines at the rim mark the hours, with a longer and wider one at 12.
@@ -40,9 +38,9 @@ Short lines at the rim mark the hours, with a longer and wider one at 12.
 The **eyes** blink with the time. The right one half closes as a minute begins, both as an hour
 begins, and both half close for a second now and then, as a sleepy cat's do.
 
-With the watch's always-on display set, only the hour and the minute paws stay on the screen between
-glances, dimmed behind a fine mesh that moves every minute, so that they do not mark the screen. This
-is a stand-in until always-on has a design of its own.
+With the watch's always-on display set, only the time stays on the screen between glances, dimmed
+behind a fine mesh that moves every minute, so that it does not mark the screen. This is a stand-in
+until always-on has a design of its own.
 
 ## Settings
 
@@ -52,10 +50,8 @@ On the watch, select steps a setting to its next value.
 | Setting | Values | Default |
 |:--|:--|:--|
 | Trail length | 15, 30, 45 or 60 s | 60 s |
-| Hour and minute | on the trail, inner ring | on the trail |
-| Hour colour | cream, red, coral, amber, rose, pink, mint, sky | red |
-| Minute colour | the same | coral |
-| Trail colour | the same | cream |
+| Time colour | eyes, light grey | eyes |
+| Trail colour | cream, red, coral, amber, rose, pink, mint, sky | cream |
 | Newest print | as the trail, or any of the same | as the trail |
 | Eye colour | amber, green, blue | green |
 | Eyes | sleepy, relaxed, alert, wide open | wide open |
@@ -65,8 +61,7 @@ On the watch, select steps a setting to its next value.
 | Hour ticks | on, off | on |
 | Nose | on, off | on |
 
-With *inner ring*, the hour and minute paws walk a ring of their own inside the trail, the minute the
-smaller of the two; the hour ticks stay at the rim, outside the trail.
+With *eyes*, the time takes the colour of the eyes, whichever you choose: amber, green or blue.
 
 ## Status
 
@@ -112,3 +107,8 @@ details are in [`docs/development.md`](docs/development.md).
 ## Licence
 
 [MIT](LICENSE).
+
+The time is set in [Fredoka](https://github.com/hafontia/Fredoka-One) Light, copyright 2016 The Fredoka
+Project Authors, under the [SIL Open Font License 1.1](fonts/OFL-Fredoka.txt); the typeface is in
+[`fonts/`](fonts/), and how the face's bitmap font is made from it is in
+[`docs/graphics.md`](docs/graphics.md#the-time).

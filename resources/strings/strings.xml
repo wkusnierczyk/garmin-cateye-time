@@ -5,9 +5,7 @@
     <!-- The settings' names and values, on the phone (settings/settings.xml) and on the watch
          (source/Options.mc). -->
     <string id="SettingTrailLength">Trail length</string>
-    <string id="SettingTimeMarks">Hour and minute</string>
-    <string id="SettingHourColour">Hour colour</string>
-    <string id="SettingMinuteColour">Minute colour</string>
+    <string id="SettingTimeColour">Time colour</string>
     <string id="SettingTrailColour">Trail colour</string>
     <string id="SettingLeaderColour">Newest print</string>
     <string id="SettingIrisColour">Eye colour</string>
@@ -21,8 +19,8 @@
     <string id="Seconds30">30 s</string>
     <string id="Seconds45">45 s</string>
     <string id="Seconds60">60 s</string>
-    <string id="MarksTrail">On the trail</string>
-    <string id="MarksRing">Inner ring</string>
+    <string id="TimeEyes">Eyes</string>
+    <string id="TimeGrey">Light grey</string>
     <string id="ColourCream">Cream</string>
     <string id="ColourRed">Red</string>
     <string id="ColourCoral">Coral</string>

@@ -1,0 +1,15 @@
+info face="Digits" size=28 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=35 base=28 scaleW=172 scaleH=36 pages=1 packed=0
+page id=0 file="Digits.png"
+chars count=11
+char id=48 x=0 y=0 width=17 height=35 xoffset=0 yoffset=0 xadvance=17 page=0 chnl=15
+char id=49 x=18 y=0 width=11 height=35 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
+char id=50 x=30 y=0 width=17 height=35 xoffset=0 yoffset=0 xadvance=17 page=0 chnl=15
+char id=51 x=48 y=0 width=17 height=35 xoffset=0 yoffset=0 xadvance=17 page=0 chnl=15
+char id=52 x=66 y=0 width=15 height=35 xoffset=0 yoffset=0 xadvance=15 page=0 chnl=15
+char id=53 x=82 y=0 width=15 height=35 xoffset=0 yoffset=0 xadvance=15 page=0 chnl=15
+char id=54 x=98 y=0 width=15 height=35 xoffset=0 yoffset=0 xadvance=15 page=0 chnl=15
+char id=55 x=114 y=0 width=16 height=35 xoffset=0 yoffset=0 xadvance=16 page=0 chnl=15
+char id=56 x=131 y=0 width=16 height=35 xoffset=0 yoffset=0 xadvance=16 page=0 chnl=15
+char id=57 x=148 y=0 width=15 height=35 xoffset=0 yoffset=0 xadvance=15 page=0 chnl=15
+char id=58 x=164 y=0 width=7 height=35 xoffset=0 yoffset=0 xadvance=7 page=0 chnl=15

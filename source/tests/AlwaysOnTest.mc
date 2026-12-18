@@ -12,9 +12,9 @@ class AlwaysOnTest {
         return (AlwaysOn.start(x, y, minute) + y) & 1;
     }
 
-    // Wherever the paw is, so that overlapping masks black out the same pixels.
+    // Wherever the mask is, so that overlapping masks black out the same pixels.
     (:test)
-    static function theBlackPixelsAreTheSameForEveryPaw(logger as Test.Logger) as Boolean {
+    static function theBlackPixelsAreTheSameWhereverTheMaskIs(logger as Test.Logger) as Boolean {
         for (var x = -3; x < 4; x++) {
             for (var y = -3; y < 4; y++) {
                 Test.assertEqual(black(x, y, 8), black(0, 0, 8));
@@ -33,16 +33,24 @@ class AlwaysOnTest {
         return true;
     }
 
-    // Wide enough for a paw's cell even when it starts a pixel late, with a pixel to spare on
-    // every side for a watch that puts glyphs one off.
+    // Wide enough for every time the face shows, on 24 hours or 12, and as high as its line,
+    // even when the mask starts a pixel late, with a pixel to spare on every side for a watch
+    // that puts glyphs one off.
     (:test)
-    static function theMaskCoversEveryPawsCell(logger as Test.Logger) as Boolean {
+    static function theMaskCoversEveryTime(logger as Test.Logger) as Boolean {
         var dc = (Graphics.createBufferedBitmap({ :width => 16, :height => 16 }).get()
             as Graphics.BufferedBitmap).getDc();
-        var mask = dc.getFontHeight(Glyphs.load(Rez.Fonts.Veil));
-        var paws = [Rez.Fonts.Hands, Rez.Fonts.RingHour, Rez.Fonts.RingMinute];
-        for (var i = 0; i < paws.size(); i++) {
-            Test.assert(mask >= dc.getFontHeight(Glyphs.load(paws[i])) + 4);
+        var veil = Glyphs.load(Rez.Fonts.Veil);
+        var digits = Glyphs.load(Rez.Fonts.Digits);
+        var wide = dc.getTextWidthInPixels("A", veil);
+        Test.assert(dc.getFontHeight(veil) >= dc.getFontHeight(digits) + 4);
+        for (var hour = 0; hour < 24; hour++) {
+            for (var minute = 0; minute < 60; minute++) {
+                for (var h24 = 0; h24 < 2; h24++) {
+                    var text = Clock.text(hour, minute, h24 == 1);
+                    Test.assertMessage(wide >= dc.getTextWidthInPixels(text, digits) + 4, text + " is covered");
+                }
+            }
         }
         return true;
     }

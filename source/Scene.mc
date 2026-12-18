@@ -11,7 +11,6 @@ class Glyphs {
     private var _font as Graphics.FontType;
     private var _xs as Array<Number>;
     private var _ys as Array<Number>;
-    private var _half as [Number, Number];
 
     // centres are fractions of the face's side, from its square's top left corner (Layout.frame).
     function initialize(font as ResourceId, dc as Graphics.Dc, centres as Array<[Float, Float]>) {
@@ -21,7 +20,6 @@ class Glyphs {
         // Every cell of a font is as wide as the next, and as high as the line.
         var width = dc.getTextWidthInPixels("A", _font);
         var height = dc.getFontHeight(_font);
-        _half = [width / 2, height / 2];
         _xs = new [centres.size()] as Array<Number>;
         _ys = new [centres.size()] as Array<Number>;
         for (var i = 0; i < centres.size(); i++) {
@@ -40,11 +38,6 @@ class Glyphs {
         return loaded as Graphics.FontType;
     }
 
-    // The middle of a place's cell.
-    function middle(place as Number) as [Number, Number] {
-        return [_xs[place] + _half[0], _ys[place] + _half[1]];
-    }
-
     function draw(dc as Graphics.Dc, place as Number, text as String) as Void {
         dc.drawText(_xs[place], _ys[place], _font, text, Graphics.TEXT_JUSTIFY_LEFT);
     }
@@ -59,12 +52,15 @@ class Scene {
     var settings as Settings;
     var eyes as Eyes;
     var prints as Glyphs;
-    var hours as Glyphs;
-    var minutes as Glyphs;
     var ticks as Glyphs;
     var nose as Glyphs;
-    // The always-on mask's font (AlwaysOn).
+    // The time's font, and the point its text is centred on (Layout.timeCentre).
+    var digits as Graphics.FontType;
+    var time as [Number, Number];
+    // The always-on mask's font (AlwaysOn), and the top left corner of its cell, centred on the
+    // time, before AlwaysOn.start moves it for the minute.
     var veil as Graphics.FontType;
+    var veilCorner as [Number, Number];
     // The trail's colours by age, the newest print's first.
     var shades as Array<Number>;
     // The character of each slot's glyph, which the fonts count on from '0'.
@@ -72,22 +68,15 @@ class Scene {
 
     function initialize(from as Settings, dc as Graphics.Dc) {
         settings = from;
-        var ring = from.ring;
         eyes = new Eyes(from.iris, from.openness, from.pupil);
 
         var steps = [] as Array<[Float, Float]>;
-        var hourPlaces = [] as Array<[Float, Float]>;
-        var minutePlaces = [] as Array<[Float, Float]>;
         slots = [] as Array<String>;
         for (var slot = 0; slot < Trail.SLOTS; slot++) {
-            steps.add(Layout.slotPoint(slot, Layout.printRadius(slot, ring)));
-            hourPlaces.add(Layout.slotPoint(slot, Layout.hourRadius(ring)));
-            minutePlaces.add(Layout.slotPoint(slot, Layout.minuteRadius(ring)));
+            steps.add(Layout.slotPoint(slot, Layout.printRadius(slot)));
             slots.add(('0'.toNumber() + slot).toChar().toString());
         }
         prints = new Glyphs(Rez.Fonts.Prints, dc, steps);
-        hours = new Glyphs(ring ? Rez.Fonts.RingHour : Rez.Fonts.Hands, dc, hourPlaces);
-        minutes = new Glyphs(ring ? Rez.Fonts.RingMinute : Rez.Fonts.Hands, dc, minutePlaces);
 
         var tickPlaces = [] as Array<[Float, Float]>;
         for (var slot = 0; slot < Trail.SLOTS; slot += 5) {
@@ -96,7 +85,13 @@ class Scene {
         ticks = new Glyphs(Rez.Fonts.Ticks, dc, tickPlaces);
         nose = new Glyphs(Rez.Fonts.Nose, dc, [[0.5, Layout.NOSE_Y]] as Array<[Float, Float]>);
 
+        digits = Glyphs.load(Rez.Fonts.Digits);
+        time = Layout.timeCentre(dc.getWidth(), dc.getHeight());
         veil = Glyphs.load(Rez.Fonts.Veil);
+        veilCorner = [
+            time[0] - dc.getTextWidthInPixels("A", veil) / 2,
+            time[1] - dc.getFontHeight(veil) / 2
+        ];
         shades = Trail.shades(from.trailColour, from.leaderColour, from.trail);
     }
 

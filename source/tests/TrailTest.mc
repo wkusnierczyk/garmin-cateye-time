@@ -16,16 +16,6 @@ class TrailTest {
     }
 
     (:test)
-    static function theHourPawMovesASlotEveryTwelveMinutes(logger as Test.Logger) as Boolean {
-        Test.assertEqual(Trail.hourSlot(0, 0), 0);
-        Test.assertEqual(Trail.hourSlot(12, 11), 0);
-        Test.assertEqual(Trail.hourSlot(12, 12), 1);
-        Test.assertEqual(Trail.hourSlot(15, 30), 17);
-        Test.assertEqual(Trail.hourSlot(23, 59), 59);
-        return true;
-    }
-
-    (:test)
     static function thePrintsFadeEvenlyToNothing(logger as Test.Logger) as Boolean {
         Test.assertEqual(Trail.opacity(0, 15), 1.0);
         Test.assertEqual(Trail.opacity(7, 15), 0.5);

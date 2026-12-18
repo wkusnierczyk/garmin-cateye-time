@@ -11,7 +11,7 @@ assignees: wkusnierczyk
 A clear and concise description of what the face does wrong.
 
 **Reproduce**
-The steps that lead to it, starting from the settings that matter (trail length, time marks, eyes, blinks).
+The steps that lead to it, starting from the settings that matter (trail length, time colour, eyes, blinks).
 
 **Expected**
 A clear and concise description of what you expected to happen.

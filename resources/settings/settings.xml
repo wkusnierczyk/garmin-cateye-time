@@ -11,34 +11,10 @@
             <listEntry value="3">@Strings.Seconds60</listEntry>
         </settingConfig>
     </setting>
-    <setting propertyKey="@Properties.timeMarks" title="@Strings.SettingTimeMarks">
+    <setting propertyKey="@Properties.timeColour" title="@Strings.SettingTimeColour">
         <settingConfig type="list">
-            <listEntry value="0">@Strings.MarksTrail</listEntry>
-            <listEntry value="1">@Strings.MarksRing</listEntry>
-        </settingConfig>
-    </setting>
-    <setting propertyKey="@Properties.hourColour" title="@Strings.SettingHourColour">
-        <settingConfig type="list">
-            <listEntry value="0">@Strings.ColourCream</listEntry>
-            <listEntry value="1">@Strings.ColourRed</listEntry>
-            <listEntry value="2">@Strings.ColourCoral</listEntry>
-            <listEntry value="3">@Strings.ColourAmber</listEntry>
-            <listEntry value="4">@Strings.ColourRose</listEntry>
-            <listEntry value="5">@Strings.ColourPink</listEntry>
-            <listEntry value="6">@Strings.ColourMint</listEntry>
-            <listEntry value="7">@Strings.ColourSky</listEntry>
-        </settingConfig>
-    </setting>
-    <setting propertyKey="@Properties.minuteColour" title="@Strings.SettingMinuteColour">
-        <settingConfig type="list">
-            <listEntry value="0">@Strings.ColourCream</listEntry>
-            <listEntry value="1">@Strings.ColourRed</listEntry>
-            <listEntry value="2">@Strings.ColourCoral</listEntry>
-            <listEntry value="3">@Strings.ColourAmber</listEntry>
-            <listEntry value="4">@Strings.ColourRose</listEntry>
-            <listEntry value="5">@Strings.ColourPink</listEntry>
-            <listEntry value="6">@Strings.ColourMint</listEntry>
-            <listEntry value="7">@Strings.ColourSky</listEntry>
+            <listEntry value="0">@Strings.TimeEyes</listEntry>
+            <listEntry value="1">@Strings.TimeGrey</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.trailColour" title="@Strings.SettingTrailColour">

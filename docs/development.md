@@ -23,7 +23,7 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 | `make run` | builds and loads it into the simulator |
 | `make test` | runs the unit tests in the simulator |
 | `make check` | the consistency checks, which need no SDK |
-| `make artwork` | draws the paws and the eyes again for every resolution ([`graphics.md`](graphics.md)) |
+| `make artwork` | draws the paw prints, the eyes and the time's digits again for every resolution ([`graphics.md`](graphics.md)) |
 | `make sideload` | builds for the watch connected over USB and copies it there; for the development build, also creates its log file there |
 | `make export EDITION=lite` | the signed store bundle, `export/CateyeTime-<version>.iq` (`EDITION=premium`: `CateyeTimePremium-<version>.iq`) |
 | `make check-store` | builds all three and checks that nothing of the development build is in a store build |
@@ -163,7 +163,7 @@ or when the watch said it was charging), and the least free memory
 in bytes. Connecting the cable stops the face, so the last lines are its stop. Pull `.TXT` and `.BAK`
 with `mtp-files` and `mtp-getfile <id> <name>`.
 
-Not measured: the parts of an awake update (the trail, the eyes, the paws) apart; the simulator's
+Not measured: the parts of an awake update (the trail, the eyes, the time) apart; the simulator's
 profiler (`monkeyc --profile`) splits them, in proportion though not in time on the watch.
 
 ## CI and releases

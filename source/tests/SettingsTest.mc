@@ -21,9 +21,8 @@ class SettingsTest {
     static function theDefaultsAreTheDesigns(logger as Test.Logger) as Boolean {
         var settings = new Settings(defaults());
         Test.assertEqual(settings.trail, 60);
-        Test.assertEqual(settings.ring, false);
-        Test.assertEqual(settings.hourColour, 0xFE0101);
-        Test.assertEqual(settings.minuteColour, 0xFF8F5F);
+        // The eyes' colour, and they are green.
+        Test.assertEqual(settings.timeColour, 0xA9CF3E);
         Test.assertEqual(settings.trailColour, 0xE9DCCB);
         Test.assertEqual(settings.leaderColour, 0xE9DCCB);
         Test.assertEqual(settings.iris, Eyes.GREEN);
@@ -54,10 +53,40 @@ class SettingsTest {
     (:test)
     static function theNewestPrintTakesTheTrailsColourUnlessGivenOne(logger as Test.Logger) as Boolean {
         var chosen = defaults();
-        chosen[4] = 7;
+        chosen[2] = 7;
         Test.assertEqual(new Settings(chosen).leaderColour, 0x9FD3E6);
-        chosen[5] = 2;
+        chosen[3] = 2;
         Test.assertEqual(new Settings(chosen).leaderColour, 0xFE0101);
+        return true;
+    }
+
+    // The middle of the chosen iris's gradient (§5.5), or the light grey whatever the eyes.
+    (:test)
+    static function theTimeTakesTheEyesColourUnlessLightGrey(logger as Test.Logger) as Boolean {
+        var chosen = defaults();
+        var middles = [0xF5B42E, 0xA9CF3E, 0x8EC9E8];
+        for (var iris = 0; iris < 3; iris++) {
+            chosen[4] = iris;
+            chosen[1] = 0;
+            Test.assertEqual(new Settings(chosen).timeColour, middles[iris]);
+            chosen[1] = 1;
+            Test.assertEqual(new Settings(chosen).timeColour, 0x9A8F84);
+        }
+        return true;
+    }
+
+    // An older build stored the paws' settings under keys this one no longer declares: no option
+    // reads them, and the settings still build.
+    (:test)
+    static function theSettingsOfOlderBuildsAreIgnored(logger as Test.Logger) as Boolean {
+        var gone = ["timeMarks", "hourColour", "minuteColour"];
+        var options = Options.all();
+        for (var i = 0; i < gone.size(); i++) {
+            for (var k = 0; k < options.size(); k++) {
+                Test.assert(!options[k].key.equals(gone[i]));
+            }
+        }
+        Settings.read();
         return true;
     }
 
