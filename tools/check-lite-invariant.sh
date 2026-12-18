@@ -29,8 +29,9 @@ set -eu
 # exactly as before. A new one outside premium/ or dev/ belongs on this list; a file no build
 # reads, such as the store texts in store/premium/, does not. (A (:dev) declaration in a
 # shared file is lite.jungle's exclusion, as for (:premium) below, and tools/check-dev-leak.py
-# checks the exclusion lists themselves.)
-PREMIUM_ONLY=(premium premium.jungle manifest-premium.xml dev dev.jungle manifest-dev.xml)
+# checks the exclusion lists themselves.) The capture build of make graphics, capture/ and
+# graphics.jungle (#17), is on the list too: Lite must not read it either.
+PREMIUM_ONLY=(premium premium.jungle manifest-premium.xml dev dev.jungle manifest-dev.xml capture graphics.jungle)
 
 cd "$(dirname "$0")/.."
 

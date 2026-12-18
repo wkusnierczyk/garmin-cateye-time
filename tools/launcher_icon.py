@@ -1,10 +1,17 @@
-"""The launcher icon's renderer: one of the face's eyes, wide open with the slit pupil, filling
-the icon, on black.
+"""The launcher icon's renderer, and the store cover's: one of the face's eyes, wide open with the
+slit pupil, filling the icon, on black.
 
 make icons hands render() to garmin-graphics-generator, which draws it at each size the products
 ask for. The shapes are the face's own, from tools/make-artwork.py, at the icon's proportions.
-Run as a script with "check", it compares every icon's pixels with what it draws, which the
-generator's own check does not (with the tolerance of make check-artwork). Needs the Pillow the Makefile names.
+The store cover, store/lite/graphics/CateyeTimeCover.png, is the same drawing at the 500 x 500
+the store asks for (#17); the generator knows nothing of it, so this writes it:
+
+  tools/launcher_icon.py cover   write the store cover, as make icons does
+  tools/launcher_icon.py check   compare every icon's pixels, and the cover's, with what this
+                                 draws (with the tolerance of make check-artwork), and the
+                                 cover's size and weight; the generator's own check does not
+
+Needs the Pillow the Makefile names.
 """
 import glob
 import importlib.util
@@ -28,6 +35,12 @@ IRIS = dict(artwork.IRISES)['Green']
 OPENNESS = dict(artwork.OPENNESS)['Wide']
 PUPIL = artwork.PUPIL_WIDTHS[-1]
 
+# The store cover: the size the developer dashboard asks for, and its limit on the file
+# (playbook, reference/graphics.md, *Store imagery*).
+COVER = os.path.join(ROOT, 'store', 'lite', 'graphics', 'CateyeTimeCover.png')
+COVER_SIZE = 500
+COVER_LIMIT = 300 * 1000
+
 
 def _corner(size, x, y, cell):
     return round(x * size - cell.width / 2), round(y * size - cell.height / 2)
@@ -47,19 +60,42 @@ def render(size):
     return icon
 
 
+def write_cover(path=COVER):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    render(COVER_SIZE).save(path, optimize=True)
+    print(f"  {COVER_SIZE}x{COVER_SIZE}  {os.path.relpath(path, ROOT)}  "
+          f"({os.path.getsize(path)} bytes, the store cover)")
+
+
 def check():
     icons = sorted(glob.glob(os.path.join(ROOT, 'resources-icon-*', 'drawables', 'launcher_icon.png')))
     wrong = [] if icons else ['resources-icon-*/: no icons']
-    for path in icons + [os.path.join(ROOT, 'resources', 'drawables', 'launcher_icon.png')]:
+    for path in icons + [os.path.join(ROOT, 'resources', 'drawables', 'launcher_icon.png'), COVER]:
+        if not os.path.exists(path):
+            wrong.append(f"{os.path.relpath(path, ROOT)} is missing")
+            continue
         with Image.open(path) as image:
-            if not artwork.alike(image.convert('RGB'), render(image.width)):
-                wrong.append(os.path.relpath(path, ROOT))
-    for name in wrong:
-        print(f"  FAIL  {name} must be what tools/launcher_icon.py draws; run make icons")
+            if image.width != image.height or not artwork.alike(image.convert('RGB'), render(image.width)):
+                wrong.append(f"{os.path.relpath(path, ROOT)} must be what tools/launcher_icon.py draws")
+    if os.path.exists(COVER):
+        with Image.open(COVER) as image:
+            if image.size != (COVER_SIZE, COVER_SIZE):
+                wrong.append(f"{os.path.relpath(COVER, ROOT)} is {image.width}x{image.height}, "
+                             f"not {COVER_SIZE}x{COVER_SIZE}")
+        if os.path.getsize(COVER) >= COVER_LIMIT:
+            wrong.append(f"{os.path.relpath(COVER, ROOT)} is {os.path.getsize(COVER)} bytes, "
+                         f"not under {COVER_LIMIT // 1000} KB")
+    for problem in wrong:
+        print(f"  FAIL  {problem}; run make icons")
     if not wrong:
-        print(f"  OK    {len(icons) + 1} icons are what tools/launcher_icon.py draws")
+        print(f"  OK    {len(icons) + 1} icons and the store cover are what tools/launcher_icon.py draws")
     return 1 if wrong else 0
 
 
 if __name__ == '__main__':
-    sys.exit(check() if sys.argv[1:] == ['check'] else __doc__)
+    if sys.argv[1:] == ['cover']:
+        write_cover()
+    elif sys.argv[1:] == ['check']:
+        sys.exit(check())
+    else:
+        sys.exit(__doc__)

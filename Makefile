@@ -189,7 +189,8 @@ EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite check-dev-leak \
         check-store test-sideload trial \
-        artwork check-artwork check-always-on check-settings icons check-icons check-icon-sizes check-release test-release \
+        artwork check-artwork check-always-on check-settings icons check-icons check-icon-sizes graphics preview \
+        check-release test-release \
         clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
@@ -464,7 +465,9 @@ check-artwork:
 
 # The launcher icons: garmin-graphics-generator's icons command, with tools/launcher_icon.py
 # as its renderer. Run through GRAPHICS_PYTHON, so that one Pillow draws and checks them. The
-# products come from manifest.xml, whose list Premium's repeats.
+# products come from manifest.xml, whose list Premium's repeats. The store cover,
+# store/lite/graphics/CateyeTimeCover.png, is the same drawing at 500 x 500; the command knows
+# nothing of it, so the renderer, run as a script, writes it, and checks it with the icons.
 GRAPHICS_TOOL_VERSION := 0.8.1
 ICONS_TOOL = "$(GRAPHICS_PYTHON)" -c 'import sys; from garmin_graphics_generator.cli import main; \
   sys.argv[0] = "garmin-graphics-generator"; sys.exit(main())'
@@ -478,14 +481,16 @@ define require_graphics_tool
   echo "make $@ needs garmin-graphics-generator $(GRAPHICS_TOOL_VERSION) or newer, installed for $(GRAPHICS_PYTHON)."; exit 1; }
 endef
 
-## Draw the launcher icons, and write their mapping and docs/graphics.md's table [GRAPHICS_PYTHON]
+## Draw the launcher icons and the store cover, and write their mapping and docs/graphics.md's table [GRAPHICS_PYTHON]
 icons:
 	$(require_pillow)
 	$(require_graphics_tool)
 	@echo "Drawing the launcher icons..."
 	@$(ICONS_TOOL) icons -R tools/launcher_icon.py $(ICONS_README)
+	@echo "Drawing the store cover..."
+	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py cover
 
-## Check the launcher icons, their mapping and docs/graphics.md's table [GRAPHICS_PYTHON]
+## Check the launcher icons, their mapping, docs/graphics.md's table and the store cover [GRAPHICS_PYTHON]
 check-icons:
 	$(require_pillow)
 	$(require_graphics_tool)
@@ -499,6 +504,36 @@ check-icons:
 check-icon-sizes:
 	@echo "Checking the launcher icons' sizes against the device definitions..."
 	@python3 tools/check-icon-sizes.py
+
+# The store and README images (#17), captured by garmin-graphics-generator: the Connect IQ
+# simulator in a container, CI's tester image, under Xvfb, so no desktop simulator and no SDK
+# here. tools/make-graphics.py holds the inventory, the moments and settings each image shows;
+# each is a build of its own through graphics.jungle, which freezes the clock (capture/), and the
+# face draws it with its own code. The tester image is a private package: docker login ghcr.io
+# first. It is amd64 only, so an arm64 machine runs it emulated, a minute or so a frame.
+#
+# Writes store/lite/graphics/: CateyeTimeCapture.png, the raw screen; CateyeTime1.png to 4.png,
+# the gallery and the README's, 200 px wide; and CateyeTimeHero-draft.png with its 900 x 450
+# banner. Never CateyeTimeHero.png, the name a published hero takes. Run it again whenever what
+# the face draws changes: nothing reports the images stale.
+## The container platform for graphics and preview; the tester image is amd64 only
+PLATFORM ?= linux/amd64
+## Capture the store gallery and a draft hero into store/lite/graphics [PLATFORM GRAPHICS_PYTHON]
+graphics:
+	$(require_pillow)
+	$(require_graphics_tool)
+	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py $(if $(PLATFORM),--platform $(PLATFORM),)
+
+# The same frames at full size, on a labelled contact sheet, for review. Writes nothing outside
+# PREVIEW_DIR, under the gitignored .dev/.
+PREVIEW_DIR := .dev/scratchpad/preview
+## Capture the gallery's frames onto a contact sheet in .dev/scratchpad/preview [DEVICE PLATFORM GRAPHICS_PYTHON]
+preview:
+	$(require_pillow)
+	$(require_graphics_tool)
+	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py --preview $(PREVIEW_DIR) -d $(DEVICE) \
+	  $(if $(PLATFORM),--platform $(PLATFORM),)
+	@echo "Contact sheet: $(PREVIEW_DIR)/contact-sheet.png"
 
 ## Remove build output
 clean:

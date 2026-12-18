@@ -3,6 +3,8 @@
 [![build](https://github.com/wkusnierczyk/garmin-cateye-time/actions/workflows/build.yml/badge.svg)](https://github.com/wkusnierczyk/garmin-cateye-time/actions/workflows/build.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+![Cateye Time on four watches](store/lite/graphics/CateyeTimeHero-small.png)
+
 A Garmin Connect IQ watch face with a cat. The seconds are a trail of paw prints walking round the rim
 and fading behind the newest one, the time is written under the cat's nose, and two cat eyes in the
 centre blink as the time changes.
@@ -28,6 +30,8 @@ centre blink as the time changes.
 
 ## The face
 
+<img src="store/lite/graphics/CateyeTime1.png" align="right" width="200" alt="Cateye Time at 10:08, as it comes: green eyes, wide open, and a cream trail of paw prints round the rim">
+
 * The **time** is under the nose, hours and minutes, `H:MM`: on 24 hours or 12, as the watch is set.
   It is in the colour of the eyes unless you choose light grey.
 * The **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
@@ -38,6 +42,8 @@ Short lines at the rim mark the hours, with a longer and wider one at 12.
 
 The **eyes** blink with the time. The right one half closes as a minute begins, both as an hour
 begins, and both half close for a second now and then, as a sleepy cat's do.
+
+<img src="store/lite/graphics/CateyeTime4.png" align="right" width="200" alt="Cateye Time in always-on at 10:08: the hour over the minutes, the cat's eyes between them">
 
 With the watch's always-on display set, the time stays on the screen between glances, large and
 stacked: the hour over the minutes, always two digits (`09`, and `01` to `12` on 12 hours), and between
@@ -73,6 +79,13 @@ With *Seconds paws* off, the trail's settings (*Trail length*, *Trail colour*, *
 the watch's menu, and come back when the paws are on again. The phone's list keeps them; there they
 do nothing until the paws are on.
 
+<p>
+<img src="store/lite/graphics/CateyeTime2.png" width="200" alt="Cateye Time with amber eyes, alert, with slit pupils, and a coral trail whose newest print is amber">
+<img src="store/lite/graphics/CateyeTime3.png" width="200" alt="Cateye Time with blue eyes and wide pupils, a sky trail, and the time in light grey">
+</p>
+
+The store and README images are generated: [`docs/graphics.md`](docs/graphics.md#store-and-readme-images).
+
 ## Status
 
 In development towards 0.1.0, the first release. Not in the Connect IQ store yet. What changes between
@@ -80,10 +93,10 @@ releases is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Editions
 
-Cateye Time is laid out as two store apps built from one source tree: **Cateye Time**, Lite, the free
-edition, and **Cateye Time Premium**, the paid one. The first release, 0.1.0, is published as Lite
-alone; Premium is built but not released for now. What it would add is not decided yet (today the
-two differ in their names alone). A third build, **Cateye Time Dev**, is for development only: it
+**Cateye Time** is free, with every setting. The repository is laid out for two store apps built from
+one source tree, Lite and **Cateye Time Premium**, the paid one; a Premium edition will be split off
+only if new functionality calls for one, and until then it is built but not released (today the two
+differ in their names alone). A third build, **Cateye Time Dev**, is for development only: it
 switches between the two and measures the face on the watch
 ([`docs/development.md`](docs/development.md#the-development-build)).
 

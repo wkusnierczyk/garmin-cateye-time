@@ -1,7 +1,6 @@
 using Toybox.Graphics;
 using Toybox.Math;
 using Toybox.System;
-using Toybox.Time;
 using Toybox.WatchUi;
 
 import Toybox.Lang;
@@ -50,14 +49,12 @@ class Face extends WatchUi.WatchFace {
             scene = new Scene(Settings.read(), dc);
             _scene = scene;
         }
-        var clock = System.getClockTime();
-        // The display's own mode, not the callbacks alone: always-on updates can come before
-        // onEnterSleep, and a woken scene drawn then has the burn-in protector shut the screen
-        // off (wkusnierczyk/garmin-matrix-time#191).
-        if (_asleep || (mode != null && mode != System.DISPLAY_MODE_HIGH_POWER)) {
+        // Through Now, which the capture build answers from a frozen moment (#17).
+        var clock = Now.clockTime();
+        if (Now.alwaysOn(_asleep, mode)) {
             drawAlwaysOn(dc, scene, clock);
         } else {
-            drawWoken(dc, scene, clock, Time.now().value());
+            drawWoken(dc, scene, clock, Now.seconds());
         }
     }
 

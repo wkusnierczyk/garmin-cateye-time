@@ -117,9 +117,12 @@ def exclusions(text):
     return out
 
 
-# What each build leaves out, exactly, on every line of its jungle.
+# What each build leaves out, exactly, on every line of its jungle. graphics.jungle is the
+# capture build of make graphics (#17), layered before Lite's: it excludes the face's live clock,
+# for capture/'s frozen one, and is never shipped.
 EXCLUSIONS = {'lite.jungle': {'premium', 'dev'}, 'premium.jungle': {'lite', 'dev'},
-              'dev.jungle': {'lite', 'premium', 'store'}, 'monkey.jungle': set()}
+              'dev.jungle': {'lite', 'premium', 'store'}, 'monkey.jungle': set(),
+              'graphics.jungle': {'live'}}
 # The folders of the builds that are never released, which no store build may name.
 PRIVATE = ('dev',)
 
@@ -141,7 +144,7 @@ def check_jungles():
         for qualifier, got in lines:
             check(got == want, f'{name}: {qualifier}.excludeAnnotations must exclude exactly {sorted(want)}'
                   + ('' if got == want else f', not {sorted(got)}'))
-    for name in ('monkey.jungle', *STORE):
+    for name in ('monkey.jungle', 'graphics.jungle', *STORE):
         code = '\n'.join(line.split('#', 1)[0] for line in open(name).read().splitlines())
         values = [p for line in code.splitlines() if re.match(r'\s*[\w.-]+\.(source|resource)Path\s*=', line)
                   for p in line.split('=', 1)[1].split(';')]

@@ -1,0 +1,13 @@
+# The capture build for make graphics and make preview, and nothing else (#17), as Climber Time's.
+#
+# Layered over monkey.jungle, and before the edition's jungle, which is always last:
+#
+#   monkeyc -f "monkey.jungle;graphics.jungle;lite.jungle" ...
+#
+# This adds capture/, whose Now.mc answers the clock and the display mode from the moment in
+# capture/Frame.mc, and excludes source/Now.mc's (:live) definitions of the same functions.
+# Fail-closed both ways: without the exclusion, or with capture/ on another build's path, the build
+# stops on a redefinition rather than compiling the frozen clock.
+base.sourcePath = $(base.sourcePath);capture
+# Added to, not replaced: the edition jungle's exclusions still hold.
+base.excludeAnnotations = $(base.excludeAnnotations);live
