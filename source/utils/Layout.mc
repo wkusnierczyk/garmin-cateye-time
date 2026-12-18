@@ -18,8 +18,9 @@ module Layout {
     // The inner ring layout (§4.3): the trail's radius, and the hour and minute paws'.
     const RING_TRACK = 0.44712;
     const RING = 0.38942;
-    // The hour ticks' middle, between the minute paws and the rim on either layout (§3.1, §4.3).
-    const TICKS = 0.48918;
+    // The hour ticks' middle, and the longer one's at 12 o'clock: both end at the rim (§3.1, §4.3).
+    const TICKS = 0.48558;
+    const TICK_TOP = 0.48197;
 
     // The eyes' centres: how far from the middle, and how far down (§5.2).
     const EYE_X = 0.21875;

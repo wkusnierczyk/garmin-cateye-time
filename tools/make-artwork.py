@@ -13,7 +13,7 @@ For each resolution, resources-<shape>-<W>x<H>/ (Connect IQ's device family) get
   fonts/RingHour      the hour paw of the inner ring, 1.25 x, without the gait (§4.3)
   fonts/RingMinute    the minute paw of the inner ring, 0.9 x
   fonts/Ticks         the 12 hour ticks, short radial lines already turned, the one at
-                      12 o'clock wider (§3.1)
+                      12 o'clock longer and wider (§3.1)
   fonts/Nose          the nose (§5.6)
   fonts/Lids<How>     per openness (§5.3): everything outside the eye, to be drawn in black
                       over the iris, for the left and the right eye, open, half shut and shut
@@ -69,9 +69,10 @@ PRINT = 0.03846       # a seconds print (16 px of 416)
 HANDS = 1.5           # the hour and minute paws on the trail, in prints
 RING_HOUR = 1.25      # ... and on the inner ring
 RING_MINUTE = 0.9
-TICK_LENGTH = 0.01442  # an hour tick, along the radius (6 px)
-TICK_WIDTH = 0.00601   # ... and across it (2.5 px)
-TICK_TOP = 0.00962     # the one at 12 o'clock, across (4 px)
+TICK_LENGTH = 0.02163      # an hour tick, along the radius (9 px)
+TICK_WIDTH = 0.00841       # ... and across it (3.5 px)
+TICK_TOP_LENGTH = 0.02885  # the one at 12 o'clock, along (12 px)
+TICK_TOP = 0.01322         # ... and across (5.5 px)
 VEIL_MARGIN = 2       # pixels the always-on mask reaches past a paw's cell
 UNIT = 0.0024038      # one unit of the boxes the eyes and the nose are drawn in (1 px)
 
@@ -211,11 +212,11 @@ def gait(slot):
 
 
 def tick(side, hour):
-    """An hour's tick: a short line along the radius, turned to its hour; its cell holds the
-    widest whichever way it points."""
-    length, top = side * TICK_LENGTH, side * TICK_TOP
-    cell = Cell(*[2 * math.ceil(math.hypot(length, top) / 2 + 0.5)] * 2)
-    width = top if hour == 0 else side * TICK_WIDTH
+    """An hour's tick: a short line along the radius, turned to its hour, centred in its cell;
+    the cell holds the one at 12 o'clock, the longest and widest."""
+    cell = Cell(*[2 * math.ceil(math.hypot(side * TICK_TOP_LENGTH, side * TICK_TOP) / 2 + 0.5)] * 2)
+    length = side * (TICK_TOP_LENGTH if hour == 0 else TICK_LENGTH)
+    width = side * (TICK_TOP if hour == 0 else TICK_WIDTH)
     line = [(-width / 2, -length / 2), (width / 2, -length / 2), (width / 2, length / 2), (-width / 2, length / 2)]
     cell.fill(turned(line, hour * 30, 1))
     return cell.coverage()

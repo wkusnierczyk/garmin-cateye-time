@@ -35,7 +35,7 @@ There are no digits. Read it like an analog watch:
 * the **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
   the oldest, a minute old, is gone.
 
-Short lines at the rim mark the hours, with a wider one at 12.
+Short lines at the rim mark the hours, with a longer and wider one at 12.
 
 The **eyes** blink with the time. The right one half closes as a minute begins, both as an hour
 begins, and both half close for a second now and then, as a sleepy cat's do.
