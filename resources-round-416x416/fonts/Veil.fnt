@@ -1,5 +1,5 @@
-info face="Veil" size=55 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
-common lineHeight=55 base=55 scaleW=119 scaleH=56 pages=1 packed=0
+info face="Veil" size=301 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=301 base=301 scaleW=175 scaleH=302 pages=1 packed=0
 page id=0 file="Veil.png"
 chars count=1
-char id=65 x=0 y=0 width=118 height=55 xoffset=0 yoffset=0 xadvance=118 page=0 chnl=15
+char id=65 x=0 y=0 width=174 height=301 xoffset=0 yoffset=0 xadvance=174 page=0 chnl=15

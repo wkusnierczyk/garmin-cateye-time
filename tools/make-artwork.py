@@ -16,8 +16,13 @@ For each resolution, resources-<shape>-<W>x<H>/ (Connect IQ's device family) get
   fonts/Nose          the nose (§5.6)
   fonts/Lids<How>     per openness (§5.3): everything outside the eye, to be drawn in black
                       over the iris, for the left and the right eye, open, half shut and shut
+  fonts/AlwaysOnDigits  the always-on time's digits (§10): Fredoka Medium, 145 points at 416 px,
+                      each centred in a cell as wide as the widest digit, the line cropped to
+                      the digits' ink
+  fonts/AlwaysOnEyes  the always-on colon (§10): the pair of eyes, filled (A), and their slit
+                      pupils (B), as wide as the ink of "00", with the rows' gap above and below
   fonts/Veil          the always-on mask: every other pixel, as a checkerboard, over a little
-                      more than the widest time Digits can show (§10)
+                      more than the always-on block, its two rows and the eyes (§10)
   fonts/Pupils        the four pupils (§5.4), for the left and the right eye
   fonts/fonts.xml
   drawables/Iris<Colour><Side>.png, irises.xml    the irises (§5.5)
@@ -30,7 +35,8 @@ A shape's own outline stays in the box the design draws it in.
 
 Every cell of a font is as wide and as high as the next, with the shape's centre at the cell's
 centre, so the face reads the cell's size from the font and centres it where it wants it. Digits
-alone is a typeface's: each glyph as wide as its own advance, on the typeface's baseline.
+and AlwaysOnDigits are a typeface's: in Digits each glyph as wide as its own advance, on the
+typeface's baseline; in AlwaysOnDigits each as wide as the widest, and the line its ink alone.
 
 Usage:
   tools/make-artwork.py            write the artwork
@@ -81,7 +87,7 @@ TICK_LENGTH = 0.02163      # an hour tick, along the radius (9 px)
 TICK_WIDTH = 0.00841       # ... and across it (3.5 px)
 TICK_TOP_LENGTH = 0.02885  # the one at 12 o'clock, along (12 px)
 TICK_TOP = 0.01322         # ... and across (5.5 px)
-VEIL_MARGIN = 2       # pixels the always-on mask reaches past the time's box
+VEIL_MARGIN = 2       # pixels the always-on mask reaches past the always-on block
 UNIT = 0.0024038      # one unit of the boxes the eyes and the nose are drawn in (1 px)
 
 # ------------------------------------------------------------------ the paw, in a 24 x 24 box
@@ -139,6 +145,18 @@ TYPEFACE_AXES = (300, 100)    # wght, wdth
 TIME_POINTS = 42
 TIME_REFERENCE = 416
 TIME_GLYPHS = '0123456789:'
+
+# ------------------------------------------------------------------ the always-on time (§10)
+# The hour over the minutes, two digits each, and between them, in place of a colon, the face's
+# two eyes, mirrored as awake, wide open, with the slit pupil (the owner's pick X, 18 December
+# 2026, issue #44).
+ALWAYS_ON_POINTS = 145        # at TIME_REFERENCE, in proportion elsewhere: 105 px of ink at 416
+ALWAYS_ON_WEIGHT = 500        # Fredoka Medium
+ALWAYS_ON_DIGITS = '0123456789'
+ALWAYS_ON_ROW_GAP = 0.2       # between a row's ink and the eyes', of the digits' ink height
+ALWAYS_ON_EYE_GAP = 0.61      # between the two eyes, of an eye's width, as on the face
+ALWAYS_ON_PUPIL = 2           # the slit, of PUPIL_WIDTHS
+INK = 128                     # the coverage from which a pixel counts as the glyph's visible edge
 
 
 # ------------------------------------------------------------------ outlines
@@ -247,16 +265,16 @@ def time_points(side):
     return math.floor(side * TIME_POINTS / TIME_REFERENCE + 0.5)
 
 
-def typeface(points):
-    """Fredoka Light at `points` x SUPERSAMPLE, laid out glyph by glyph (no kerning, no shaping,
-    whichever libraries Pillow finds)."""
+def typeface(points, weight=TYPEFACE_AXES[0]):
+    """Fredoka at `points` x SUPERSAMPLE, Light unless another weight is named, laid out glyph by
+    glyph (no kerning, no shaping, whichever libraries Pillow finds)."""
     with open(TYPEFACE, 'rb') as source:
         found = hashlib.sha256(source.read()).hexdigest()
     if found != TYPEFACE_SHA256:
         sys.exit(f"{os.path.relpath(TYPEFACE, ROOT)} is not the typeface the digits are drawn from:"
                  f" its SHA-256 is {found}, not {TYPEFACE_SHA256}")
     face = ImageFont.truetype(TYPEFACE, points * SUPERSAMPLE, layout_engine=ImageFont.Layout.BASIC)
-    face.set_variation_by_axes(list(TYPEFACE_AXES))
+    face.set_variation_by_axes([weight] + list(TYPEFACE_AXES[1:]))
     return face
 
 
@@ -264,13 +282,17 @@ def digits(side):
     """The time's glyphs, each (coverage, xoffset, xadvance), and the font's line height and
     baseline: the typeface's ascent and descent, rounded up. A glyph's cell is its advance, rounded,
     on the baseline; it reaches further only where the glyph's ink does."""
-    points = time_points(side)
-    face = typeface(points)
+    return lettering(time_points(side), TYPEFACE_AXES[0], TIME_GLYPHS)
+
+
+def lettering(points, weight, chars):
+    """Glyphs of the typeface at a size and weight, as digits has them."""
+    face = typeface(points, weight)
     ascent, descent = (math.ceil(m / SUPERSAMPLE) for m in face.getmetrics())
     height = ascent + descent
     pad = points    # room for ink outside the advance, which the cell then takes in
     glyphs = []
-    for char in TIME_GLYPHS:
+    for char in chars:
         advance = math.floor(face.getlength(char) / SUPERSAMPLE + 0.5)
         big = Image.new('L', ((advance + 2 * pad) * SUPERSAMPLE, height * SUPERSAMPLE), 0)
         ImageDraw.Draw(big).text((pad * SUPERSAMPLE, ascent * SUPERSAMPLE), char, font=face, fill=255, anchor='ls')
@@ -282,19 +304,68 @@ def digits(side):
     return glyphs, height, ascent
 
 
-def widest_time(glyphs):
-    """The widest H:MM the face shows, by the glyphs' advances: an hour of 0 to 23 or 1 to 12."""
-    advance = dict(zip(TIME_GLYPHS, (a for _, _, a in glyphs)))
-    width = lambda text: sum(advance[c] for c in text)
-    return max(width(f'{h}:{m:02d}') for h in range(24) for m in range(60))
-
-
 def veil(width, height):
     """Every other pixel, the top left one among them, over a box and VEIL_MARGIN about it."""
     width, height = width + 2 * VEIL_MARGIN, height + 2 * VEIL_MARGIN
     cell = Image.new('L', (width, height), 0)
     cell.putdata([255 if (x + y) % 2 == 0 else 0 for y in range(height) for x in range(width)])
     return cell
+
+
+def always_on_points(side):
+    return math.floor(side * ALWAYS_ON_POINTS / TIME_REFERENCE + 0.5)
+
+
+def always_on(side):
+    """The always-on block (§10): the digits' glyphs (coverage, xoffset, xadvance), their line's
+    baseline, the eyes' two cells, filled and pupils, and the veil's cell.
+
+    The block is laid out about the screen's middle, x = 0 here: a row of two digits from -cell to
+    cell, each digit centred in its cell by its xoffset, and the eyes' cell from -half to half. The
+    digits' line is cropped to their ink, so it is as high as the ink; the eyes' cell is their ink,
+    with the rows' gap above and below it. The watch reads the whole layout off the fonts' sizes."""
+    glyphs, _, ascent = lettering(always_on_points(side), ALWAYS_ON_WEIGHT, ALWAYS_ON_DIGITS)
+    cell = max(advance for _, _, advance in glyphs)
+    boxes = [image.getbbox() for image, _, _ in glyphs]
+    top, bottom = min(b[1] for b in boxes), max(b[3] for b in boxes)
+    glyphs = [(image.crop((0, top, image.width, bottom)), xoffset + (cell - advance) // 2, cell)
+              for image, xoffset, advance in glyphs]
+    ink = bottom - top
+    gap = math.floor(ink * ALWAYS_ON_ROW_GAP + 0.5)
+
+    # The pair's outer edges on the visible edges of "00", and the face's gap between the eyes.
+    zero, xoffset, _ = glyphs[ALWAYS_ON_DIGITS.index('0')]
+    edge = zero.point(lambda v: 255 if v >= INK else 0).getbbox()
+    left, right = -cell + xoffset + edge[0], xoffset + edge[2]
+    width = (right - left) / (2 + ALWAYS_ON_EYE_GAP)
+    across = [x for x, _ in outline(EYE)]
+    scale = width / ((max(across) - min(across)) * UNIT * EYE_SIZE)
+    opening = max(o for _, o in OPENNESS)
+    middle, apart = (left + right) / 2, width * (1 + ALWAYS_ON_EYE_GAP) / 2
+    reach = 2 * math.ceil(right - left)
+    eyes = []
+    for shape in (eye_points(scale, [(x, y * opening) for x, y in outline(EYE)]),
+                  eye_points(scale, outline(lens(PUPIL_WIDTHS[ALWAYS_ON_PUPIL])))):
+        pair = Cell(reach, reach)
+        # The right eye as the face has it, and the left its mirror.
+        pair.fill([(middle + apart + x, y) for x, y in shape])
+        pair.fill([(middle - apart - x, y) for x, y in shape])
+        eyes.append(pair.coverage())
+    box = eyes[0].getbbox()
+    half = max(reach // 2 - box[0], box[2] - reach // 2)
+    box = (reach // 2 - half, box[1], reach // 2 + half, box[3])
+    cells = []
+    for image in eyes:
+        padded = Image.new('L', (2 * half, box[3] - box[1] + 2 * gap), 0)
+        padded.paste(image.crop(box), (0, gap))
+        cells.append(padded)
+
+    # The veil, centred on the block as the eyes' cell is: over the rows' cells and their ink,
+    # wherever it reaches, and the eyes'.
+    lefts = [xoffset + image.getbbox()[0] for image, xoffset, _ in glyphs]
+    rights = [xoffset + image.getbbox()[2] for image, xoffset, _ in glyphs]
+    wide = max(cell, cell - min(lefts), max(rights), half)
+    return glyphs, ascent - top, cells, veil(2 * wide, 2 * ink + cells[0].height)
 
 
 def nose(side):
@@ -451,7 +522,11 @@ def artwork(side):
     files.update(font('Ticks', ord('A'), [tick(side, h) for h in range(12)]))
     glyphs, height, base = digits(side)
     files.update(typeset('Digits', [(ord(c), *g) for c, g in zip(TIME_GLYPHS, glyphs)], time_points(side), height, base))
-    files.update(font('Veil', ord('A'), [veil(widest_time(glyphs), height)]))
+    numbers, base, eyes, mask = always_on(side)
+    files.update(typeset('AlwaysOnDigits', [(ord(c), *g) for c, g in zip(ALWAYS_ON_DIGITS, numbers)],
+                         always_on_points(side), numbers[0][0].height, base))
+    files.update(font('AlwaysOnEyes', ord('A'), eyes))
+    files.update(font('Veil', ord('A'), [mask]))
     files.update(font('Nose', ord('A'), [nose(side)]))
     for name, opening in OPENNESS:
         files.update(font(f'Lids{name}', ord('A'),

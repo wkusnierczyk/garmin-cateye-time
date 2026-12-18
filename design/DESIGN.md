@@ -257,7 +257,7 @@ All are still on the canvas.
 |:--|:--|:--|
 | A. Full lap trail | §3 trail with large centred digits HH:MM (Fredoka) and the date | trail kept; digits replaced by paws, which digits replaced in turn (§4) |
 | B. Walking cat | the same face with a 15 s trail | merged into A as the trail-length setting |
-| C. Always-on | dimmed digits and one paw marking the minute | skipped for now (§10) |
+| C. Always-on | dimmed digits and one paw marking the minute | superseded by the stacked time with the eyes as its colon (§10) |
 | D. Paw cutout time | two large paw prints in the centre, hours and minutes in black on their main pads | set aside for the eyes |
 | E. Cat eyes time | two almond eyes with hours and minutes in black inside them | superseded by F's eye shape |
 | F, time at the mouth | digits below the nose, where the mouth would be | dropped in favour of paws on the trail; the digits came back there (§4) |
@@ -282,15 +282,22 @@ What was proposed before the build:
 
 ## 10. Always-on mode
 
-Not designed. 0.1.0 keeps a minimal stand-in: the time alone, behind a one-pixel mesh that swaps every minute; the real design comes later (owner, 17 December 2026), issue #25.
+The time stacked, with the cat's eyes as its colon: the owner's pick X from three rounds of mock-ups (18 December 2026, issue #44), in place of the stand-in that showed the awake `H:MM` behind the mesh (issue #4; the digits since issue #38). Issue #25, the always-on screen's design, stays open for anything beyond it.
 
-Until it is, the build draws the least that tells the time (issue #4; the digits since issue #38): the time's digits alone, at their place and in their colour as awake (§4), behind a one-pixel black checkerboard that swaps every minute, over a box a little larger than the widest time. No pixel is then lit for more than a minute at a time, half of the digits' pixels are lit at any time, and well under 1 % of the screen is lit (the digits' ink is about 1,100 of the 416 px screen's 173,000 pixels, 0.6 %, and half of it is shown). While the display is off (the watch's sleep mode), nothing is drawn. Until 18 December 2026 the stand-in was the hour and minute paws behind the same mesh.
+- **The rows.** The hour over the minutes, each two digits: the hour zero-padded on 24 hours and on 12 (`00` to `23`, `01` to `12`). Fredoka Medium (weight 500 of the typeface of §4), light grey `#A8A8A8`, 145 points on the 416 px face, its digits' ink 105 px high, and in proportion to the face's side elsewhere (98 points at 280 px, 158 at 454, 162 at 466, 107 and 150 on the rectangles' 308 and 430 px faces, §2). Every digit is centred in a cell as wide as the widest, so the block never moves: not when a digit changes, not when the hour gains a digit.
+- **The eyes, in place of the colon.** The face's eye (§5.1), wide open, mirrored as awake, filled in the eyes' colour as the awake face uses it for the time (the middle of the chosen iris's gradient, §4.3), with the slit pupil (§5.4, the medium slit) in black over each. The pair spans the visible ink of `00`, its outer edges on the zeros', with the face's own spacing between the eyes: the gap is 0.61 of an eye's width. At 416 px each eye is 60 × 43 px and its pupil 8 × 27 px (of coverage half or more).
+- **The block.** The rows sit 0.2 of the digits' ink height above and below the eyes; the whole block is centred on the screen (on a rectangular one too, where it is drawn at the face's side, §2).
+- **Burn-in.** A one-pixel black checkerboard covers the block, the rows' cells and the eyes, and 2 px beyond on every side (174 × 301 px at 416), and swaps its black and clear pixels every minute, 59 to 00 included. No pixel is lit for more than a minute, and at most 7.96 % of the 416 px screen is lit in any minute of a day (8.30 % at 280, the most of any screen; Garmin's guideline is 10 %). `make check` simulates a day on every resolution and fails above 10 % or on a pixel lit two minutes running (`tools/check-always-on.py`).
+- Redrawn once a minute, as the watch asks; no seconds, no blinks. While the display is off (the watch's sleep mode), nothing is drawn.
 
-Constraints to respect when it is:
+**Drawing it.** `tools/make-artwork.py` draws, per resolution, `AlwaysOnDigits` (the digits, each centred in the widest's cell, the line cropped to their ink), `AlwaysOnEyes` (the pair filled, and the pair's pupils, in one cell holding the rows' gaps above and below) and `Veil` (the checkerboard over the block). The watch reads the layout off the fonts' sizes (`source/AlwaysOnScene.mc`) and loads them at the first always-on update, once per scene.
 
-- Redraw once a minute: no seconds trail, no blinks.
-- AMOLED always-on limits: a small share of pixels lit (about 10 %) and no pixel lit for too long (burn-in). The eyes' large lit areas will not pass as they are.
-- Canvas variant C is an early sketch (dim digits, one paw at the minute); it predates the digit-free direction.
+| Variants mocked (issue #44) | Digits | Eyes | Most lit in a day, 416 px |
+|:--|:--|:--|--:|
+| A to J, round 1 | `H:MM`, Light or Medium, 70 to 110 px of ink, grey or green | none, or the awake eyes' outline | 1.89 to 7.57 % |
+| K to S, round 2 | stacked, Medium or Light, 90 or 120 px | as large as a colon's dots, filled or slit | 5.18 to 9.14 % |
+| T to Y, round 3 | stacked, the hour padded, Medium 90, 105 or 120 px, grey or white | as wide as the time, filled or slit | 6.03 to 10.61 % |
+| **X**, the pick | Medium, 105 px, grey | slit pupil | 7.96 % (mock and built) |
 
 ## 11. User settings
 
@@ -330,7 +337,7 @@ Lite and Premium split: to be decided (playbook, `premium.md`). 0.1.0 ships Lite
 | Wandering as a setting or a separate face | Decided: a setting | §7, #8 (owner, 17 December 2026) |
 | Eye placement as settings or fixed | Proposed fixed | §5.2 |
 | Date | Planned for 0.2.0 | not in 0.1.0; no place reserved yet; #24 (owner, 17 December 2026) |
-| Always-on face | Open, later | the stand-in ships in 0.1.0; §10, #25 (owner, 17 December 2026) |
+| Always-on face | Decided: the time stacked, the eyes as its colon | §10, #44 (owner, 18 December 2026); #25 open for anything beyond it |
 | Other devices and display policy | Partly decided | AMOLED, round and rectangular, without the Instinct Crossover (§2); MIP open (issue #22) |
 | Faint trail end in daylight | Accepted for now | §3.3 |
 | Hour ticks | Decided: short radial lines, 9 px long and 3.5 px wide, longer and wider at 12 | §3.1, #29 (owner, 18 December 2026) |
@@ -367,7 +374,8 @@ Per the playbook (`reference/mocks.md`), the next mock should be a standalone HT
 | Wide pupil is round and large | a scared cat's dilated pupil |
 | Minute change blinks the right eye, hour change both | ties the eyes to the time |
 | Blinks shown as whole one-second frames in the mockups | that is what the watch can draw |
-| Always-on mode deferred | focus on the awake face first; the stand-in shows the time's digits behind a mesh (§10) |
+| Always-on mode deferred | focus on the awake face first; a stand-in showed the time's digits behind a mesh (§10) until 18 Dec 2026 |
+| Always-on: the hour over the minutes, both two digits, Fredoka Medium 105 px of ink at 416, light grey; the eyes between them as the colon, in the iris's colour with slit pupils; all behind the minute's checkerboard | large and readable at arm's length, and the cat's still; the owner's pick X of three rounds of mock-ups, at 7.96 % of the screen lit at most, under Garmin's 10 % (18 Dec 2026, issue #44; §10) |
 | Hour ticks as short radial lines from 197.5 to 206.5 (194.5 at 12), 3.5 px wide (5.5 at 12) | the first build's dots were too small and dark to read the time by; the owner picked the longer and wider lines from a mock-up, accepting that the minute paw, while there was one, covered a tick's inner end on a 5-minute mark (owner, 18 Dec 2026; §3.1) |
 | On a rectangular screen, 96 % of the largest circle that fits, centred; the corners black | the face is a ring at the rim: stretched to the screen it would be an oval, and nothing on it belongs in a corner (§2; the rectangular watches are in by the owner's decision, 17 Dec 2026); at 96 % the hour ticks clear the screen's sides, which at 100 % they reach (the owner's pick from a mock-up, 18 Dec 2026, issue #36) |
 | Instinct Crossover AMOLED left out | its physical hands pass over the face (owner, 17 Dec 2026) |

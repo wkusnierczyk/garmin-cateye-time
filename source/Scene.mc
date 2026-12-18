@@ -60,14 +60,12 @@ class Scene {
     // The time's font, and the point its text is centred on (Layout.timeCentre).
     var digits as Graphics.FontType;
     var time as [Number, Number];
-    // The always-on mask's font (AlwaysOn), and the top left corner of its cell, centred on the
-    // time, before AlwaysOn.start moves it for the minute.
-    var veil as Graphics.FontType;
-    var veilCorner as [Number, Number];
     // The trail's colours by age, the newest print's first.
     var shades as Array<Number>;
     // The character of each slot's glyph, which the fonts count on from '0'.
     var slots as Array<String>;
+    // What always-on draws, made at the first always-on update (alwaysOn).
+    private var _alwaysOn as AlwaysOnScene? = null;
 
     function initialize(from as Settings, dc as Graphics.Dc) {
         settings = from;
@@ -94,11 +92,17 @@ class Scene {
 
         digits = Glyphs.load(Rez.Fonts.Digits);
         time = Layout.timeCentre(dc.getWidth(), dc.getHeight());
-        veil = Glyphs.load(Rez.Fonts.Veil);
-        veilCorner = [
-            time[0] - dc.getTextWidthInPixels("A", veil) / 2,
-            time[1] - dc.getFontHeight(veil) / 2
-        ];
+    }
+
+    // What always-on draws: its fonts loaded and its places worked out once, at the first
+    // always-on update, so that a face that never goes to always-on never loads them.
+    function alwaysOn(dc as Graphics.Dc) as AlwaysOnScene {
+        var made = _alwaysOn;
+        if (made == null) {
+            made = new AlwaysOnScene(dc);
+            _alwaysOn = made;
+        }
+        return made;
     }
 
 }

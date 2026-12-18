@@ -39,9 +39,11 @@ Short lines at the rim mark the hours, with a longer and wider one at 12.
 The **eyes** blink with the time. The right one half closes as a minute begins, both as an hour
 begins, and both half close for a second now and then, as a sleepy cat's do.
 
-With the watch's always-on display set, only the time stays on the screen between glances, dimmed
-behind a fine mesh that moves every minute, so that it does not mark the screen. This is a stand-in
-until always-on has a design of its own.
+With the watch's always-on display set, the time stays on the screen between glances, large and
+stacked: the hour over the minutes, always two digits (`09`, and `01` to `12` on 12 hours), in light
+grey, and between them, in place of a colon, the cat's two eyes in their colour, with slit pupils. A
+fine mesh over it all moves every minute, so that no pixel stays lit for more than a minute and the
+screen is not marked; under 10 % of the screen is lit at any time.
 
 ## Settings
 
