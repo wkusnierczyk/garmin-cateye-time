@@ -25,6 +25,9 @@ class Face extends WatchUi.WatchFace {
     private var _casual as CasualBlink = new CasualBlink();
     // Set by the sleep callbacks; onUpdate asks the display besides.
     private var _asleep as Boolean = false;
+    // The watch's 12 or 24 hours, read once a minute (§4).
+    private var _is24 as Boolean = true;
+    private var _is24ReadAt as Number = -1;
 
     function initialize() {
         WatchFace.initialize();
@@ -89,10 +92,14 @@ class Face extends WatchUi.WatchFace {
             Graphics.TEXT_JUSTIFY_LEFT);
     }
 
-    // H:MM, centred on its point (§4). The watch's own 12 or 24 hours, read at every update, so a
-    // change there shows at once.
+    // H:MM, centred on its point (§4). The watch's own 12 or 24 hours, read once a minute rather than
+    // every second (getDeviceSettings builds a whole object), so a change there shows within a minute.
     private function drawTime(dc as Graphics.Dc, scene as Scene, clock as System.ClockTime) as Void {
-        var text = Clock.text(clock.hour, clock.min, System.getDeviceSettings().is24Hour);
+        if (clock.min != _is24ReadAt) {
+            _is24 = System.getDeviceSettings().is24Hour;
+            _is24ReadAt = clock.min;
+        }
+        var text = Clock.text(clock.hour, clock.min, _is24);
         dc.setColor(scene.settings.timeColour, Graphics.COLOR_TRANSPARENT);
         dc.drawText(scene.time[0], scene.time[1], scene.digits, text,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);

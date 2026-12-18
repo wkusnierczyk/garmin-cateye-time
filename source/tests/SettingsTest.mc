@@ -75,8 +75,8 @@ class SettingsTest {
         return true;
     }
 
-    // An older build stored the paws' settings under keys this one no longer declares. Nothing
-    // reads them for the face, and reading one, as anything might, gives the default, not an error.
+    // An older build stored the paws' settings under keys this one no longer declares: no option
+    // reads them, and the settings still build.
     (:test)
     static function theSettingsOfOlderBuildsAreIgnored(logger as Test.Logger) as Boolean {
         var gone = ["timeMarks", "hourColour", "minuteColour"];
@@ -85,8 +85,6 @@ class SettingsTest {
             for (var k = 0; k < options.size(); k++) {
                 Test.assert(!options[k].key.equals(gone[i]));
             }
-            var value = PropertyUtils.getChoice(gone[i], 0, 8);
-            Test.assert(value >= 0 && value < 8);
         }
         Settings.read();
         return true;

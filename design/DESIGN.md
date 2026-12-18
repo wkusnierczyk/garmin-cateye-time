@@ -86,13 +86,13 @@ The owner's decision (18 December 2026, issue #38): the hour and minute paws go,
 ### 4.1 Format
 
 - `H:MM`: the hour without a leading zero, the minutes with one, a colon between.
-- 24 hours (`0:05`, `23:59`) or 12 (`12:05`, `11:59`, with no AM or PM), as the watch is set (`System.getDeviceSettings().is24Hour`), read at every update.
+- 24 hours (`0:05`, `23:59`) or 12 (`12:05`, `11:59`, with no AM or PM), as the watch is set (`System.getDeviceSettings().is24Hour`), read once a minute, so a change shows within a minute.
 
 ### 4.2 Place, font and size
 
 - **Place:** below the eyes and under the nose, centred across the face; the text's middle (Connect IQ's `TEXT_JUSTIFY_VCENTER`, the middle of the font's line) at 0.72115 of the face's side down, 300 px on the 416 px screen (`Layout.TIME_Y`).
 - **Font:** Fredoka Light, a rounded sans serif by The Fredoka Project Authors, under the SIL Open Font License 1.1 (no Reserved Font Name). The typeface is `fonts/Fredoka-VF.ttf`, google/fonts' `ofl/fredoka/Fredoka[wdth,wght].ttf` at commit `9fafeffb0e3e`, unchanged, with its licence as `fonts/OFL-Fredoka.txt`; Light (weight 300, normal width) is its default instance.
-- **Size:** 42 points on the 416 px face, the digits about 29 px high and `23:58` about 102 px wide; another face takes the size in proportion to its side, rounded (28 on the 280 px screen, 46 on 454, 31 and 43 on the rectangles' 308 and 430 px faces).
+- **Size:** 42 points on the 416 px face, the digits about 31 px high and `23:58` about 103 px wide; another face takes the size in proportion to its side, rounded (28 on the 280 px screen, 46 on 454, 31 and 43 on the rectangles' 308 and 430 px faces).
 - The digits are proportional, as in the mock-up: a `1` is narrower than a `0`, so the text, centred, shifts by a pixel or two as the minutes change.
 - On the watch it is a bitmap font per resolution, `Digits`, drawn by `tools/make-artwork.py` from the typeface (`docs/graphics.md`): only `0` to `9` and the colon.
 

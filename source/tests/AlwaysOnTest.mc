@@ -14,7 +14,7 @@ class AlwaysOnTest {
 
     // Wherever the mask is, so that overlapping masks black out the same pixels.
     (:test)
-    static function theBlackPixelsAreTheSameForEveryPaw(logger as Test.Logger) as Boolean {
+    static function theBlackPixelsAreTheSameWhereverTheMaskIs(logger as Test.Logger) as Boolean {
         for (var x = -3; x < 4; x++) {
             for (var y = -3; y < 4; y++) {
                 Test.assertEqual(black(x, y, 8), black(0, 0, 8));
