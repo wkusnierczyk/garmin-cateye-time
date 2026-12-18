@@ -91,7 +91,7 @@ class Scene {
 
         var tickPlaces = [] as Array<[Float, Float]>;
         for (var slot = 0; slot < Trail.SLOTS; slot += 5) {
-            tickPlaces.add(Layout.slotPoint(slot, Layout.TICKS));
+            tickPlaces.add(Layout.slotPoint(slot, slot == 0 ? Layout.TICK_TOP : Layout.TICKS));
         }
         ticks = new Glyphs(Rez.Fonts.Ticks, dc, tickPlaces);
         nose = new Glyphs(Rez.Fonts.Nose, dc, [[0.5, Layout.NOSE_Y]] as Array<[Float, Float]>);

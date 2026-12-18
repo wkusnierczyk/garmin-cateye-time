@@ -26,7 +26,7 @@ smooth edge with what is behind it:
 | `Prints` | a seconds print for each of the 60 slots, already turned, from `0` on |
 | `Hands` | the same for the hour and minute paws on the trail |
 | `RingHour`, `RingMinute` | the same for the two paws on the inner ring |
-| `Ticks` | a 5-second dot (`A`) and the one at 12 o'clock (`B`) |
+| `Ticks` | an hour tick, a short radial line, for each hour, already turned, from `A` at 12 o'clock on; the one at 12 is longer and wider |
 | `Nose` | the nose (`A`) |
 | `Veil` | the mesh over the paws in always-on (`A`) |
 | `Pupils` | the four pupils, each for the left and the right eye, from `A` on |

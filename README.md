@@ -33,7 +33,9 @@ There are no digits. Read it like an analog watch:
 * the **hour** is the large paw, red unless you change it, just inside the trail, which moves a step every 12 minutes;
 * the **minute** is the large paw, coral unless you change it, just outside it;
 * the **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
-  the oldest, a minute old, is gone. Small dots mark every fifth second, with a larger one at 12.
+  the oldest, a minute old, is gone.
+
+Short lines at the rim mark the hours, with a longer and wider one at 12.
 
 The **eyes** blink with the time. The right one half closes as a minute begins, both as an hour
 begins, and both half close for a second now and then, as a sleepy cat's do.
@@ -60,11 +62,11 @@ On the watch, select steps a setting to its next value.
 | Pupils | slit, narrow, medium, wide | medium |
 | Minute and hour blink | half, full, off | half |
 | Casual blink | off, about every 3, 6, 10, 20 or 30 s | about every 10 s |
-| 5-second dots | on, off | on |
+| Hour ticks | on, off | on |
 | Nose | on, off | on |
 
 With *inner ring*, the hour and minute paws walk a ring of their own inside the trail, the minute the
-smaller of the two, and the dots are hidden.
+smaller of the two; the hour ticks stay at the rim, outside the trail.
 
 ## Status
 

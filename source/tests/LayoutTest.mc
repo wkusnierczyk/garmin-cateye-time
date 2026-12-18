@@ -41,6 +41,32 @@ class LayoutTest {
         return true;
     }
 
+    // The hour ticks run from 197.5 to 206.5 at 416 px, the one at 12 o'clock from 194.5: their
+    // lengths, 9 and 12 px, are tools/make-artwork.py's (§3.1, §15). They end half a pixel short of
+    // where a tip pixel's centre would leave the screen on some resolution, and start well clear of the
+    // hour paw, on either layout, and of the eyes (the minute paw and the ring's outer prints may cover
+    // their inner ends, by the owner's choice).
+    (:test)
+    static function theHourTicksEndInsideTheRimClearOfTheHourPawsAndTheEyes(logger as Test.Logger) as Boolean {
+        var half = 4.5 / 416;
+        var topHalf = 6.0 / 416;
+        Test.assertMessage(near(Layout.TICKS + half, 206.5 / 416) && near(Layout.TICK_TOP + topHalf, 206.5 / 416),
+            "every tick ends at 206.5, inside the rim");
+        var inner = Layout.TICK_TOP - topHalf;
+        Test.assertMessage(Layout.TICKS - half > inner, "the one at 12 o'clock reaches furthest in");
+        // A paw's cell is 1.15 x its width each way (tools/make-artwork.py's paw()): the hour paw is
+        // 1.5 x a 16 px print on the trail and 1.25 x on the inner ring.
+        Test.assertMessage(inner > Layout.hourRadius(false) + 0.5 * 1.15 * 1.5 * 16 / 416,
+            "the ticks start outside the hour paw on the trail");
+        Test.assertMessage(inner > Layout.hourRadius(true) + 0.5 * 1.15 * 1.25 * 16 / 416,
+            "and on the inner ring");
+        // The eye box at size 1.05 is 126 x 84 at 416 px (§15), about each eye's centre.
+        var x = Layout.EYE_X + 63.0 / 416;
+        var y = (Layout.EYE_Y - 0.5).abs() + 42.0 / 416;
+        Test.assertMessage(inner * inner > x * x + y * y, "and outside the eyes' boxes");
+        return true;
+    }
+
     (:test)
     static function aCellIsCentredOnItsPoint(logger as Test.Logger) as Boolean {
         Test.assertEqual(Layout.corner(0.5, 416, 0, 20), 198);

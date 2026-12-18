@@ -12,7 +12,8 @@ For each resolution, resources-<shape>-<W>x<H>/ (Connect IQ's device family) get
   fonts/Hands         the hour and minute paws on the trail, 1.5 x a print (§4.2)
   fonts/RingHour      the hour paw of the inner ring, 1.25 x, without the gait (§4.3)
   fonts/RingMinute    the minute paw of the inner ring, 0.9 x
-  fonts/Ticks         a 5-second tick, and the one at 12 o'clock (§3.1)
+  fonts/Ticks         the 12 hour ticks, short radial lines already turned, the one at
+                      12 o'clock longer and wider (§3.1)
   fonts/Nose          the nose (§5.6)
   fonts/Lids<How>     per openness (§5.3): everything outside the eye, to be drawn in black
                       over the iris, for the left and the right eye, open, half shut and shut
@@ -68,8 +69,10 @@ PRINT = 0.03846       # a seconds print (16 px of 416)
 HANDS = 1.5           # the hour and minute paws on the trail, in prints
 RING_HOUR = 1.25      # ... and on the inner ring
 RING_MINUTE = 0.9
-TICK = 0.00721        # a 5-second tick's diameter (3 px)
-TICK_TOP = 0.01202    # ... at 12 o'clock (5 px)
+TICK_LENGTH = 0.02163      # an hour tick, along the radius (9 px)
+TICK_WIDTH = 0.00841       # ... and across it (3.5 px)
+TICK_TOP_LENGTH = 0.02885  # the one at 12 o'clock, along (12 px)
+TICK_TOP = 0.01322         # ... and across (5.5 px)
 VEIL_MARGIN = 2       # pixels the always-on mask reaches past a paw's cell
 UNIT = 0.0024038      # one unit of the boxes the eyes and the nose are drawn in (1 px)
 
@@ -208,9 +211,14 @@ def gait(slot):
     return slot * 6 + 90 + (-SPLAY if slot % 2 == 0 else SPLAY)
 
 
-def dot(side, diameter):
-    cell = Cell(*[2 * math.ceil(side * TICK_TOP / 2 + 0.5)] * 2)
-    cell.fill(ellipse(0, 0, side * diameter / 2, side * diameter / 2))
+def tick(side, hour):
+    """An hour's tick: a short line along the radius, turned to its hour, centred in its cell;
+    the cell holds the one at 12 o'clock, the longest and widest."""
+    cell = Cell(*[2 * math.ceil(math.hypot(side * TICK_TOP_LENGTH, side * TICK_TOP) / 2 + 0.5)] * 2)
+    length = side * (TICK_TOP_LENGTH if hour == 0 else TICK_LENGTH)
+    width = side * (TICK_TOP if hour == 0 else TICK_WIDTH)
+    line = [(-width / 2, -length / 2), (width / 2, -length / 2), (width / 2, length / 2), (-width / 2, length / 2)]
+    cell.fill(turned(line, hour * 30, 1))
     return cell.coverage()
 
 
@@ -362,7 +370,7 @@ def artwork(side):
     files.update(font('Hands', FIRST_SLOT, [paw(side, HANDS, gait(s)) for s in range(SLOTS)]))
     files.update(font('RingHour', FIRST_SLOT, [paw(side, RING_HOUR, s * 6 + 90) for s in range(SLOTS)]))
     files.update(font('RingMinute', FIRST_SLOT, [paw(side, RING_MINUTE, s * 6 + 90) for s in range(SLOTS)]))
-    files.update(font('Ticks', ord('A'), [dot(side, TICK), dot(side, TICK_TOP)]))
+    files.update(font('Ticks', ord('A'), [tick(side, h) for h in range(12)]))
     files.update(font('Veil', ord('A'), [veil(side)]))
     files.update(font('Nose', ord('A'), [nose(side)]))
     for name, opening in OPENNESS:

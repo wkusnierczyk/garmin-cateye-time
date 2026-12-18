@@ -60,7 +60,10 @@ At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresse
 - Track radius R = 180 px. The prints alternate across the track like a walking gait: even slots at R + 5, odd slots at R − 5.
 - Each print points along the direction of travel (toes clockwise): rotation = slot × 6° + 90°, then splayed outward by 10° (−10° on the outer foot, +10° on the inner).
 - Print size 16 px. The print is drawn from a 24-unit path: a main pad and four toe beans (see `design/canvas/Main.dc.html`).
-- Optional 5-second ticks: 12 dots at radius 201 px, 3 px, the 12 o'clock dot 5 px, colour `#4A4540`.
+- **Hour ticks** (owner, 18 December 2026, issue #29; the *Hour ticks* setting, on by default): 12 short radial lines from radius 197.5 to 206.5 px, 9 px long and 3.5 px wide; the one at 12 o'clock from 194.5, 12 px long and 5.5 px wide. Colour `#B8AEA0`, drawn behind the trail and the paws. They replace the first build's 5-second dots (3 px at radius 201, 5 px at 12, `#4A4540`), too small and too dark to see on the watch.
+  - The size is the owner's pick (18 December 2026), from a mock-up of four: the first mock-up's length (198 to 207, 195 at 12), and wider than built at first (3.5 px rather than 2.5). A first build drew them from 200.5 to 206.5, 6 px long and 2.5 px wide (4 at 12), to touch nothing; the owner preferred them longer and wider.
+  - At that length the minute paw covers a tick's inner end while it sits on a 5-minute mark: it reaches out to about 200 px, and is drawn over the tick, as an analog hand passes over a marker. On the *Inner ring* layout (§4.3) the outer prints, which reach about 199, overlap the inner ends of some ticks the same way. The owner accepted both. The trail's own prints (to about 192) and the hour paw (to about 182, on either layout) stay clear of the ticks, which start at 194.5, and so do the eyes (to about 156).
+  - 206.5 is the outer end so that the tips stay on the screen: no pixel the tips' smooth edges cover has its centre outside the face's circle, on any supported resolution, round or, as the inscribed circle, rectangular (§2). Ending at 207, a few faint tip pixels (2 % coverage) at 8, 10 and 11 o'clock lay just outside the 390 px screen (Venu 3S). The mock-up's ends are therefore moved in half a pixel, keeping its lengths.
 
 ### 3.2 Fade and length
 
@@ -94,7 +97,7 @@ At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresse
 
 Kept on the canvas as the `Inner ring` setting, not the current direction:
 
-- The seconds trail moves out to R = 186; the 5-second ticks are hidden (the trail sits where they were).
+- The seconds trail moves out to R = 186. The hour ticks stay where they are, from 197.5 to 206.5 (§3.1), and read as the rim of the dial outside the walk: the outer prints, which reach 199, overlap the inner ends of some, as the minute paw does on the other layout. The gap between the trail's inner prints (from about 174) and the paws' ring (to about 171) has no room for them (owner, 18 December 2026: the ticks show on this layout too; issue #29).
 - The hour and minute paws sit on their own ring at radius 162, without the gait offset: hour 1.25 ×, minute 0.9 ×, minute drawn over hour.
 - With large eyes, the hour paw can nearly touch the outer eye corners at 3 and 9 o'clock.
 
@@ -300,7 +303,7 @@ Watch settings for the current direction (F, On trail). Values as in the mockup.
 | Pupil | Slit, Narrow, Medium, Wide | Medium |
 | Lap blink | Half, Full, Off | Half |
 | Casual blink | Off, 3, 6, 10, 20, 30 s | 10 s |
-| 5-second ticks | on, off | on |
+| Hour ticks | on, off | on (owner, 18 December 2026) |
 | Nose | on, off | on |
 | Seconds style | Rim, Wandering (temperament) | Rim; Wandering is a later setting (#8) |
 
@@ -320,6 +323,7 @@ Lite and Premium split: to be decided (playbook, `premium.md`). 0.1.0 ships Lite
 | Always-on face | Open, later | the stand-in ships in 0.1.0; §10, #25 (owner, 17 December 2026) |
 | Other devices and display policy | Partly decided | AMOLED, round and rectangular, without the Instinct Crossover (§2); MIP open (issue #22) |
 | Faint trail end in daylight | Accepted for now | §3.3 |
+| Hour ticks | Decided: short radial lines, 9 px long and 3.5 px wide, longer and wider at 12, on both layouts | §3.1, §4.3, #29 (owner, 18 December 2026) |
 
 ## 13. Mockups
 
@@ -356,6 +360,7 @@ Per the playbook (`reference/mocks.md`), the next mock should be a standalone HT
 | Minute change blinks the right eye, hour change both | ties the eyes to the time |
 | Blinks shown as whole one-second frames in the mockups | that is what the watch can draw |
 | Always-on mode deferred | focus on the awake face first |
+| Hour ticks as short radial lines from 197.5 to 206.5 (194.5 at 12), 3.5 px wide (5.5 at 12), on both layouts | the first build's dots were too small and dark to read the time by; the owner picked the longer and wider lines from a mock-up, accepting that the minute paw covers a tick's inner end on a 5-minute mark (owner, 18 Dec 2026; §3.1) |
 | On a rectangular screen, the largest circle that fits, centred; the corners black | the face is a ring at the rim: stretched to the screen it would be an oval, and nothing on it belongs in a corner (§2; the rectangular watches are in by the owner's decision, 17 Dec 2026) |
 | Instinct Crossover AMOLED left out | its physical hands pass over the face (owner, 17 Dec 2026) |
 
@@ -370,8 +375,9 @@ The sizes of §3 to §5 as the build states them, in fractions of the face's sid
 | Hour paw in, minute paw out | 0.02163 | 9 |
 | Inner ring: trail radius | 0.44712 | 186 |
 | Inner ring: hour and minute paws' radius | 0.38942 | 162 |
-| Ticks' radius | 0.48317 | 201 |
-| Tick, and the one at 12 o'clock | 0.00721, 0.01202 | 3, 5 |
+| Hour ticks' middle, and the one at 12 o'clock's | 0.48558, 0.48197 | 202, 200.5 (ending at 206.5) |
+| Hour tick, long, and the one at 12 o'clock | 0.02163, 0.02885 | 9, 12 |
+| Hour tick, wide, and the one at 12 o'clock | 0.00841, 0.01322 | 3.5, 5.5 |
 | Seconds print | 0.03846 | 16 |
 | Eye centre, from the middle | 0.21875 | 91 (gap 182) |
 | Eye centre, from the top | 0.46635 | 194 |
