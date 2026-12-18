@@ -234,12 +234,13 @@ tuples = {n: re.findall(r"'(\w+)'", t) for n, t in re.findall(r'\n(OPENNESS|PUPI
 ok(tuples.get('OPENNESS') == list(opened) and len(tuples.get('PUPILS', [])) == len(shown(values['pupil'])),
    f"{BURN} must try every openness, in OPENNESS's order, and every pupil")
 
-# What users read of the settings: the store description lists each as a "- <name>: ..." line, and
+# What users read of the settings: the store description lists each as a "* <name>: ..." line
+# ("- " is read too), and
 # the README's table has a row for each, both in the watch's order and by the watch's names (#17).
 named = shown([name for _, name, _, _ in on_watch])
 STORE_TEXT, README = 'store/lite/description.txt', 'README.md'
-listed = re.findall(r'^- ([^:\n]+):', open(STORE_TEXT, encoding='utf-8').read(), re.M)
-ok(listed == named, f"{STORE_TEXT} must list every setting, as '- <name>:', in the watch's order: "
+listed = re.findall(r'^[-*] ([^:\n]+):', open(STORE_TEXT, encoding='utf-8').read(), re.M)
+ok(listed == named, f"{STORE_TEXT} must list every setting, as '* <name>:' (or '- '), in the watch's order: "
    + ', '.join(named))
 readme = open(README, encoding='utf-8').read()
 rows = [r for r in re.findall(r'^\|\s*([^|]+?)\s*\|', re.search(r'\n## Settings\n(.*?)\n## ', readme, re.S).group(1), re.M)

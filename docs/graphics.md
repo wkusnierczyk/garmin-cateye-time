@@ -186,7 +186,7 @@ sleepy, with a mint trail), on five epix Pro watches.
 `make graphics` makes both heroes with the family's hero generator,
 [`ghg`](https://github.com/wkusnierczyk/garmin-hero-generator), as Ferrata Time does, in one of its
 five-watch layouts, `5a` to `5d`, each on white or on black (`ghg list --watches 5`): `HERO_LAYOUT`,
-by default `5a-white`, five in a shallow arc, the middle one nearest. `tools/make-graphics.py`'s
+`5d-black`, the owner's pick (18 December 2026): five in a row on black, the centre one largest. `tools/make-graphics.py`'s
 `HERO_ORDERS` says which screen fills which slot in each arrangement: the defaults in the largest, the
 others round them. `make preview HERO_LAYOUTS="5a-white 5d-black"` makes a candidate hero in each
 layout named, and a sheet of them, `.dev/scratchpad/preview/heroes.png`, for picking one.

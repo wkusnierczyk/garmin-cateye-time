@@ -165,9 +165,9 @@ HEROES = {"CateyeTimeHero.png": (1440, 720), "CateyeTimeHero-small.png": (900, 4
 GHG = "garmin-hero-generator==0.2.1"
 GHG_WITH = ("pillow==13.0.0", "numpy==2.5.5")
 # The layout: one of ghg's five-watch ones, 5a to 5d, each white or black (ghg list --watches 5);
-# the owner picks it (--hero-layout, the Makefile's HERO_LAYOUT). Until then the default is 5a-white,
-# five in a shallow arc, the middle one nearest.
-HERO_LAYOUT = "5a-white"
+# the owner picked 5d-black (18 Dec 2026, PR #48): five in a row on black, the centre one largest, the
+# face's black screens melting into the background. --hero-layout (HERO_LAYOUT) tries another.
+HERO_LAYOUT = "5d-black"
 # Which shot fills each slot, left to right, by index into SHOTS, per arrangement (a white layout
 # and its black twin share one; ghg show <layout> lists the slots and their sizes): the defaults in
 # the largest slot, the others round it so that the green eyes do not stand side by side.

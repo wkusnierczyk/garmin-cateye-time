@@ -1,1 +1,1 @@
-Initial release. A cat on your watch: the seconds are a trail of paw prints walking round the rim, the time is written under the cat's nose, and two cat eyes blink as the minutes and hours turn. In always-on mode the time stays on the screen, large and stacked, with the cat's eyes as its colon, under a fine mesh that moves every minute to protect the screen. Twelve settings, all free, on the watch and in the Connect IQ app: the paws and their trail, the colours, the eyes, the blinks, the hour ticks and the nose.
+Initial release.
