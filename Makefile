@@ -513,27 +513,34 @@ check-icon-sizes:
 # first. It is amd64 only, so an arm64 machine runs it emulated, a minute or so a frame.
 #
 # Writes store/lite/graphics/: CateyeTimeCapture.png, the raw screen; CateyeTime1.png to 4.png,
-# the gallery and the README's, 200 px wide; and CateyeTimeHero-draft.png with its 900 x 450
-# banner. Never CateyeTimeHero.png, the name a published hero takes. Run it again whenever what
-# the face draws changes: nothing reports the images stale.
+# the gallery and the README's, 200 px wide; and CateyeTimeHero.png with its 900 x 450 banner,
+# five watches by the hero generator ghg, run through uv's uvx, pinned, so the same captures make
+# the same heroes. Run it again whenever what the face draws changes: nothing reports the images
+# stale.
 ## The container platform for graphics and preview; the tester image is amd64 only
 PLATFORM ?= linux/amd64
-## Capture the store gallery and a draft hero into store/lite/graphics [PLATFORM GRAPHICS_PYTHON]
+## The hero's layout, one of ghg's five-watch ones; empty for tools/make-graphics.py's default
+HERO_LAYOUT ?=
+## Capture the store gallery and make the hero into store/lite/graphics [HERO_LAYOUT PLATFORM GRAPHICS_PYTHON]
 graphics:
 	$(require_pillow)
 	$(require_graphics_tool)
-	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py $(if $(PLATFORM),--platform $(PLATFORM),)
+	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py $(if $(PLATFORM),--platform $(PLATFORM),) \
+	  $(if $(HERO_LAYOUT),--hero-layout $(HERO_LAYOUT),)
 
-# The same frames at full size, on a labelled contact sheet, for review. Writes nothing outside
+# The same frames at full size, on a labelled contact sheet, for review, and a candidate hero in
+# each of HERO_LAYOUTS, on a sheet of their own, for picking the layout. Writes nothing outside
 # PREVIEW_DIR, which .gitignore ignores.
 PREVIEW_DIR := .dev/scratchpad/preview
-## Capture the gallery's frames onto a contact sheet in .dev/scratchpad/preview [DEVICE PLATFORM GRAPHICS_PYTHON]
+## The layouts preview makes a candidate hero in, space-separated; empty for the default
+HERO_LAYOUTS ?=
+## Capture the frames onto a contact sheet, and candidate heroes, in .dev/scratchpad/preview [DEVICE HERO_LAYOUTS PLATFORM GRAPHICS_PYTHON]
 preview:
 	$(require_pillow)
 	$(require_graphics_tool)
 	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py --preview $(PREVIEW_DIR) -d $(DEVICE) \
-	  $(if $(PLATFORM),--platform $(PLATFORM),)
-	@echo "Contact sheet: $(PREVIEW_DIR)/contact-sheet.png"
+	  $(if $(PLATFORM),--platform $(PLATFORM),) $(foreach layout,$(HERO_LAYOUTS),--hero-layout $(layout))
+	@echo "Contact sheet: $(PREVIEW_DIR)/contact-sheet.png; candidate heroes: $(PREVIEW_DIR)/heroes.png"
 
 ## Remove build output
 clean:

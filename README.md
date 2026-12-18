@@ -3,7 +3,7 @@
 [![build](https://github.com/wkusnierczyk/garmin-cateye-time/actions/workflows/build.yml/badge.svg)](https://github.com/wkusnierczyk/garmin-cateye-time/actions/workflows/build.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-![Cateye Time on four watches](store/lite/graphics/CateyeTimeHero-small.png)
+![Cateye Time on five watches](store/lite/graphics/CateyeTimeHero-small.png)
 
 A Garmin Connect IQ watch face with a cat. The seconds are a trail of paw prints walking round the rim
 and fading behind the newest one, the time is written under the cat's nose, and two cat eyes in the
@@ -131,7 +131,8 @@ details are in [`docs/development.md`](docs/development.md).
 
 [MIT](LICENSE).
 
-The time is set in [Fredoka](https://github.com/hafontia/Fredoka-One) Light, copyright 2016 The Fredoka
-Project Authors, under the [SIL Open Font License 1.1](fonts/OFL-Fredoka.txt); the typeface is in
-[`fonts/`](fonts/), and how the face's bitmap font is made from it is in
+The time is set in [Fredoka](https://github.com/hafontia/Fredoka-One), Light awake and Medium in
+always-on, copyright 2016 The Fredoka Project Authors, under the
+[SIL Open Font License 1.1](fonts/OFL-Fredoka.txt); the typeface is in [`fonts/`](fonts/), and how the
+face's bitmap fonts are made from it is in
 [`docs/graphics.md`](docs/graphics.md#the-time).

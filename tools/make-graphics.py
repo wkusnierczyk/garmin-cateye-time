@@ -6,13 +6,14 @@ itself from Climber Time's (wkusnierczyk/garmin-climber-time#7) and Matrix Time'
 (wkusnierczyk/garmin-matrix-time#125). Capturing and composing are not this project's work:
 `garmin-graphics-generator` runs the Connect IQ simulator in a container under Xvfb -- no GUI,
 no desktop simulator, no macOS permission -- returns each frame as the device's screen and as
-the SDK's watch render around it, and composes renders into a hero. What is here is what is
-specific to this face: which moments and settings, under which names, at which sizes, on which
-product.
+the SDK's watch render around it. The hero comes from the family's hero generator, ghg
+(wkusnierczyk/garmin-hero-generator), as Ferrata Time's does (tools/store-graphics.py there). What
+is here is what is specific to this face: which moments and settings, under which names, at which
+sizes, on which product.
 
-A moment, not a run of the clock. The trail is full only once a minute has passed since the
-face appeared, the eyes blink at random, and the simulator will not enter always-on without its
-window. Each frame is therefore a build of its own, compiled through graphics.jungle (layered
+A moment, not a run of the clock. The face draws its trail from the clock's second, so a frame
+taken against the real clock shows whatever second the capture lands on, and no two runs agree;
+the eyes blink at random; and the simulator will not enter always-on without its window. Each frame is therefore a build of its own, compiled through graphics.jungle (layered
 before the edition's jungle, which stays last), with capture/Frame.mc rewritten to name its
 moment and whether it is always-on, and resources/properties/properties.xml rewritten to its
 settings as the defaults; all of them in one container, the tree copied and never written to.
@@ -24,24 +25,29 @@ real simulator. That makes the captures deterministic: the same face draws the s
     CateyeTimeCapture.png              the first frame's raw screen, nothing composited
     CateyeTime1.png .. 4.png           watch renders at 200px, for the store gallery and the
                                        README
-    CateyeTimeHero-draft.png           the frames scattered across 1440x720
-    CateyeTimeHero-draft-small.png     the same composition at 900x450
+    CateyeTimeHero.png                 five screens on five epix Pro watches on white, 1440x720,
+                                       the size the store takes, by ghg
+    CateyeTimeHero-small.png           the same, made by ghg at 900x450: the README's banner
 
-The hero is a draft: its placement is random, so look at it and run again if it is poor. No
-target writes CateyeTimeHero.png, the name a published hero takes, so an adopted one survives a
-capture run (wkusnierczyk/garmin-matrix-time#130). The store cover is not a capture:
-tools/launcher_icon.py draws it, through make icons, and this script leaves it alone.
+A hero always shows an odd number of watches, five by default, never one per gallery frame
+(owner, 18 December 2026, PR #48): the four gallery scenes and a fifth, a hero frame alone, fill
+ghg's layout HERO_LAYOUT. ghg places nothing at random, and it is pinned with the Pillow and numpy
+its warp runs on (GHG, GHG_WITH; playbook, reference/graphics.md, Store imagery), so the same
+captures give the same heroes, byte for byte: nothing to roll or adopt. It runs through uv's uvx,
+which fetches it on a first run. The heroes carry no name and no icon: the cover carries the eye,
+and tools/launcher_icon.py draws it, through make icons; this script leaves it alone.
 
---preview DIR writes no store image. It captures the same frames, keeps each watch render at
-full size, and lays them out on DIR/contact-sheet.png for review.
+--preview DIR writes no store image. It captures the same frames, the hero's fifth among them,
+keeps each watch render at full size, and lays them out on DIR/contact-sheet.png for review.
 
 Usage:
   tools/make-graphics.py                       regenerate the images in store/lite/graphics
   tools/make-graphics.py --preview DIR         the contact sheet instead, into DIR
   tools/make-graphics.py --background none     keep the transparency instead of white
 
-Needs Docker running, the tester image CI uses (private: docker login ghcr.io), and
-garmin-graphics-generator GENERATOR_VERSION or newer for the python3 running this.
+Needs Docker running, the tester image CI uses (private: docker login ghcr.io),
+garmin-graphics-generator GENERATOR_VERSION or newer for the python3 running this, and uv's uvx
+(with the network on ghg's first run).
 """
 import argparse
 import calendar
@@ -49,6 +55,7 @@ import datetime
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from importlib.metadata import PackageNotFoundError, version
@@ -95,6 +102,8 @@ class Shot(NamedTuple):
     second: int
     settings: Dict[str, str]
     always_on: bool = False
+    # In the gallery, CateyeTime<n>.png; a frame that is not is the hero's alone.
+    gallery: bool = True
 
     def epoch(self) -> int:
         """Wall-clock seconds since the epoch, as if UTC, which is how Frame.mc takes them."""
@@ -115,7 +124,8 @@ class Shot(NamedTuple):
 # trail", then the colours from 1). Casual blink is off in every frame: the frozen clock never
 # blinks anyway (capture/Now.mc), and off says so. 10:08, the hands' pose of a watch
 # advertisement, reads the same on 12 and 24 hours, so the images do not depend on the
-# simulator's setting. Every image is in the hero draft.
+# simulator's setting. The gallery's four come first, in the order the files are numbered; then
+# the hero's fifth, a look none of them shows: sleepy eyes and a mint trail.
 SHOTS = (
     Shot("The defaults", 10, 8, 42, {"casualBlink": "0"}),
     Shot(
@@ -131,24 +141,54 @@ SHOTS = (
          "timeColour": "1"},
     ),
     Shot("Always-on", 10, 8, 42, {"casualBlink": "0"}, always_on=True),
+    Shot(
+        "Green eyes, sleepy; a mint trail",
+        10, 8, 34,
+        {"casualBlink": "0", "eyeOpenness": "0", "trailColour": "6"},
+        gallery=False,
+    ),
 )
 
 CAPTURE_NAME = "CateyeTimeCapture.png"
 GALLERY_NAME = "CateyeTime{index}.png"
-# Not CateyeTimeHero.png: that is the published hero's name, which this never writes.
-HERO_NAME = "CateyeTimeHero-draft.png"
-HERO_SMALL_NAME = "CateyeTimeHero-draft-small.png"
 
 # The family's sizes. The gallery's 200px is the width of the siblings' listings; the hero's
 # 1440x720 is the only size the store takes (playbook, reference/graphics.md, Store imagery).
+# ghg makes each hero at its own size: the banner is not the hero resized, which would not be
+# byte for byte the same picture, and is made the one way always.
 GALLERY_WIDTH = 200
-HERO_SIZE = (1440, 720)
-HERO_SMALL_SIZE = (900, 450)
-SIZE_VARIATION = 5
-ORIENTATION_VARIATION = 20
-MAX_OVERLAP = 20
+HEROES = {"CateyeTimeHero.png": (1440, 720), "CateyeTimeHero-small.png": (900, 450)}
+
+# The hero generator, pinned, and what its warp runs on, at the versions that made the committed
+# heroes: ghg asks only for Pillow>=10.1 and numpy>=1.24, and another version can change its
+# pixels. Bump them on purpose, and look at the heroes before committing them.
+GHG = "garmin-hero-generator==0.2.1"
+GHG_WITH = ("pillow==13.0.0", "numpy==2.5.5")
+# The layout: one of ghg's five-watch ones, 5a to 5d, each white or black (ghg list --watches 5);
+# the owner picks it (--hero-layout, the Makefile's HERO_LAYOUT). Until then the default is 5a-white,
+# five in a shallow arc, the middle one nearest.
+HERO_LAYOUT = "5a-white"
+# Which shot fills each slot, left to right, by index into SHOTS, per arrangement (a white layout
+# and its black twin share one; ghg show <layout> lists the slots and their sizes): the defaults in
+# the largest slot, the others round it so that the green eyes do not stand side by side.
+HERO_ORDERS = {
+    "5a": (4, 1, 0, 2, 3),  # arc: 73, 83, 100, 82, 74 %
+    "5b": (4, 0, 2, 1, 3),  # two near: 67, 100, 63, 87, 60 %
+    "5c": (0, 1, 4, 2, 3),  # cascade from the largest: 100, 97, 90, 87, 79 %
+    "5d": (4, 1, 0, 2, 3),  # row, centre largest: 58, 73, 100, 73, 58 %
+}
+
+
+def hero_order(layout: str):
+    """The shots, by index, in the layout's slots; a layout this has no order for is refused."""
+    order = HERO_ORDERS.get(layout.split("-")[0])
+    if order is None:
+        sys.exit(f"no slot order for hero layout {layout}: add one to HERO_ORDERS "
+                 f"(the five-watch layouts are {', '.join(sorted(HERO_ORDERS))})")
+    return order
 
 SHEET_NAME = "contact-sheet.png"
+HEROES_SHEET_NAME = "heroes.png"
 SHEET_COLUMNS = 2
 
 # 0.6.0 brought several builds in one container, each with files laid over a copy of the
@@ -202,7 +242,6 @@ def load_generator():
     try:
         from garmin_graphics_generator import sheet, variants
         from garmin_graphics_generator.capture import CaptureError
-        from garmin_graphics_generator.core import WatchHeroGenerator
         from garmin_graphics_generator.shots import Build, ShotsError, take_builds
     except ImportError as error:
         fail(f"importing it failed: {error}")
@@ -211,7 +250,6 @@ def load_generator():
         "take_builds": take_builds,
         # Both: cutting the frames raises CaptureError, which is no ShotsError.
         "errors": (ShotsError, CaptureError),
-        "hero": WatchHeroGenerator,
         "sheet": sheet,
         "variants": variants,
     }
@@ -289,14 +327,48 @@ def report(path: str, quiet: bool) -> None:
         print(f"  {path if relative.startswith(os.pardir) else relative}")
 
 
-def write_graphics(tools, frames, arguments):
-    """The raw capture, the gallery and the draft hero, into store/lite/graphics."""
+def heroes(shots, frames, work: str, quiet: bool, layout: str, outputs) -> None:
+    """Each hero as ghg writes it, at its size, from the screens in the layout's order: outputs
+    maps each file's path to its size."""
+    from PIL import Image
+
+    if not shutil.which("uvx"):
+        sys.exit(f"the heroes need uv's uvx, which runs the hero generator ({GHG}): install uv")
+    order = hero_order(layout)
+    faces = []
+    for index in order:
+        face = os.path.join(work, f"hero-face-{index + 1}.png")
+        with Image.open(frames[index].screen_path) as screen:
+            screen.convert("RGB").save(face)
+        faces.append(face)
+    if not quiet:
+        print(f"The heroes: ghg ({GHG}, {layout}) by uvx, which fetches it on a first run:")
+        for slot, index in enumerate(order, start=1):
+            print(f"  slot {slot}  {shots[index].label}")
+    pins = [arg for pin in GHG_WITH for arg in ("--with", pin)]
+    for path, (width, height) in outputs.items():
+        name = os.path.basename(path)
+        run = subprocess.run(
+            ["uvx", "--from", GHG, *pins, "ghg", "generate", "--layout", layout,
+             "--faces", *faces, "--size", f"{width}x{height}", "-o", path, "--force"],
+            capture_output=True, text=True,
+        )
+        if run.returncode != 0:
+            sys.exit(f"ghg generate ({GHG}) failed for {name}:\n{run.stderr.strip()}")
+        with Image.open(path) as image:
+            if image.size != (width, height):
+                sys.exit(f"{name} came out at {image.size}, not {width}x{height}")
+        report(path, quiet)
+
+
+def write_graphics(shots, frames, arguments, work: str):
+    """The raw capture, the gallery and the heroes, into store/lite/graphics."""
     from PIL import Image
 
     os.makedirs(GRAPHICS, exist_ok=True)
     quiet = arguments.silent
     # A gallery image left from a longer SHOTS would otherwise survive beside the new ones.
-    # Only the numbered ones: the published hero and the cover live here too.
+    # Only the numbered ones: the cover lives here too.
     numbered = re.compile(r"CateyeTime[0-9]+\.png$")
     for name in os.listdir(GRAPHICS):
         if numbered.match(name):
@@ -309,7 +381,8 @@ def write_graphics(tools, frames, arguments):
         screen.convert("RGB").save(path)
     report(path, quiet)
 
-    for index, frame in enumerate(frames, start=1):
+    gallery = [frame for shot, frame in zip(shots, frames) if shot.gallery]
+    for index, frame in enumerate(gallery, start=1):
         path = os.path.join(GRAPHICS, GALLERY_NAME.format(index=index))
         with Image.open(frame.watch_path) as watch:
             height = round(GALLERY_WIDTH * watch.height / watch.width)
@@ -319,41 +392,19 @@ def write_graphics(tools, frames, arguments):
         flatten(resized, arguments.background).save(path)
         report(path, quiet)
 
-    # The banner is the hero scaled, not composed again: the placement is random, and the
-    # banner is meant to be the same picture, smaller. generate_resized_files is not called,
-    # as it would write a copy of each input under the input's own name.
-    (
-        tools["hero"]()
-        .set_input_paths([frame.watch_path for frame in frames])
-        .set_output_directory(GRAPHICS)
-        .set_hero_filename(HERO_NAME)
-        .set_hero_size(*HERO_SIZE)
-        .set_variations(SIZE_VARIATION, ORIENTATION_VARIATION)
-        .set_max_overlap(MAX_OVERLAP)
-        .prepare_output_directory()
-        .process_input_images()
-        .generate_hero_composition()
-    )
-    path = os.path.join(GRAPHICS, HERO_NAME)
-    with Image.open(path) as hero:
-        composed = hero.convert("RGBA")
-    flatten(composed, arguments.background).save(path)
-    report(path, quiet)
-    path = os.path.join(GRAPHICS, HERO_SMALL_NAME)
-    flatten(composed.resize(HERO_SMALL_SIZE, Image.LANCZOS), arguments.background).save(
-        path
-    )
-    report(path, quiet)
+    heroes(shots, frames, work, quiet, arguments.hero_layout[0],
+           {os.path.join(GRAPHICS, name): size for name, size in HEROES.items()})
 
 
-def write_preview(tools, shots, frames, arguments):
+def write_preview(tools, shots, frames, arguments, work: str):
     """Each watch render at full size, and the contact sheet, into the preview directory."""
     variants, sheet = tools["variants"], tools["sheet"]
     directory = os.path.abspath(arguments.preview)
     # Only what an earlier preview wrote is removed, so a shorter run leaves no stale frame.
     if os.path.isdir(directory):
         for name in os.listdir(directory):
-            if re.fullmatch(r"frame-\d+-.*\.png", name) or name == SHEET_NAME:
+            if (re.fullmatch(r"(frame-\d+-.*|hero-.*)\.png", name)
+                    or name in (SHEET_NAME, HEROES_SHEET_NAME)):
                 os.remove(os.path.join(directory, name))
     os.makedirs(directory, exist_ok=True)
     quiet = arguments.silent
@@ -369,7 +420,7 @@ def write_preview(tools, shots, frames, arguments):
         images.append(path)
 
     labels = [
-        f"{index}. {shot.label}\n{shot.clock()}"
+        f"{index}. {shot.label}\n{shot.clock()}{'' if shot.gallery else ', the hero alone'}"
         for index, shot in enumerate(shots, start=1)
     ]
     rows = tuple(
@@ -384,10 +435,32 @@ def write_preview(tools, shots, frames, arguments):
     )
     plan = variants.Plan("cases", (), tuple({} for _ in labels), rows)
     path = sheet.compose(
-        [sheet.Block("Gallery (make graphics)", plan, images)],
+        [sheet.Block("The gallery, and the hero's fifth (make graphics)", plan, images)],
         os.path.join(directory, SHEET_NAME),
         title=f"Cateye Time on {arguments.device}",
     )
+    report(path, quiet)
+
+    # A hero in each layout asked for, at the store's size, and all of them on one sheet, one
+    # under another with the layout's name, for picking a layout.
+    from PIL import Image, ImageDraw
+
+    candidates = []
+    for layout in arguments.hero_layout:
+        path = os.path.join(directory, f"hero-{layout}.png")
+        heroes(shots, frames, work, quiet, layout, {path: HEROES["CateyeTimeHero.png"]})
+        candidates.append((layout, path))
+    width, height = HEROES["CateyeTimeHero.png"]
+    band = 60
+    board = Image.new("RGB", (width, len(candidates) * (height + band)), "#808080")
+    draw = ImageDraw.Draw(board)
+    for row, (layout, path) in enumerate(candidates):
+        top = row * (height + band)
+        draw.text((20, top + 12), layout, fill="white", font_size=32)
+        with Image.open(path) as hero:
+            board.paste(hero.convert("RGB"), (0, top + band))
+    path = os.path.join(directory, HEROES_SHEET_NAME)
+    board.save(path)
     report(path, quiet)
 
 
@@ -411,8 +484,15 @@ def main():
     parser.add_argument(
         "--background",
         default="white",
-        help="Background for the gallery and hero images, or 'none' to keep them "
-        "transparent (default: white)",
+        help="Background for the gallery images, or 'none' to keep them transparent "
+        "(default: white); the heroes' is their layout's",
+    )
+    parser.add_argument(
+        "--hero-layout",
+        action="append",
+        metavar="LAYOUT",
+        help=f"ghg's layout for the hero (default: {HERO_LAYOUT}); with --preview, repeat it "
+        "to write a candidate hero in each, and a sheet of them",
     )
     parser.add_argument(
         "--platform",
@@ -428,6 +508,11 @@ def main():
         "-q", "--silent", action="store_true", help="Print nothing but errors"
     )
     arguments = parser.parse_args()
+    arguments.hero_layout = arguments.hero_layout or [HERO_LAYOUT]
+    if not arguments.preview and len(arguments.hero_layout) > 1:
+        parser.error("the store has one hero: name one --hero-layout, or use --preview")
+    for layout in arguments.hero_layout:
+        hero_order(layout)
     if not arguments.preview and arguments.device != DEFAULT_DEVICE:
         parser.error(
             f"the store images are taken on {DEFAULT_DEVICE}; --device is for --preview"
@@ -438,9 +523,9 @@ def main():
     with tempfile.TemporaryDirectory(prefix="cateye-graphics-") as work:
         frames = capture(tools, shots, arguments, work)
         if arguments.preview:
-            write_preview(tools, shots, frames, arguments)
+            write_preview(tools, shots, frames, arguments, work)
         else:
-            write_graphics(tools, frames, arguments)
+            write_graphics(shots, frames, arguments, work)
     return 0
 
 

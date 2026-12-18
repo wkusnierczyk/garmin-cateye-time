@@ -141,27 +141,28 @@ Each supported product is mapped to the icon its device asks for:
 
 ## Store and README images
 
-`make graphics` captures the store gallery, the README's pictures and a draft hero into
-`store/lite/graphics/`, on the epix Pro (Gen 2) 47 mm; `make preview` captures the same frames at full
-size onto a labelled contact sheet, `.dev/scratchpad/preview/contact-sheet.png`, for review.
+`make graphics` captures the store gallery and the README's pictures, and makes the hero, into
+`store/lite/graphics/`, on the epix Pro (Gen 2) 47 mm; `make preview` captures the same frames, the
+hero's fifth among them, at full size onto a labelled contact sheet,
+`.dev/scratchpad/preview/contact-sheet.png`, for review.
 
 | File | What |
 |:--|:--|
 | `CateyeTimeCapture.png` | the first frame's screen, 416 × 416, nothing around it |
 | `CateyeTime1.png` to `CateyeTime4.png` | the gallery, and the README's: the watch around the face, 200 px wide |
-| `CateyeTimeHero-draft.png`, `CateyeTimeHero-draft-small.png` | the four watches scattered across 1440 × 720, and the same at 900 × 450 |
-| `CateyeTimeHero.png`, `CateyeTimeHero-small.png` | the published hero and the README's banner: a draft adopted, which `make graphics` never overwrites |
+| `CateyeTimeHero.png`, `CateyeTimeHero-small.png` | the store's hero, 1440 × 720, and the README's banner, 900 × 450: five watches ([*The hero*](#the-hero)) |
 | `CateyeTimeCover.png` | the store cover, from `make icons` ([*The launcher icon*](#the-launcher-icon)) |
 
 Each image is a moment and a set of settings, listed in
 [`tools/make-graphics.py`](../tools/make-graphics.py): the face as it comes, at 10:08:42; amber eyes,
 alert, with slit pupils, and a coral trail whose newest print is amber; blue eyes with wide pupils, a
-sky trail and the time in light grey; and always-on. Each frame is a build of its own through
+sky trail and the time in light grey; always-on; and, for the hero alone, green eyes, sleepy, with a
+mint trail. Each frame is a build of its own through
 `graphics.jungle`, with its settings as the properties' defaults: the capture build puts `capture/` on
 the source path, whose `Now.mc` answers the clock, the casual blink's seconds and the display mode
 from the frame's moment, in place of [`source/Now.mc`](../source/Now.mc)'s (`(:live)`, which it
-excludes). So the trail is full, the eyes are open and always-on can be drawn, which the simulator
-will not do without its window; everything is drawn by the face's own code in the real simulator, and
+excludes). So each frame shows a given second, the same on every run, the eyes are open and
+always-on can be drawn, which the simulator will not do without its window; everything is drawn by the face's own code in the real simulator, and
 the same face draws the same images. The capture build is never shipped: with `capture/` on any other
 build's path, or the exclusion dropped, the build stops with `Redefinition of 'clockTime' in '$.Now'`.
 
@@ -170,14 +171,29 @@ else: no desktop simulator, no SDK and no screen-recording permission. The image
 (`docker login ghcr.io`); it is amd64 only, and on an arm64 Mac it runs emulated (`PLATFORM`, by default
 `linux/amd64`). They also need
 [`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1 or newer
-with Pillow 11.3.0, in `GRAPHICS_PYTHON`, as the icons do.
+with Pillow 11.3.0, in `GRAPHICS_PYTHON`, as the icons do, and the heroes uv's `uvx`.
 
 Run `make graphics` again whenever what the face draws changes: nothing reports the images stale.
 
 ### The hero
 
-The store's hero must be exactly 1440 × 720. `make graphics` composes a draft from the four gallery
-watches with `garmin-graphics-generator`; the placement is random, so look at it and run it again if it
-is poor. The published hero, `CateyeTimeHero.png`, with `CateyeTimeHero-small.png` at 900 × 450 for the
-README, is a draft adopted by copying it over (0.1.0: the draft of 18 December 2026). Adopt a new one
-whenever the gallery changes.
+The store's hero must be exactly 1440 × 720. A hero shows an odd number of watches, five, never one
+per gallery frame (the owner, 2026-12-14, in `garmin-hero-generator`'s
+[design](https://github.com/wkusnierczyk/garmin-hero-generator/blob/main/docs/design.md), *How many
+watches*; PR #48): five screens, the four gallery scenes and one for the hero alone (green eyes,
+sleepy, with a mint trail), on five epix Pro watches.
+
+`make graphics` makes both heroes with the family's hero generator,
+[`ghg`](https://github.com/wkusnierczyk/garmin-hero-generator), as Ferrata Time does, in one of its
+five-watch layouts, `5a` to `5d`, each on white or on black (`ghg list --watches 5`): `HERO_LAYOUT`,
+by default `5a-white`, five in a shallow arc, the middle one nearest. `tools/make-graphics.py`'s
+`HERO_ORDERS` says which screen fills which slot in each arrangement: the defaults in the largest, the
+others round them. `make preview HERO_LAYOUTS="5a-white 5d-black"` makes a candidate hero in each
+layout named, and a sheet of them, `.dev/scratchpad/preview/heroes.png`, for picking one.
+
+Each hero is made at its own size, `--size 1440x720` and `--size 900x450`, never one resized from the
+other. `ghg` places nothing at random, and it is pinned,
+`garmin-hero-generator==0.2.1` with `pillow==13.0.0` and `numpy==2.5.5`, which its warp runs on, and run
+through uv's `uvx`, which fetches them on a first run; so the same captures give the same heroes, byte for
+byte, and there is nothing to roll or adopt. Look at the heroes before committing a bump of any of the
+three. The heroes carry no name and no icon: the cover carries the eye.

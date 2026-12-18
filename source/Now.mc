@@ -9,7 +9,8 @@ import Toybox.Lang;
 // through here, so that the capture build can stand a fixed moment in for them (#17), as Climber
 // Time's does (wkusnierczyk/garmin-climber-time#7).
 //
-// A store image needs a given second, for a full trail, and a frame with the eyes open: the
+// A store image needs a given second, so that the same build draws the same frame every time
+// (the trail is worked out from the clock's second), and a frame with the eyes open: the
 // simulator in a container runs on the real clock, and blinks when it likes. It will not enter
 // always-on headlessly either: Display Mode is a menu of its window, which it does not persist
 // (playbook, reference/graphics.md). graphics.jungle puts capture/ on the source path, whose

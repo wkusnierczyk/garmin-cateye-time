@@ -25,7 +25,7 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 | `make test` | runs the unit tests in the simulator |
 | `make check` | the consistency checks, which need no SDK |
 | `make artwork` | draws the paw prints, the eyes and the time's digits again for every resolution ([`graphics.md`](graphics.md)) |
-| `make graphics` | captures the store gallery, the README's pictures and a draft hero into `store/lite/graphics/` ([`graphics.md`](graphics.md#store-and-readme-images)) |
+| `make graphics` | captures the store gallery and the README's pictures, and makes the hero, into `store/lite/graphics/` ([`graphics.md`](graphics.md#store-and-readme-images)) |
 | `make sideload` | builds for the watch connected over USB and copies it there; for the development build, also creates its log file there |
 | `make export EDITION=lite` | the signed store bundle, `export/CateyeTime-<version>.iq` (`EDITION=premium`: `CateyeTimePremium-<version>.iq`) |
 | `make check-store` | builds all three and checks that nothing of the development build is in a store build |
