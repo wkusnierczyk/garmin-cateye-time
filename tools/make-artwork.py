@@ -426,7 +426,7 @@ def layout_scale():
     with open(LAYOUT, encoding='utf-8') as source:
         code = re.sub(r'/\*.*?\*/|//[^\n]*', '', source.read(), flags=re.S)
     plain = re.findall(r'^\s*const\s+RECTANGLE_SCALE\s*=\s*([0-9]+(?:\.[0-9]+)?)\s*;', code, re.M)
-    every = re.findall(r'\bRECTANGLE_SCALE\s*=', code)
+    every = re.findall(r'\bRECTANGLE_SCALE\s*=(?!=)', code)
     return float(plain[0]) if len(plain) == 1 and len(every) == 1 else None
 
 
@@ -456,6 +456,12 @@ def main(arguments):
     if scale != RECTANGLE_SCALE:
         sys.exit(f"RECTANGLE_SCALE is {RECTANGLE_SCALE} here and {scale} in {os.path.relpath(LAYOUT, ROOT)}:"
                  " the face would be placed at another size than its artwork is drawn at")
+    # The sides source/tests/LayoutTest.mc pins for Layout.frame: the formula above must give the same,
+    # or the artwork would be drawn for another side than the watch places it at.
+    for screen, side in ((('rectangle', 320, 360), 308), (('rectangle', 448, 486), 430)):
+        if face_side(screen) != side:
+            sys.exit(f"face_side gives {face_side(screen)} for {screen[1]} x {screen[2]}, but Layout.frame"
+                     f" gives {side} (LayoutTest): the two formulas differ")
     wrong = 0
     for screen in SCREENS:
         files = artwork(face_side(screen))
