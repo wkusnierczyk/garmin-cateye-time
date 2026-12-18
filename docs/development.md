@@ -82,10 +82,17 @@ measure the face on the watch, which no store build carries.
   changed there makes the scene again, one more scene-made update. Browse briefly, or reset after.
 
 A watch sideloaded before the face was renamed
-([issue #37](https://github.com/wkusnierczyk/garmin-cateye-time/issues/37)) holds the build as
-`GARMIN/Apps/CatpawTimeDev.prg`, with its log `GARMIN/Apps/LOGS/CatpawTimeDev.TXT`. `make sideload`
-replaces only a file of the name it sends, `CateyeTimeDev.prg`, so delete the old pair by hand first
-(copy the log off if its figures are wanted).
+([issue #37](https://github.com/wkusnierczyk/garmin-cateye-time/issues/37)) has the old build installed
+as *Catpaw Time Dev* (or *Catpaw Time*, *Catpaw Time Premium*), a separate app from the renamed one:
+the watch files an app's settings and storage by its program's name, so `CateyeTimeDev.prg` starts
+with default settings and no stored measurements. Before installing the renamed build:
+
+1. If a day of measurement is running on the old build, photograph its four *Measurements* screens
+   first; the figures live in its storage, which cannot be read back.
+2. Copy its logs off: `GARMIN/Apps/LOGS/CatpawTimeDev.TXT` and `.BAK`.
+3. After the renamed build is installed, remove *Catpaw Time Dev* in the watch's Connect IQ list;
+   its `.prg` has left `GARMIN/Apps` at the watch's first restart anyway. Its files in
+   `GARMIN/Apps/SETTINGS` and `DATA` (`CatpawTimeDev.*`) may stay behind; they can be deleted.
 
 ### A trial on another watch
 

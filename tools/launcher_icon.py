@@ -19,8 +19,9 @@ _spec = importlib.util.spec_from_file_location('artwork', os.path.join(TOOLS, 'm
 artwork = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(artwork)
 
-# The eye's width, a fraction of the icon's edge: a little over the whole of it, so that its
-# corners run just off the icon's sides (option C of the owner's pick, issue #37).
+# The width of the eye's box (its iris bitmap), a fraction of the icon's edge: a little over the
+# whole of it. The lids are narrower than the box, so the eye itself ends 2 to 4 px inside the
+# icon's sides (option C of the owner's pick, issue #37).
 EYE_WIDTH = 1.04
 
 IRIS = dict(artwork.IRISES)['Green']
