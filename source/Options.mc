@@ -53,6 +53,7 @@ module Options {
 
     function all() as Array<Option> {
         return [
+            new Option("secondsPaws", Rez.Strings.SettingSecondsPaws, null, 1),
             new Option("trailLength", Rez.Strings.SettingTrailLength, [
                 Rez.Strings.Seconds15, Rez.Strings.Seconds30, Rez.Strings.Seconds45,
                 Rez.Strings.Seconds60

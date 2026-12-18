@@ -47,11 +47,14 @@ class Glyphs {
 
 // What the face draws with, prepared for one state of the settings: the fonts, loaded
 // and placed, and the colours of the fading trail. Made again when a setting changes.
+//
+// With the seconds paws off (§11), the trail's font is not loaded, nor its places and colours
+// worked out: prints is null, and shades and slots are empty.
 class Scene {
 
     var settings as Settings;
     var eyes as Eyes;
-    var prints as Glyphs;
+    var prints as Glyphs?;
     var ticks as Glyphs;
     var nose as Glyphs;
     // The time's font, and the point its text is centred on (Layout.timeCentre).
@@ -70,13 +73,17 @@ class Scene {
         settings = from;
         eyes = new Eyes(from.iris, from.openness, from.pupil);
 
-        var steps = [] as Array<[Float, Float]>;
         slots = [] as Array<String>;
-        for (var slot = 0; slot < Trail.SLOTS; slot++) {
-            steps.add(Layout.slotPoint(slot, Layout.printRadius(slot)));
-            slots.add(('0'.toNumber() + slot).toChar().toString());
+        shades = [] as Array<Number>;
+        if (from.paws) {
+            var steps = [] as Array<[Float, Float]>;
+            for (var slot = 0; slot < Trail.SLOTS; slot++) {
+                steps.add(Layout.slotPoint(slot, Layout.printRadius(slot)));
+                slots.add(('0'.toNumber() + slot).toChar().toString());
+            }
+            prints = new Glyphs(Rez.Fonts.Prints, dc, steps);
+            shades = Trail.shades(from.trailColour, from.leaderColour, from.trail);
         }
-        prints = new Glyphs(Rez.Fonts.Prints, dc, steps);
 
         var tickPlaces = [] as Array<[Float, Float]>;
         for (var slot = 0; slot < Trail.SLOTS; slot += 5) {
@@ -92,7 +99,6 @@ class Scene {
             time[0] - dc.getTextWidthInPixels("A", veil) / 2,
             time[1] - dc.getFontHeight(veil) / 2
         ];
-        shades = Trail.shades(from.trailColour, from.leaderColour, from.trail);
     }
 
 }

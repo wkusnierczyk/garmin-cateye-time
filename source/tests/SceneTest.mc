@@ -1,0 +1,70 @@
+using Toybox.Application.Properties;
+using Toybox.Graphics;
+using Toybox.Test;
+
+import Toybox.Lang;
+
+
+(:test)
+class SceneTest {
+
+    private static function chosen(paws as Boolean) as Array<Number> {
+        var options = Options.all();
+        var values = [] as Array<Number>;
+        for (var i = 0; i < options.size(); i++) {
+            values.add(options[i].fallback);
+        }
+        values[0] = paws ? 1 : 0;
+        return values;
+    }
+
+    private static function dc() as Graphics.Dc {
+        return (Graphics.createBufferedBitmap({ :width => 16, :height => 16 }).get()
+            as Graphics.BufferedBitmap).getDc();
+    }
+
+    // With the seconds paws on, the scene has the trail: its font, its 60 places and a colour
+    // for every print that shows, 59 on the 60 s trail.
+    (:test)
+    static function thePawsOnHaveTheTrail(logger as Test.Logger) as Boolean {
+        var scene = new Scene(new Settings(chosen(true)), dc());
+        Test.assert(scene.prints != null);
+        Test.assertEqual(scene.slots.size(), Trail.SLOTS);
+        Test.assertEqual(scene.shades.size(), 59);
+        return true;
+    }
+
+    // With them off, none of it is loaded or worked out, and the update draws no print: the
+    // trail's loop has no prints to draw and no shades to go through.
+    (:test)
+    static function thePawsOffHaveNoTrail(logger as Test.Logger) as Boolean {
+        var scene = new Scene(new Settings(chosen(false)), dc());
+        Test.assert(scene.prints == null);
+        Test.assertEqual(scene.slots.size(), 0);
+        Test.assertEqual(scene.shades.size(), 0);
+        // The rest of the face is there.
+        Test.assert(scene.ticks != null && scene.nose != null && scene.eyes != null);
+        return true;
+    }
+
+    // The face draws an update with the paws off, and on again, without an error: the scene is
+    // made from the stored setting, and made again after the change.
+    (:test)
+    static function theFaceDrawsWithThePawsOffAndOn(logger as Test.Logger) as Boolean {
+        var before = Properties.getValue("secondsPaws");
+        try {
+            var face = new Face();
+            var canvas = dc();
+            Properties.setValue("secondsPaws", false);
+            face.settingsChanged();
+            face.onUpdate(canvas);
+            Properties.setValue("secondsPaws", true);
+            face.settingsChanged();
+            face.onUpdate(canvas);
+        } finally {
+            Properties.setValue("secondsPaws", before as Boolean);
+        }
+        return true;
+    }
+
+}

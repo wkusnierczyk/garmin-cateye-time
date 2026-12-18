@@ -1,4 +1,5 @@
 using Toybox.Application;
+using Toybox.Application.Properties;
 using Toybox.Test;
 
 import Toybox.Lang;
@@ -20,6 +21,7 @@ class SettingsTest {
     (:test)
     static function theDefaultsAreTheDesigns(logger as Test.Logger) as Boolean {
         var settings = new Settings(defaults());
+        Test.assertEqual(settings.paws, true);
         Test.assertEqual(settings.trail, 60);
         // The eyes' colour, and they are green.
         Test.assertEqual(settings.timeColour, 0xA9CF3E);
@@ -53,9 +55,9 @@ class SettingsTest {
     (:test)
     static function theNewestPrintTakesTheTrailsColourUnlessGivenOne(logger as Test.Logger) as Boolean {
         var chosen = defaults();
-        chosen[2] = 7;
+        chosen[3] = 7;
         Test.assertEqual(new Settings(chosen).leaderColour, 0x9FD3E6);
-        chosen[3] = 2;
+        chosen[4] = 2;
         Test.assertEqual(new Settings(chosen).leaderColour, 0xFE0101);
         return true;
     }
@@ -66,10 +68,10 @@ class SettingsTest {
         var chosen = defaults();
         var middles = [0xF5B42E, 0xA9CF3E, 0x8EC9E8];
         for (var iris = 0; iris < 3; iris++) {
-            chosen[4] = iris;
-            chosen[1] = 0;
+            chosen[5] = iris;
+            chosen[2] = 0;
             Test.assertEqual(new Settings(chosen).timeColour, middles[iris]);
-            chosen[1] = 1;
+            chosen[2] = 1;
             Test.assertEqual(new Settings(chosen).timeColour, 0x9A8F84);
         }
         return true;
@@ -87,6 +89,43 @@ class SettingsTest {
             }
         }
         Settings.read();
+        return true;
+    }
+
+    // The seconds paws off keep the trail's own settings as they are, to come back with the paws.
+    (:test)
+    static function thePawsOffKeepTheTrailsSettings(logger as Test.Logger) as Boolean {
+        var chosen = defaults();
+        chosen[0] = 0;
+        chosen[1] = 1;
+        chosen[3] = 7;
+        var settings = new Settings(chosen);
+        Test.assertEqual(settings.paws, false);
+        Test.assertEqual(settings.trail, 30);
+        Test.assertEqual(settings.trailColour, 0x9FD3E6);
+        return true;
+    }
+
+    // The watch's menu keeps every row with the paws off, the trail's among them, as they are.
+    (:test)
+    static function theMenuKeepsTheTrailsRowsWithThePawsOff(logger as Test.Logger) as Boolean {
+        var before = Properties.getValue("secondsPaws");
+        Properties.setValue("secondsPaws", false);
+        try {
+            var menu = new SettingsMenu();
+            var options = Options.all();
+            for (var i = 0; i < options.size(); i++) {
+                var item = menu.getItem(i);
+                Test.assertMessage(item != null && (item.getId() as String).equals(options[i].key),
+                    options[i].key + " has its row");
+            }
+            Test.assert(menu.getItem(options.size()) == null);
+            var first = menu.getItem(0);
+            Test.assertMessage(first != null && (first.getSubLabel() as String).equals(
+                Application.loadResource(Rez.Strings.Off) as String), "the paws show Off");
+        } finally {
+            Properties.setValue("secondsPaws", before as Boolean);
+        }
         return true;
     }
 

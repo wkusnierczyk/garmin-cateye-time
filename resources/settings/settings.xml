@@ -3,6 +3,9 @@
 
     <!-- The phone's settings screen: the same settings, values and order as the watch's own menu,
          source/Options.mc (make check-settings). -->
+    <setting propertyKey="@Properties.secondsPaws" title="@Strings.SettingSecondsPaws">
+        <settingConfig type="boolean"/>
+    </setting>
     <setting propertyKey="@Properties.trailLength" title="@Strings.SettingTrailLength">
         <settingConfig type="list">
             <listEntry value="0">@Strings.Seconds15</listEntry>

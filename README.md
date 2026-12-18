@@ -31,7 +31,8 @@ centre blink as the time changes.
 * The **time** is under the nose, hours and minutes, `H:MM`: on 24 hours or 12, as the watch is set.
   It is in the colour of the eyes unless you choose light grey.
 * The **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
-  the oldest, a minute old, is gone.
+  the oldest, a minute old, is gone. With *Seconds paws* off there is no trail, and the face shows the
+  time, the eyes and the hour ticks alone.
 
 Short lines at the rim mark the hours, with a longer and wider one at 12.
 
@@ -49,6 +50,7 @@ On the watch, select steps a setting to its next value.
 
 | Setting | Values | Default |
 |:--|:--|:--|
+| Seconds paws | on, off | on |
 | Trail length | 15, 30, 45 or 60 s | 60 s |
 | Time colour | eyes, light grey | eyes |
 | Trail colour | cream, red, coral, amber, rose, pink, mint, sky | cream |
@@ -62,6 +64,9 @@ On the watch, select steps a setting to its next value.
 | Nose | on, off | on |
 
 With *eyes*, the time takes the colour of the eyes, whichever you choose: amber, green or blue.
+
+With *Seconds paws* off, the trail's settings (*Trail length*, *Trail colour*, *Newest print*) stay in
+the list as they are, and do nothing until the paws are on again.
 
 ## Status
 
