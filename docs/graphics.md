@@ -7,7 +7,7 @@ outlines in [`design/DESIGN.md`](../design/DESIGN.md), once for each resolution 
 Solar's 280 × 280, which no manifest lists, for its trial: [`devices.md`](devices.md)), into
 `resources-<shape>-<W>x<H>/`, named after Connect IQ's device family (`round-416x416`,
 `rectangle-320x360`), which is how the watch picks them. On a rectangular screen everything is drawn
-for the largest circle that fits, its width ([`docs/devices.md`](devices.md)). Nothing there is edited by
+for the face's circle there, 96 % of the screen's width ([`docs/devices.md`](devices.md)). Nothing there is edited by
 hand: change the tool, then
 
 ```bash

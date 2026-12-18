@@ -85,7 +85,7 @@ switches between the two and measures the face on the watch
 ## Devices
 
 Garmin watches with an AMOLED screen and Connect IQ 5.0 or newer: 50 round ones, and the rectangular
-Venu Sq 2 and Venu X1, where the face is the largest circle that fits, with the corners black. Not the
+Venu Sq 2 and Venu X1, where the face is a circle 96 % as wide as the screen, with the corners black. Not the
 Instinct Crossover AMOLED, whose hands would pass over the face. The face was designed on an epix Pro
 (Gen 2) 47 mm. The list, and why other screens are left out, is in [`docs/devices.md`](docs/devices.md).
 

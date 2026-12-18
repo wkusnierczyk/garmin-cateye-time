@@ -48,7 +48,9 @@ At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresse
 
 **Other watches (owner, 17 December 2026, issue #7).** The face ships on the AMOLED watches, round and rectangular:
 
-- **Rectangular screens** (Venu Sq 2 and Sq 2 Music, 320 × 360; Venu X1, 448 × 486; issue #21): the face is a circle and stays one. It is drawn in the largest circle that fits, centred: as wide as the screen, with 20 px (Venu Sq 2) or 19 px (Venu X1) of black above and below it. The face's side is that circle's diameter, so every fraction below is of 320 or 448 px there, and the artwork is drawn at that size (`resources-rectangle-<W>x<H>/`). The corners stay black: the face is a ring at the rim, and nothing on it belongs in a corner.
+- **Rectangular screens** (Venu Sq 2 and Sq 2 Music, 320 × 360; Venu X1, 448 × 486; issue #21): the face is a circle and stays one. It is drawn at **96 % of the largest circle that fits**, centred (owner, 18 December 2026, issue #36): 308 px on the Venu Sq 2, with 6 px of black at either side and 26 px above and below; 430 px on the Venu X1, with 9 px at either side and 28 px above and below. The side is 96 % of the screen's width rounded to an even number of pixels, so that the face is centred on whole pixels. The face's side is that circle's diameter, so every fraction below is of 308 or 430 px there, and the artwork is drawn at that size (`resources-rectangle-<W>x<H>/`). The corners stay black: the face is a ring at the rim, and nothing on it belongs in a corner.
+  - Why 96 %: in the largest circle that fits, the hour ticks at 3 and 9 o'clock (§3.1) reach the screen's sides. The owner picked 96 % from a mock-up of 100, 96 and 92 %, so that they clear them. At 96 % the ticks at 3 and 9 o'clock stand 6 px clear of the sides on the Venu Sq 2 and 10 px on the Venu X1, counting the black columns before the first pixel their smooth edges touch (the tips' geometric ends are 7.1 and 10.6 px in), and nothing the face draws is cut off by the screen.
+  - `Layout.RECTANGLE_SCALE` (`source/utils/Layout.mc`) places the face at that side, and `tools/make-artwork.py` draws the rectangles' artwork at it from its own `RECTANGLE_SCALE`; `make artwork` and `make check-artwork` refuse to run if the two differ. Round screens are unchanged.
 - **Instinct Crossover AMOLED: out.** Its physical hands pass over the face.
 - **MIP screens: undecided**, until a try on a fēnix 7X Solar (issue #22). The fade and the irises would band in 64 colours.
 
@@ -63,7 +65,7 @@ At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresse
 - **Hour ticks** (owner, 18 December 2026, issue #29; the *Hour ticks* setting, on by default): 12 short radial lines from radius 197.5 to 206.5 px, 9 px long and 3.5 px wide; the one at 12 o'clock from 194.5, 12 px long and 5.5 px wide. Colour `#B8AEA0`, drawn behind the trail and the paws. They replace the first build's 5-second dots (3 px at radius 201, 5 px at 12, `#4A4540`), too small and too dark to see on the watch.
   - The size is the owner's pick (18 December 2026), from a mock-up of four: the first mock-up's length (198 to 207, 195 at 12), and wider than built at first (3.5 px rather than 2.5). A first build drew them from 200.5 to 206.5, 6 px long and 2.5 px wide (4 at 12), to touch nothing; the owner preferred them longer and wider.
   - At that length the minute paw covers a tick's inner end while it sits on a 5-minute mark: it reaches out to about 200 px, and is drawn over the tick, as an analog hand passes over a marker. On the *Inner ring* layout (§4.3) the outer prints, which reach about 199, overlap the inner ends of some ticks the same way. The owner accepted both. The trail's own prints (to about 192) and the hour paw (to about 182, on either layout) stay clear of the ticks, which start at 194.5, and so do the eyes (to about 156).
-  - 206.5 is the outer end so that the tips stay on the screen: no pixel the tips' smooth edges cover has its centre outside the face's circle, on any supported resolution, round or, as the inscribed circle, rectangular (§2). Ending at 207, a few faint tip pixels (2 % coverage) at 8, 10 and 11 o'clock lay just outside the 390 px screen (Venu 3S). The mock-up's ends are therefore moved in half a pixel, keeping its lengths.
+  - 206.5 is the outer end so that the tips stay on the screen: no pixel the tips' smooth edges cover has its centre outside the face's circle, on any supported resolution, round or rectangular (where the face's circle is 96 % of the inscribed one, so the tips stand well inside the screen, §2). Ending at 207, a few faint tip pixels (2 % coverage) at 8, 10 and 11 o'clock lay just outside the 390 px screen (Venu 3S). The mock-up's ends are therefore moved in half a pixel, keeping its lengths.
 
 ### 3.2 Fade and length
 
@@ -361,12 +363,12 @@ Per the playbook (`reference/mocks.md`), the next mock should be a standalone HT
 | Blinks shown as whole one-second frames in the mockups | that is what the watch can draw |
 | Always-on mode deferred | focus on the awake face first |
 | Hour ticks as short radial lines from 197.5 to 206.5 (194.5 at 12), 3.5 px wide (5.5 at 12), on both layouts | the first build's dots were too small and dark to read the time by; the owner picked the longer and wider lines from a mock-up, accepting that the minute paw covers a tick's inner end on a 5-minute mark (owner, 18 Dec 2026; §3.1) |
-| On a rectangular screen, the largest circle that fits, centred; the corners black | the face is a ring at the rim: stretched to the screen it would be an oval, and nothing on it belongs in a corner (§2; the rectangular watches are in by the owner's decision, 17 Dec 2026) |
+| On a rectangular screen, 96 % of the largest circle that fits, centred; the corners black | the face is a ring at the rim: stretched to the screen it would be an oval, and nothing on it belongs in a corner (§2; the rectangular watches are in by the owner's decision, 17 Dec 2026); at 96 % the hour ticks clear the screen's sides, which at 100 % they reach (the owner's pick from a mock-up, 18 Dec 2026, issue #36) |
 | Instinct Crossover AMOLED left out | its physical hands pass over the face (owner, 17 Dec 2026) |
 
 ## 15. Proportions
 
-The sizes of §3 to §5 as the build states them, in fractions of the face's side (the screen's, or on a rectangular screen the width, §2), with the pixels they have on the 416 px mockups. The places are in `source/utils/Layout.mc`, the shapes' sizes in `tools/make-artwork.py`.
+The sizes of §3 to §5 as the build states them, in fractions of the face's side (the screen's, or on a rectangular screen 96 % of the width, §2), with the pixels they have on the 416 px mockups. The places are in `source/utils/Layout.mc`, the shapes' sizes in `tools/make-artwork.py`.
 
 | What | Fraction | At 416 px |
 |:--|--:|--:|

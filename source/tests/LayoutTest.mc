@@ -71,16 +71,20 @@ class LayoutTest {
     static function aCellIsCentredOnItsPoint(logger as Test.Logger) as Boolean {
         Test.assertEqual(Layout.corner(0.5, 416, 0, 20), 198);
         Test.assertEqual(Layout.corner(0.0, 416, 0, 20), -10);
-        // On the Venu Sq 2, the face's square starts 20 px down.
-        Test.assertEqual(Layout.corner(0.5, 320, 20, 20), 170);
+        // On the Venu Sq 2, the face's square is 308 px and starts 6 px in and 26 px down.
+        Test.assertEqual(Layout.corner(0.5, 308, 6, 20), 150);
+        Test.assertEqual(Layout.corner(0.5, 308, 26, 20), 170);
         return true;
     }
 
-    // The face is the largest circle that fits, centred; a square screen is all face.
+    // A square screen is all face. On a rectangular one the face is 96 % of the largest circle that
+    // fits, an even number of pixels, centred (§2): 308 px on the Venu Sq 2, 430 on the Venu X1, the
+    // sides tools/make-artwork.py draws their artwork at.
     (:test)
-    static function theFaceIsTheLargestCircleThatFitsCentred(logger as Test.Logger) as Boolean {
-        var screens = [[416, 416], [320, 360], [448, 486], [360, 320]];
-        var frames = [[416, 0, 0], [320, 0, 20], [448, 0, 19], [320, 20, 0]];
+    static function theFaceIsCentredAndOnARectangle96PercentOfTheLargestCircle(logger as Test.Logger) as Boolean {
+        Test.assert(near(Layout.RECTANGLE_SCALE, 0.96));
+        var screens = [[416, 416], [390, 390], [320, 360], [448, 486], [360, 320]];
+        var frames = [[416, 0, 0], [390, 0, 0], [308, 6, 26], [430, 9, 28], [308, 26, 6]];
         for (var i = 0; i < screens.size(); i++) {
             var f = Layout.frame(screens[i][0] as Number, screens[i][1] as Number);
             Test.assertMessage(f[0] == frames[i][0] && f[1] == frames[i][1] && f[2] == frames[i][2],

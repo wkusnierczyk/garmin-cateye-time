@@ -25,7 +25,8 @@ For each resolution, resources-<shape>-<W>x<H>/ (Connect IQ's device family) get
 
 with the sections those of design/DESIGN.md. Its reference arithmetic, design/canvas/Glow.dc.html,
 is what the shapes below are taken from. Sizes are fractions of the face's side (§15 there): the
-screen's on a round one, and the largest circle's that fits on a rectangular one, its width (§2).
+screen's on a round one, and on a rectangular one RECTANGLE_SCALE of the largest circle's that
+fits, its width, rounded to an even number of pixels (§2; face_side).
 A shape's own outline stays in the box the design draws it in.
 
 Every cell of a font is as wide and as high as the next, with the shape's centre at the cell's
@@ -54,6 +55,12 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 # when MIP is decided against.
 SCREENS = (('round', 280, 280), ('round', 360, 360), ('round', 390, 390), ('round', 416, 416),
            ('round', 454, 454), ('round', 466, 466), ('rectangle', 320, 360), ('rectangle', 448, 486))
+
+# On a rectangular screen, the face's side as a fraction of the largest circle's that fits (§2).
+# source/utils/Layout.mc's RECTANGLE_SCALE places the face at the same side: the tool reads it
+# there and refuses to run if the two differ (layout_scale).
+RECTANGLE_SCALE = 0.96
+LAYOUT = os.path.join(ROOT, 'source', 'utils', 'Layout.mc')
 
 # How many samples each way make a pixel's coverage.
 SUPERSAMPLE = 8
@@ -399,8 +406,22 @@ def directory(screen):
 
 
 def face_side(screen):
-    """The face's side on a screen: the largest circle that fits (Layout.frame)."""
-    return min(screen[1:])
+    """The face's side on a screen, as Layout.frame has it: the screen's on a round one; on a
+    rectangular one RECTANGLE_SCALE of the largest circle that fits, rounded to an even number
+    of pixels, so that it is centred on whole pixels. Monkey C's Math.round rounds halves up,
+    as floor(x + 0.5) does."""
+    _, width, height = screen
+    side = min(width, height)
+    if width == height:
+        return side
+    return 2 * math.floor(side * RECTANGLE_SCALE / 2 + 0.5)
+
+
+def layout_scale():
+    """source/utils/Layout.mc's RECTANGLE_SCALE, or None if it states none."""
+    with open(LAYOUT, encoding='utf-8') as source:
+        found = re.findall(r'^\s*const\s+RECTANGLE_SCALE\s*=\s*([0-9.]+)\s*;', source.read(), re.M)
+    return float(found[0]) if len(found) == 1 else None
 
 
 def alike(image, drawn):
@@ -425,6 +446,10 @@ def main(arguments):
     if arguments not in ([], ['--check']):
         sys.exit(__doc__)
     check = bool(arguments)
+    scale = layout_scale()
+    if scale != RECTANGLE_SCALE:
+        sys.exit(f"RECTANGLE_SCALE is {RECTANGLE_SCALE} here and {scale} in {os.path.relpath(LAYOUT, ROOT)}:"
+                 " the face would be placed at another size than its artwork is drawn at")
     wrong = 0
     for screen in SCREENS:
         files = artwork(face_side(screen))
