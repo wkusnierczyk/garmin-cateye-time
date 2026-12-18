@@ -418,10 +418,16 @@ def face_side(screen):
 
 
 def layout_scale():
-    """source/utils/Layout.mc's RECTANGLE_SCALE, or None if it states none."""
+    """source/utils/Layout.mc's RECTANGLE_SCALE, or None unless it states one plain number for it.
+
+    Comments are removed first, so a commented-out declaration is not read for the active one, and
+    any other assignment to the name (a second one, a parenthesised or computed value) gives None,
+    which the callers refuse."""
     with open(LAYOUT, encoding='utf-8') as source:
-        found = re.findall(r'^\s*const\s+RECTANGLE_SCALE\s*=\s*([0-9.]+)\s*;', source.read(), re.M)
-    return float(found[0]) if len(found) == 1 else None
+        code = re.sub(r'/\*.*?\*/|//[^\n]*', '', source.read(), flags=re.S)
+    plain = re.findall(r'^\s*const\s+RECTANGLE_SCALE\s*=\s*([0-9]+(?:\.[0-9]+)?)\s*;', code, re.M)
+    every = re.findall(r'\bRECTANGLE_SCALE\s*=', code)
+    return float(plain[0]) if len(plain) == 1 and len(every) == 1 else None
 
 
 def alike(image, drawn):
