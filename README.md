@@ -65,8 +65,9 @@ On the watch, select steps a setting to its next value.
 
 With *eyes*, the time takes the colour of the eyes, whichever you choose: amber, green or blue.
 
-With *Seconds paws* off, the trail's settings (*Trail length*, *Trail colour*, *Newest print*) stay in
-the list as they are, and do nothing until the paws are on again.
+With *Seconds paws* off, the trail's settings (*Trail length*, *Trail colour*, *Newest print*) leave
+the watch's menu, and come back when the paws are on again. The phone's list keeps them; there they
+do nothing until the paws are on.
 
 ## Status
 

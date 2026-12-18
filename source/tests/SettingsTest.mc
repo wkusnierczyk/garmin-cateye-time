@@ -1,5 +1,6 @@
 using Toybox.Application;
 using Toybox.Application.Properties;
+using Toybox.WatchUi;
 using Toybox.Test;
 
 import Toybox.Lang;
@@ -106,23 +107,58 @@ class SettingsTest {
         return true;
     }
 
-    // The watch's menu keeps every row with the paws off, the trail's among them, as they are.
+    // The keys of a menu's rows, in order, up to the first missing row.
+    static function rowKeys(menu as WatchUi.Menu2) as Array<String> {
+        var keys = [] as Array<String>;
+        for (var i = 0; menu.getItem(i) != null; i++) {
+            keys.add((menu.getItem(i) as WatchUi.MenuItem).getId() as String);
+        }
+        return keys;
+    }
+
+    // The keys of the settings, without the trail's when the paws are off.
+    static function expectedKeys(paws as Boolean) as Array<String> {
+        var options = Options.all();
+        var keys = [] as Array<String>;
+        for (var i = 0; i < options.size(); i++) {
+            if (paws || SettingsMenu.TRAIL.indexOf(options[i].key) < 0) {
+                keys.add(options[i].key);
+            }
+        }
+        return keys;
+    }
+
+    static function sameKeys(a as Array<String>, b as Array<String>) as Boolean {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (var i = 0; i < a.size(); i++) {
+            if (!a[i].equals(b[i])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // With the paws off, the watch's menu has no rows for the trail's settings; stepping the paws on
+    // brings them back in their places, and off again takes them out (issue #41).
     (:test)
-    static function theMenuKeepsTheTrailsRowsWithThePawsOff(logger as Test.Logger) as Boolean {
+    static function theMenuHidesTheTrailsRowsWithThePawsOff(logger as Test.Logger) as Boolean {
         var before = Properties.getValue("secondsPaws");
         Properties.setValue("secondsPaws", false);
         try {
             var menu = new SettingsMenu();
-            var options = Options.all();
-            for (var i = 0; i < options.size(); i++) {
-                var item = menu.getItem(i);
-                Test.assertMessage(item != null && (item.getId() as String).equals(options[i].key),
-                    options[i].key + " has its row");
-            }
-            Test.assert(menu.getItem(options.size()) == null);
+            Test.assertEqual(expectedKeys(false).size(), Options.all().size() - SettingsMenu.TRAIL.size());
+            Test.assertMessage(sameKeys(rowKeys(menu), expectedKeys(false)), "no trail rows with the paws off");
             var first = menu.getItem(0);
             Test.assertMessage(first != null && (first.getSubLabel() as String).equals(
                 Application.loadResource(Rez.Strings.Off) as String), "the paws show Off");
+            menu.step("secondsPaws");
+            menu.refresh();
+            Test.assertMessage(sameKeys(rowKeys(menu), expectedKeys(true)), "every row with the paws on");
+            menu.step("secondsPaws");
+            menu.refresh();
+            Test.assertMessage(sameKeys(rowKeys(menu), expectedKeys(false)), "the trail rows gone again");
         } finally {
             Properties.setValue("secondsPaws", before as Boolean);
         }

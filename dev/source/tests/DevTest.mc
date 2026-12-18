@@ -1,3 +1,4 @@
+using Toybox.Application.Properties;
 using Toybox.Application.Storage;
 using Toybox.Test;
 using Toybox.Time;
@@ -184,6 +185,34 @@ class DevTest {
             Test.assertMessage(!Dev.charged(), "a discharge is no charge");
         } finally {
             Dev.state = was;
+        }
+        return true;
+    }
+
+}
+
+
+// The development build's menu: its own rows stay after the settings' when the menu is made again.
+(:test)
+class DevMenuTest {
+
+    (:test)
+    static function theBuildsRowsSurviveThePawsTurningOff(logger as Test.Logger) as Boolean {
+        var before = Properties.getValue("secondsPaws");
+        Properties.setValue("secondsPaws", true);
+        try {
+            var menu = new DevMenu();
+            var rows = SettingsTest.rowKeys(menu);
+            Test.assertEqual(rows.size(), Options.all().size() + 3);
+            menu.step("secondsPaws");
+            menu.refresh();
+            rows = SettingsTest.rowKeys(menu);
+            var settings = SettingsTest.expectedKeys(false);
+            Test.assertEqual(rows.size(), settings.size() + 3);
+            Test.assert(rows[settings.size()].equals(DevMenu.EDITION));
+            Test.assert(rows[settings.size() + 2].equals(DevMenu.RESET));
+        } finally {
+            Properties.setValue("secondsPaws", before as Boolean);
         }
         return true;
     }

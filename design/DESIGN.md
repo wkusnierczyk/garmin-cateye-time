@@ -56,7 +56,7 @@ At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresse
 
 ## 3. Seconds trail
 
-The trail can be turned off with the *Seconds paws* setting (§11; owner, 18 December 2026, issue #41), on by default. Off, no print is drawn; the hour ticks (§3.1), the eyes, the nose and the time stay as they are. The trail's own settings (length, colours) stay in the phone's list and the watch's menu, shown as they are and doing nothing until the paws are on again, rather than hidden or greyed: Connect IQ's menus have no disabled row, and the phone's settings screen cannot hide one setting on another's value.
+The trail can be turned off with the *Seconds paws* setting (§11; owner, 18 December 2026, issue #41), on by default. Off, no print is drawn; the hour ticks (§3.1), the eyes, the nose and the time stay as they are. The trail's own settings (length, colours) leave the watch's menu while the paws are off, and come back in their places when they are on again (owner, 18 December 2026); the phone's list keeps them, doing nothing until the paws are on, since the phone's settings screen cannot hide one setting on another's value.
 
 With the paws off the build skips the trail's work: the scene (§9) loads no print font and works out neither the 60 places nor the fade, and an awake update draws none of the up to 59 prints, which is most of its drawing. It still updates every second while awake: the system sends those updates, not the face, and the blinks (§6) are whole seconds. What it saves on the watch is not measured yet (issue #10).
 
@@ -302,7 +302,7 @@ Watch settings for the current direction (F, with the time as digits). Values as
 
 | Setting | Values | Default |
 |:--|:--|:--|
-| Seconds paws | on, off | on (owner, 18 December 2026, issue #41); off, the trail's settings stay, inert (§3) |
+| Seconds paws | on, off | on (owner, 18 December 2026, issue #41); off, the trail's settings leave the watch's menu; the phone keeps them, inert (§3) |
 | Trail length | 15, 30, 45, 60 s | 60 s |
 | Time colour | Eyes, Light grey | Eyes |
 | Trail colour | palette | `#E9DCCB` |
