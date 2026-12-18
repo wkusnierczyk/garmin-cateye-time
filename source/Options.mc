@@ -57,11 +57,9 @@ module Options {
                 Rez.Strings.Seconds15, Rez.Strings.Seconds30, Rez.Strings.Seconds45,
                 Rez.Strings.Seconds60
             ] as Array<ResourceId>, 3),
-            new Option("timeMarks", Rez.Strings.SettingTimeMarks, [
-                Rez.Strings.MarksTrail, Rez.Strings.MarksRing
+            new Option("timeColour", Rez.Strings.SettingTimeColour, [
+                Rez.Strings.TimeEyes, Rez.Strings.TimeGrey
             ] as Array<ResourceId>, 0),
-            new Option("hourColour", Rez.Strings.SettingHourColour, colours(), 1),
-            new Option("minuteColour", Rez.Strings.SettingMinuteColour, colours(), 2),
             new Option("trailColour", Rez.Strings.SettingTrailColour, colours(), 0),
             new Option("leaderColour", Rez.Strings.SettingLeaderColour,
                 ([Rez.Strings.LeaderTrail] as Array<ResourceId>).addAll(colours()), 0),

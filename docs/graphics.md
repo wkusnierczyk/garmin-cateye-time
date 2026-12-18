@@ -24,11 +24,10 @@ smooth edge with what is behind it:
 | Font | Glyphs |
 |:--|:--|
 | `Prints` | a seconds print for each of the 60 slots, already turned, from `0` on |
-| `Hands` | the same for the hour and minute paws on the trail |
-| `RingHour`, `RingMinute` | the same for the two paws on the inner ring |
+| `Digits` | the time: `0` to `9` and `:`, in Fredoka Light ([*The time*](#the-time)) |
 | `Ticks` | an hour tick, a short radial line, for each hour, already turned, from `A` at 12 o'clock on; the one at 12 is longer and wider |
 | `Nose` | the nose (`A`) |
-| `Veil` | the mesh over the paws in always-on (`A`) |
+| `Veil` | the mesh over the time in always-on (`A`), a little larger than the widest time |
 | `Pupils` | the four pupils, each for the left and the right eye, from `A` on |
 | `LidsSleepy`, `LidsRelaxed`, `LidsAlert`, `LidsWide` | what the eyelids cover when open, half shut and shut, each for the left and the right eye |
 
@@ -36,6 +35,26 @@ The irises are the only shaded parts and are ordinary bitmaps, `Iris<Colour><Sid
 
 The font sheets are grey, not white with an alpha channel: `monkeyc` takes a pixel's coverage from its
 brightness and ignores the alpha, so a white sheet compiles without smooth edges and without a warning.
+
+## The time
+
+The time's digits are Fredoka Light, a rounded sans serif by The Fredoka Project Authors, under the SIL
+Open Font License 1.1, which declares no Reserved Font Name:
+
+| File | What |
+|:--|:--|
+| [`fonts/Fredoka-VF.ttf`](../fonts/Fredoka-VF.ttf) | the typeface, [google/fonts](https://github.com/google/fonts)' `ofl/fredoka/Fredoka[wdth,wght].ttf` at commit `9fafeffb0e3eb30a65af162335a04498692279f8`, unchanged; SHA-256 `2ba02e68b152868aef9ba28e24b3648c7d457fe6f25c761f2c2c53fb61a73fc8` |
+| [`fonts/OFL-Fredoka.txt`](../fonts/OFL-Fredoka.txt) | its licence, `ofl/fredoka/OFL.txt` at the same commit |
+
+It is a variable font; Light (weight 300, normal width) is its default instance, which `make artwork`
+draws. The bitmap font `Digits` holds `0` to `9` and the colon alone, at 42 points on the 416 px face
+and in proportion to the face's side elsewhere (28 at 280 px, 46 at 454, 31 and 43 on the rectangles'
+308 and 430 px faces). Each glyph is drawn at 8 times its size by the FreeType in Pillow's wheels and
+averaged down, as the shapes are, so that the result does not hang on hinting and `make check-artwork`
+gets the same pixels on macOS and on Linux; its cell is its advance, rounded, and the line the
+typeface's ascent and descent. The tool checks the typeface's SHA-256 before it draws. At 416 px it
+matches the `ttf2bmp` font of the mock-up the owner picked from (issue #38) to within a level or two of
+grey on average, with the same ink boxes; the advances agree but for the `5`, a pixel narrower.
 
 ## The launcher icon
 

@@ -17,11 +17,13 @@
 
     <!-- The settings (design/DESIGN.md §11), in the order of the phone's screen and the watch's
          menu. A list setting is the index of its value there. source/Options.mc repeats the
-         defaults, for a property that cannot be read; make check-settings compares them. -->
+         defaults, for a property that cannot be read; make check-settings compares them.
+
+         Gone, with the hour and minute paws (issue #38): timeMarks, hourColour and minuteColour.
+         Their keys are never used again: a watch may still hold what an older build stored under
+         them, which nothing reads. -->
     <property id="trailLength" type="number">3</property>
-    <property id="timeMarks" type="number">0</property>
-    <property id="hourColour" type="number">1</property>
-    <property id="minuteColour" type="number">2</property>
+    <property id="timeColour" type="number">0</property>
     <property id="trailColour" type="number">0</property>
     <property id="leaderColour" type="number">0</property>
     <property id="irisColour" type="number">1</property>

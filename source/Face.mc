@@ -79,31 +79,23 @@ class Face extends WatchUi.WatchFace {
         WatchUi.requestUpdate();
     }
 
-    // The least that tells the time, until always-on has a design of its own: the hour and the
-    // minute paws alone, behind the checkerboard.
+    // The least that tells the time, until always-on has a design of its own: the time alone,
+    // where and as it is awake, behind the checkerboard (§10).
     private function drawAlwaysOn(dc as Graphics.Dc, scene as Scene, clock as System.ClockTime) as Void {
-        var hour = Trail.hourSlot(clock.hour, clock.min);
-        drawHands(dc, scene, hour, clock.min);
+        drawTime(dc, scene, clock);
+        var corner = scene.veilCorner;
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        veil(dc, scene, scene.hours.middle(hour), clock.min);
-        veil(dc, scene, scene.minutes.middle(clock.min), clock.min);
+        dc.drawText(AlwaysOn.start(corner[0], corner[1], clock.min), corner[1], scene.veil, "A",
+            Graphics.TEXT_JUSTIFY_LEFT);
     }
 
-    private function veil(
-        dc as Graphics.Dc, scene as Scene, middle as [Number, Number], minute as Number
-    ) as Void {
-        var size = dc.getFontHeight(scene.veil);
-        var x = middle[0] - size / 2;
-        var y = middle[1] - size / 2;
-        dc.drawText(AlwaysOn.start(x, y, minute), y, scene.veil, "A", Graphics.TEXT_JUSTIFY_LEFT);
-    }
-
-    // The minute paw over the hour paw (§4.2).
-    private function drawHands(dc as Graphics.Dc, scene as Scene, hour as Number, minute as Number) as Void {
-        dc.setColor(scene.settings.hourColour, Graphics.COLOR_TRANSPARENT);
-        scene.hours.draw(dc, hour, scene.slots[hour]);
-        dc.setColor(scene.settings.minuteColour, Graphics.COLOR_TRANSPARENT);
-        scene.minutes.draw(dc, minute, scene.slots[minute]);
+    // H:MM, centred on its point (§4). The watch's own 12 or 24 hours, read at every update, so a
+    // change there shows at once.
+    private function drawTime(dc as Graphics.Dc, scene as Scene, clock as System.ClockTime) as Void {
+        var text = Clock.text(clock.hour, clock.min, System.getDeviceSettings().is24Hour);
+        dc.setColor(scene.settings.timeColour, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(scene.time[0], scene.time[1], scene.digits, text,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     private function drawWoken(
@@ -122,8 +114,8 @@ class Face extends WatchUi.WatchFace {
             dc.setColor(NOSE_COLOUR, Graphics.COLOR_TRANSPARENT);
             scene.nose.draw(dc, 0, "A");
         }
-        // At the rim, under the trail and the paws: the minute paw covers a tick's inner end on a
-        // 5-minute mark (§3.1, §4.3).
+        drawTime(dc, scene, clock);
+        // At the rim, under the trail (§3.1).
         if (settings.ticks) {
             dc.setColor(TICK_COLOUR, Graphics.COLOR_TRANSPARENT);
             for (var i = 0; i < 12; i++) {
@@ -131,22 +123,15 @@ class Face extends WatchUi.WatchFace {
             }
         }
 
-        // Back to front: the trail, its newest print, the hour paw, the minute paw (§4.2).
-        var hour = Trail.hourSlot(clock.hour, clock.min);
-        var minute = clock.min;
+        // Back to front: the oldest print first, the newest last (§3.2).
         var prints = scene.prints;
         var shades = scene.shades;
         var slots = scene.slots;
         for (var age = shades.size() - 1; age >= 0; age--) {
             var slot = Trail.slotOf(clock.sec, age);
-            // On the trail the hour and the minute take the place of a print, except the newest.
-            if (age > 0 && !settings.ring && (slot == hour || slot == minute)) {
-                continue;
-            }
             dc.setColor(shades[age], Graphics.COLOR_TRANSPARENT);
             prints.draw(dc, slot, slots[slot]);
         }
-        drawHands(dc, scene, hour, minute);
     }
 
 }

@@ -1,7 +1,7 @@
 # Cateye Time. Design
 
 Status: The first build, variant F, is under way towards 0.1.0  
-Version: 0.2  
+Version: 0.3  
 Date: 2026-12-18  
 Owner: Wacek  
 Platform: Garmin Connect IQ watch face, Monkey C  
@@ -14,7 +14,7 @@ Repository: https://github.com/wkusnierczyk/garmin-cateye-time
 1. [Overview](#1-overview)
 2. [Target device](#2-target-device)
 3. [Seconds trail](#3-seconds-trail)
-4. [Hour and minute paws](#4-hour-and-minute-paws)
+4. [Time](#4-time)
 5. [Night eyes](#5-night-eyes)
 6. [Blinking](#6-blinking)
 7. [Wandering variant](#7-wandering-variant)
@@ -29,14 +29,14 @@ Repository: https://github.com/wkusnierczyk/garmin-cateye-time
 
 ## 1. Overview
 
-A cat-themed round face with no digits. On a black ground:
+A cat-themed round face. On a black ground:
 
 - **Seconds** are a trail of small cat paw prints walking clockwise around the rim, one print per second, fading behind the newest one (§3).
-- **Hours and minutes** are two larger, coloured paws placed on the same trail like the hands of an analog watch: the hour paw just inside the trail, the minute paw just outside it (§4).
+- **Hours and minutes** are digits, `H:MM`, below the nose, in the eyes' colour or a light grey (§4).
 - **Two cat eyes** sit in the centre, shaped after a black cat's eyes in the dark (§5). They blink when the minute or hour changes, and now and then at random (§6).
 - A small dim nose sits between and below the eyes.
 
-The current direction is the canvas's variant **F** ("Night eyes") with the time shown **On trail**. Variant **G** ("Wandering paws") is a sibling where the seconds roam the face instead of circling the rim (§7).
+The current direction is the canvas's variant **F** ("Night eyes"), with the time as digits (owner, 18 December 2026, issue #38): the hour and minute paws it had on the trail until then are gone (§4.4). Variant **G** ("Wandering paws") is a sibling where the seconds roam the face instead of circling the rim (§7).
 
 ## 2. Target device
 
@@ -62,9 +62,9 @@ At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresse
 - Track radius R = 180 px. The prints alternate across the track like a walking gait: even slots at R + 5, odd slots at R − 5.
 - Each print points along the direction of travel (toes clockwise): rotation = slot × 6° + 90°, then splayed outward by 10° (−10° on the outer foot, +10° on the inner).
 - Print size 16 px. The print is drawn from a 24-unit path: a main pad and four toe beans (see `design/canvas/Main.dc.html`).
-- **Hour ticks** (owner, 18 December 2026, issue #29; the *Hour ticks* setting, on by default): 12 short radial lines from radius 197.5 to 206.5 px, 9 px long and 3.5 px wide; the one at 12 o'clock from 194.5, 12 px long and 5.5 px wide. Colour `#B8AEA0`, drawn behind the trail and the paws. They replace the first build's 5-second dots (3 px at radius 201, 5 px at 12, `#4A4540`), too small and too dark to see on the watch.
+- **Hour ticks** (owner, 18 December 2026, issue #29; the *Hour ticks* setting, on by default): 12 short radial lines from radius 197.5 to 206.5 px, 9 px long and 3.5 px wide; the one at 12 o'clock from 194.5, 12 px long and 5.5 px wide. Colour `#B8AEA0`, drawn behind the trail. They replace the first build's 5-second dots (3 px at radius 201, 5 px at 12, `#4A4540`), too small and too dark to see on the watch.
   - The size is the owner's pick (18 December 2026), from a mock-up of four: the first mock-up's length (198 to 207, 195 at 12), and wider than built at first (3.5 px rather than 2.5). A first build drew them from 200.5 to 206.5, 6 px long and 2.5 px wide (4 at 12), to touch nothing; the owner preferred them longer and wider.
-  - At that length the minute paw covers a tick's inner end while it sits on a 5-minute mark: it reaches out to about 200 px, and is drawn over the tick, as an analog hand passes over a marker. On the *Inner ring* layout (§4.3) the outer prints, which reach about 199, overlap the inner ends of some ticks the same way. The owner accepted both. The trail's own prints (to about 192) and the hour paw (to about 182, on either layout) stay clear of the ticks, which start at 194.5, and so do the eyes (to about 156).
+  - The trail's prints (to about 192) stay clear of the ticks, which start at 194.5, and so do the eyes (to about 156). The minute paw, while there was one, covered a tick's inner end on a 5-minute mark, by the owner's choice (§4.4).
   - 206.5 is the outer end so that the tips stay on the screen: no pixel the tips' smooth edges cover has its centre outside the face's circle, on any supported resolution, round or rectangular (where the face's circle is 96 % of the inscribed one, so the tips stand well inside the screen, §2). Ending at 207, a few faint tip pixels (2 % coverage) at 8, 10 and 11 o'clock lay just outside the 390 px screen (Venu 3S). The mock-up's ends are therefore moved in half a pixel, keeping its lengths.
 
 ### 3.2 Fade and length
@@ -79,29 +79,33 @@ At about 33 mm across, the screen has roughly 12.6 px per mm. The build expresse
 - The faint end of the trail (below about 15 % opacity) will likely disappear on AMOLED in daylight; the trail may read as shorter than N. Accepted for now.
 - The mockups animate a small "pop" of the newest print. A watch face cannot animate that at 1 redraw per second; drop it on the watch.
 
-## 4. Hour and minute paws
+## 4. Time
 
-### 4.1 Position
+The owner's decision (18 December 2026, issue #38): the hour and minute paws go, and the time is shown as digits. Picked from two mock-ups of places, fonts, sizes and colours (variant N of the second).
 
-- **Minute paw:** slot = minute (0 to 59).
-- **Hour paw:** moves like an analog hour hand, one slot every 12 minutes: `slot = (hour mod 12) × 5 + floor(minute / 12)`.
-- Both keep the gait rotation of their slot (§3.1), so they read as part of the walk.
-- **Permanent radial offset, like the hands of an analog watch:** the hour paw always sits at R − 9, the minute paw always at R + 9. The hour is the shorter hand. They therefore never fully cover each other when they meet.
-- The trail print that would fall on the hour or minute slot is not drawn.
+### 4.1 Format
 
-### 4.2 Size, order, colour
+- `H:MM`: the hour without a leading zero, the minutes with one, a colon between.
+- 24 hours (`0:05`, `23:59`) or 12 (`12:05`, `11:59`, with no AM or PM), as the watch is set (`System.getDeviceSettings().is24Hour`), read at every update.
 
-- Both are 1.5 × the second print (24 px).
-- Drawing order, back to front: trail, leader, hour paw, minute paw. The minute paw steps over the hour paw.
-- Colours are user settings. Defaults, decided (owner, 17 December 2026): hour red `#FE0101`, minute coral `#FF8F5F`. Advice: pick colours that differ in lightness, not only in hue, so they stay distinct in sunlight and for colour-blind eyes. Position (in or out) now also tells them apart.
+### 4.2 Place, font and size
 
-### 4.3 Alternative. Inner ring
+- **Place:** below the eyes and under the nose, centred across the face; the text's middle (Connect IQ's `TEXT_JUSTIFY_VCENTER`, the middle of the font's line) at 0.72115 of the face's side down, 300 px on the 416 px screen (`Layout.TIME_Y`).
+- **Font:** Fredoka Light, a rounded sans serif by The Fredoka Project Authors, under the SIL Open Font License 1.1 (no Reserved Font Name). The typeface is `fonts/Fredoka-VF.ttf`, google/fonts' `ofl/fredoka/Fredoka[wdth,wght].ttf` at commit `9fafeffb0e3e`, unchanged, with its licence as `fonts/OFL-Fredoka.txt`; Light (weight 300, normal width) is its default instance.
+- **Size:** 42 points on the 416 px face, the digits about 29 px high and `23:58` about 102 px wide; another face takes the size in proportion to its side, rounded (28 on the 280 px screen, 46 on 454, 31 and 43 on the rectangles' 308 and 430 px faces).
+- The digits are proportional, as in the mock-up: a `1` is narrower than a `0`, so the text, centred, shifts by a pixel or two as the minutes change.
+- On the watch it is a bitmap font per resolution, `Digits`, drawn by `tools/make-artwork.py` from the typeface (`docs/graphics.md`): only `0` to `9` and the colon.
 
-Kept on the canvas as the `Inner ring` setting, not the current direction:
+### 4.3 Colour
 
-- The seconds trail moves out to R = 186. The hour ticks stay where they are, from 197.5 to 206.5 (§3.1), and read as the rim of the dial outside the walk: the outer prints, which reach 199, overlap the inner ends of some, as the minute paw does on the other layout. The gap between the trail's inner prints (from about 174) and the paws' ring (to about 171) has no room for them (owner, 18 December 2026: the ticks show on this layout too; issue #29).
-- The hour and minute paws sit on their own ring at radius 162, without the gait offset: hour 1.25 ×, minute 0.9 ×, minute drawn over hour.
-- With large eyes, the hour paw can nearly touch the outer eye corners at 3 and 9 o'clock.
+The *Time colour* setting (§11):
+
+- **Eyes** (the default): the middle stop of the chosen iris's gradient (§5.5), amber `#F5B42E`, green `#A9CF3E` or blue `#8EC9E8`.
+- **Light grey**: light grey `#9A8F84`, whatever the eyes.
+
+### 4.4 Before: the hour and minute paws
+
+Until 18 December 2026 the hour and the minute were two larger, coloured paws on the trail, like the hands of an analog watch: the hour paw (1.5 × a print, red by default) at R − 9, moving a slot every 12 minutes; the minute paw (coral) at R + 9; the trail's print under either left out. An *Inner ring* layout put them on a ring of their own at radius 162, inside a trail moved out to R = 186. The settings *Hour colour*, *Minute colour* and *Hour and minute* (the layout) went with them; their properties (`hourColour`, `minuteColour`, `timeMarks`) are no longer declared, and what an older build stored under them is never read. The mock-ups of the paws, `design/canvas/`, are kept.
 
 ## 5. Night eyes
 
@@ -204,7 +208,7 @@ A real quick blink would need a short pre-rendered animation played by the platf
 
 ## 7. Wandering variant
 
-Canvas variant G. The seconds trail leaves the rim and roams the face; hour and minute paws stay on the rim as in §4. It comes as a setting of this face, not a face of its own (owner, 17 December 2026); issue #8.
+Canvas variant G. The seconds trail leaves the rim and roams the face; the time stays where §4 puts it (how the walk passes it is for issue #8 to settle; the mock-up had hour and minute paws on the rim). It comes as a setting of this face, not a face of its own (owner, 17 December 2026); issue #8.
 
 ### 7.1 Walk
 
@@ -233,7 +237,7 @@ heading = heading + k × (angle to centre − heading)            (difference wr
 turn    = turn × 0.5
 ```
 
-In simulation over 20 000 steps the walk stays within about 128 px (Calm) to 140 px (Playful) of the centre, clear of the hour and minute paws.
+In simulation over 20 000 steps the walk stays within about 128 px (Calm) to 140 px (Playful) of the centre, clear of the rim (where the hour and minute paws were when this was simulated).
 
 ### 7.3 Other rules
 
@@ -247,18 +251,18 @@ All are still on the canvas.
 
 | Variant | What it showed | Status |
 |:--|:--|:--|
-| A. Full lap trail | §3 trail with large centred digits HH:MM (Fredoka) and the date | trail kept; digits replaced by paws |
+| A. Full lap trail | §3 trail with large centred digits HH:MM (Fredoka) and the date | trail kept; digits replaced by paws, which digits replaced in turn (§4) |
 | B. Walking cat | the same face with a 15 s trail | merged into A as the trail-length setting |
 | C. Always-on | dimmed digits and one paw marking the minute | skipped for now (§10) |
 | D. Paw cutout time | two large paw prints in the centre, hours and minutes in black on their main pads | set aside for the eyes |
 | E. Cat eyes time | two almond eyes with hours and minutes in black inside them | superseded by F's eye shape |
-| F, time at the mouth | digits below the nose, where the mouth would be | dropped in favour of paws on the trail |
+| F, time at the mouth | digits below the nose, where the mouth would be | dropped in favour of paws on the trail; the digits came back there (§4) |
 
 ## 9. Drawing on the watch
 
 How the first build does it (issue #2). Not yet measured on a watch (issue #10).
 
-- **Every shape is a glyph.** The prints, the hour and minute paws, the ticks, the nose, the pupils and the eyelids are bitmap fonts, drawn per resolution by `tools/make-artwork.py` from the outlines above. The watch draws a glyph in any colour with a smooth edge, so the colour settings and the fade need no bitmaps of their own.
+- **Every shape is a glyph.** The prints, the ticks, the nose, the pupils and the eyelids are bitmap fonts, drawn per resolution by `tools/make-artwork.py` from the outlines above, and so are the time's digits, from the typeface (§4.2). The watch draws a glyph in any colour with a smooth edge, so the colour settings and the fade need no bitmaps of their own.
 - **Trail:** one glyph per visible print, 59 at most, the whole trail redrawn every second. The fade is the print's colour scaled towards black, worked out once per age.
 - **Rotations:** 60 glyphs per font, one per slot, already turned and splayed; the foot follows from the slot.
 - **Eyes:** the iris (gradient, fibres and shadow) is a bitmap per colour and eye. The pupil is a black glyph over it, and the lids another: everything outside the eye's outline, in black. So the lids close over the iris, as §5.3 wants, and an openness or a blink is a glyph, not a bitmap.
@@ -269,14 +273,14 @@ What was proposed before the build:
 - **Trail:** every print dims a little each second, so the whole visible trail is redrawn every second: N draws (15 to 60). If that is slow, quantise the fade into a handful of brightness levels with pre-coloured, pre-rotated paw bitmaps, so each draw is a plain bitmap copy.
 - **Rotations:** 60 slot rotations × 2 feet. Pre-render the rotated prints (or a small set of angles) rather than rotating at draw time.
 - **Eyes:** the gradient, fibres and lid shadow are best as pre-rendered bitmaps per eye. Each openness and each blink state (open, half, closed) needs its own bitmap; the mockup's vertical squash does not carry over. The left eye can be the right one mirrored at build time.
-- **Hour and minute paws:** two bitmaps, redrawn every second as part of the scene.
+- **Hour and minute paws:** two bitmaps, redrawn every second as part of the scene (since replaced by digits, §4).
 - **Wandering:** one step per second fits the redraw rate exactly.
 
 ## 10. Always-on mode
 
-Not designed. 0.1.0 keeps a minimal stand-in: the hour and minute paws alone, behind a one-pixel mesh that swaps every minute; the real design comes later (owner, 17 December 2026), issue #25.
+Not designed. 0.1.0 keeps a minimal stand-in: the time alone, behind a one-pixel mesh that swaps every minute; the real design comes later (owner, 17 December 2026), issue #25.
 
-Until it is, the build draws the least that tells the time (issue #4): the hour and minute paws alone, at their places and in their colours, behind a one-pixel black checkerboard that swaps every minute. No pixel is then lit for more than a minute at a time, and well under 1 % of the screen is lit. While the display is off (the watch's sleep mode), nothing is drawn.
+Until it is, the build draws the least that tells the time (issue #4; the digits since issue #38): the time's digits alone, at their place and in their colour as awake (§4), behind a one-pixel black checkerboard that swaps every minute, over a box a little larger than the widest time. No pixel is then lit for more than a minute at a time, half of the digits' pixels are lit at any time, and well under 1 % of the screen is lit (the digits' ink is about 1,100 of the 416 px screen's 173,000 pixels, 0.6 %, and half of it is shown). While the display is off (the watch's sleep mode), nothing is drawn. Until 18 December 2026 the stand-in was the hour and minute paws behind the same mesh.
 
 Constraints to respect when it is:
 
@@ -286,7 +290,7 @@ Constraints to respect when it is:
 
 ## 11. User settings
 
-Watch settings for the current direction (F, On trail). Values as in the mockup. The owner decided the trail length, the hour and minute colours and the palette (owner, 17 December 2026); the other defaults are the canvas's picks, as built, and still proposed. The first build has them all but *Seconds style*, on the phone and on the watch (issue #3), with the defaults below and, for the colours, one palette of eight taken from the mockups' picks, kept as it is (owner, 17 December 2026): peach `#FF9E6B` stays out, as too close to coral. On the watch a colour is picked by name, without a preview of the face (owner, 17 December 2026):
+Watch settings for the current direction (F, with the time as digits). Values as in the mockup. The owner decided the trail length and the palette (owner, 17 December 2026) and the time's colour (18 December 2026, §4.3); the other defaults are the canvas's picks, as built, and still proposed. The first build has them all but *Seconds style*, on the phone and on the watch (issue #3), with the defaults below and, for the colours, one palette of eight taken from the mockups' picks, kept as it is (owner, 17 December 2026): peach `#FF9E6B` stays out, as too close to coral. On the watch a colour is picked by name, without a preview of the face (owner, 17 December 2026):
 
 | Cream | Red | Coral | Amber | Rose | Pink | Mint | Sky |
 |:--|:--|:--|:--|:--|:--|:--|:--|
@@ -295,9 +299,7 @@ Watch settings for the current direction (F, On trail). Values as in the mockup.
 | Setting | Values | Default |
 |:--|:--|:--|
 | Trail length | 15, 30, 45, 60 s | 60 s |
-| Time marks | On trail, Inner ring | On trail |
-| Hour colour | palette | Red |
-| Minute colour | palette | Coral |
+| Time colour | Eyes, Light grey | Eyes |
 | Trail colour | palette | `#E9DCCB` |
 | Leader colour | palette | same as trail |
 | Iris colour | Amber, Green, Blue | Green |
@@ -315,7 +317,8 @@ Lite and Premium split: to be decided (playbook, `premium.md`). 0.1.0 ships Lite
 
 | Item | Status | Notes |
 |:--|:--|:--|
-| Hour and minute colours | Decided: red and coral | §4.2 (owner, 17 December 2026) |
+| Hour and minute colours | Decided: red and coral; then gone with the paws | §4.4 (owner, 17 and 18 December 2026) |
+| How the time is shown | Decided: digits, H:MM, Fredoka Light below the nose, in the eyes' colour or light grey | §4 (owner, 18 December 2026, issue #38) |
 | Casual blink depth | Decided: half | full shut for 1 s read abrupt (owner, 17 December 2026) |
 | Blink on wrist raise | Planned for 0.2.0 | §6.3, #23 (owner, 17 December 2026) |
 | Pre-rendered blink animation | Parked | §6.4; spec later |
@@ -325,7 +328,7 @@ Lite and Premium split: to be decided (playbook, `premium.md`). 0.1.0 ships Lite
 | Always-on face | Open, later | the stand-in ships in 0.1.0; §10, #25 (owner, 17 December 2026) |
 | Other devices and display policy | Partly decided | AMOLED, round and rectangular, without the Instinct Crossover (§2); MIP open (issue #22) |
 | Faint trail end in daylight | Accepted for now | §3.3 |
-| Hour ticks | Decided: short radial lines, 9 px long and 3.5 px wide, longer and wider at 12, on both layouts | §3.1, §4.3, #29 (owner, 18 December 2026) |
+| Hour ticks | Decided: short radial lines, 9 px long and 3.5 px wide, longer and wider at 12 | §3.1, #29 (owner, 18 December 2026) |
 
 ## 13. Mockups
 
@@ -352,17 +355,15 @@ Per the playbook (`reference/mocks.md`), the next mock should be a standalone HT
 | Trail never resets; the leader steps onto the invisible oldest print | no jump at :00; the walk looks continuous |
 | Trail fades linearly to zero over its length | the tail ends cleanly; no visible stub |
 | One trail-length setting replaces "full lap" and "walking" | they were the same design with different fade lengths |
-| No digits; hours and minutes as coloured paws on the trail | keeps the face a picture rather than a clock with decoration |
-| Hour paw moves one slot per 12 minutes | reads like an analog hour hand |
-| Hour paw always inside the trail, minute paw always outside | like analog hands (hour shorter); they never fully cover each other |
-| Hour and minute paws drawn in front of the trail, minute over hour | the time stays readable; the smaller-hand rule from the inner-ring layout carried over |
+| No digits; hours and minutes as coloured paws on the trail | keeps the face a picture rather than a clock with decoration (superseded 18 December 2026, below) |
+| Hours and minutes as digits, `H:MM`, Fredoka Light at 42 points (416 px) below the nose, in the eyes' colour or light grey | the owner found the paws too much after mock-ups of six ways to draw them; the place, the font, its size and the colours are the owner's picks from two mock-ups of digits (18 Dec 2026, issue #38; §4) |
 | Eyes shaped after a real cat's eyes, mirrored, asymmetric | more cat-like than symmetric almonds |
 | No highlights in the eyes | owner's choice |
 | Wide pupil is round and large | a scared cat's dilated pupil |
 | Minute change blinks the right eye, hour change both | ties the eyes to the time |
 | Blinks shown as whole one-second frames in the mockups | that is what the watch can draw |
-| Always-on mode deferred | focus on the awake face first |
-| Hour ticks as short radial lines from 197.5 to 206.5 (194.5 at 12), 3.5 px wide (5.5 at 12), on both layouts | the first build's dots were too small and dark to read the time by; the owner picked the longer and wider lines from a mock-up, accepting that the minute paw covers a tick's inner end on a 5-minute mark (owner, 18 Dec 2026; §3.1) |
+| Always-on mode deferred | focus on the awake face first; the stand-in shows the time's digits behind a mesh (§10) |
+| Hour ticks as short radial lines from 197.5 to 206.5 (194.5 at 12), 3.5 px wide (5.5 at 12) | the first build's dots were too small and dark to read the time by; the owner picked the longer and wider lines from a mock-up, accepting that the minute paw, while there was one, covered a tick's inner end on a 5-minute mark (owner, 18 Dec 2026; §3.1) |
 | On a rectangular screen, 96 % of the largest circle that fits, centred; the corners black | the face is a ring at the rim: stretched to the screen it would be an oval, and nothing on it belongs in a corner (§2; the rectangular watches are in by the owner's decision, 17 Dec 2026); at 96 % the hour ticks clear the screen's sides, which at 100 % they reach (the owner's pick from a mock-up, 18 Dec 2026, issue #36) |
 | Instinct Crossover AMOLED left out | its physical hands pass over the face (owner, 17 Dec 2026) |
 | The name Cateye Time; as the launcher icon, one green eye with the slit pupil, filling the icon | the owner's naming, and option C of five icons in a mock-up (18 Dec 2026, issue #37); "Catpaw Time" goes to a face of its own. The eye is the face's own right eye, wide open, from `tools/make-artwork.py`'s shapes (`tools/launcher_icon.py`) |
@@ -375,9 +376,6 @@ The sizes of §3 to §5 as the build states them, in fractions of the face's sid
 |:--|--:|--:|
 | Trail radius | 0.43269 | 180 |
 | Gait, out or in | 0.01202 | 5 |
-| Hour paw in, minute paw out | 0.02163 | 9 |
-| Inner ring: trail radius | 0.44712 | 186 |
-| Inner ring: hour and minute paws' radius | 0.38942 | 162 |
 | Hour ticks' middle, and the one at 12 o'clock's | 0.48558, 0.48197 | 202, 200.5 (ending at 206.5) |
 | Hour tick, long, and the one at 12 o'clock | 0.02163, 0.02885 | 9, 12 |
 | Hour tick, wide, and the one at 12 o'clock | 0.00841, 0.01322 | 3.5, 5.5 |
@@ -386,3 +384,5 @@ The sizes of §3 to §5 as the build states them, in fractions of the face's sid
 | Eye centre, from the top | 0.46635 | 194 |
 | Eye box, at size 1.05 | 0.30288 × 0.20192 | 126 × 84 |
 | Nose, from the top | 0.58654 | 244 |
+| Time's middle, from the top | 0.72115 | 300 |
+| Time's point size | 0.10096 (42 / 416) | 42 |

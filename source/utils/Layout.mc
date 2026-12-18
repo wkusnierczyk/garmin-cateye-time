@@ -13,12 +13,7 @@ module Layout {
     // The seconds trail's radius, and how far a print stands out of it or inside it (§3.1).
     const TRACK = 0.43269;
     const GAIT = 0.01202;
-    // How far the hour paw stands inside the trail, and the minute paw outside it (§4.1).
-    const HAND = 0.02163;
-    // The inner ring layout (§4.3): the trail's radius, and the hour and minute paws'.
-    const RING_TRACK = 0.44712;
-    const RING = 0.38942;
-    // The hour ticks' middle, and the longer one's at 12 o'clock: both end at the rim (§3.1, §4.3).
+    // The hour ticks' middle, and the longer one's at 12 o'clock: both end at the rim (§3.1).
     const TICKS = 0.48558;
     const TICK_TOP = 0.48197;
 
@@ -27,6 +22,8 @@ module Layout {
     const EYE_Y = 0.46635;
     // How far down the nose is (§5.6).
     const NOSE_Y = 0.58654;
+    // How far down the time's middle is, below the nose; it is centred across the face (§4).
+    const TIME_Y = 0.72115;
 
     // On a rectangular screen, the face's side as a fraction of the largest circle's that fits,
     // so that the ticks at the rim clear the screen's sides (§2; the owner's pick, 18 December
@@ -54,16 +51,15 @@ module Layout {
     }
 
     // The radius of a seconds print: like feet, even slots outside the track, odd ones inside.
-    function printRadius(slot as Number, ring as Boolean) as Float {
-        return (ring ? RING_TRACK : TRACK) + (slot % 2 == 0 ? GAIT : -GAIT);
+    function printRadius(slot as Number) as Float {
+        return TRACK + (slot % 2 == 0 ? GAIT : -GAIT);
     }
 
-    function hourRadius(ring as Boolean) as Float {
-        return ring ? RING : TRACK - HAND;
-    }
-
-    function minuteRadius(ring as Boolean) as Float {
-        return ring ? RING : TRACK + HAND;
+    // The point the time is drawn at, centred both ways, on a screen of width x height: the middle
+    // of the face across, TIME_Y of its side down (frame).
+    function timeCentre(width as Number, height as Number) as [Number, Number] {
+        var face = frame(width, height);
+        return [face[1] + face[0] / 2, face[2] + Math.round(TIME_Y * face[0]).toNumber()];
     }
 
     // Where a cell of `size` pixels starts, for its centre to be at a fraction of the face's side,

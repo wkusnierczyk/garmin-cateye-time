@@ -1,10 +1,8 @@
 <fonts>
     <!-- Written by tools/make-artwork.py (make artwork): do not edit. -->
     <font id="Prints" filename="Prints.fnt" antialias="true"/>
-    <font id="Hands" filename="Hands.fnt" antialias="true"/>
-    <font id="RingHour" filename="RingHour.fnt" antialias="true"/>
-    <font id="RingMinute" filename="RingMinute.fnt" antialias="true"/>
     <font id="Ticks" filename="Ticks.fnt" antialias="true"/>
+    <font id="Digits" filename="Digits.fnt" antialias="true"/>
     <font id="Veil" filename="Veil.fnt" antialias="true"/>
     <font id="Nose" filename="Nose.fnt" antialias="true"/>
     <font id="LidsSleepy" filename="LidsSleepy.fnt" antialias="true"/>

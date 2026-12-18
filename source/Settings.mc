@@ -9,6 +9,11 @@ class Settings {
         0xE9DCCB, 0xFE0101, 0xFF8F5F, 0xF5B42E, 0xF47FA0, 0xF4B6C2, 0x7FD6C2, 0x9FD3E6
     ] as Array<Number>;
 
+    // The time's colours (§4): the middle of each iris's gradient, in the order of Eyes.Iris
+    // (§5.5), and the light grey.
+    static const IRIS_MIDDLES = [0xF5B42E, 0xA9CF3E, 0x8EC9E8] as Array<Number>;
+    static const TIME_GREY = 0x9A8F84;
+
     // Each in the order of its setting's values.
     private static const TRAILS = [15, 30, 45, 60] as Array<Number>;
     private static const LAPS = [Blink.HALF, Blink.SHUT, Blink.OPEN] as Array<Blink.Lid>;
@@ -16,10 +21,8 @@ class Settings {
 
     // The trail's length in seconds.
     var trail as Number;
-    // Whether the hour and minute paws are on a ring of their own, inside the trail.
-    var ring as Boolean;
-    var hourColour as Number;
-    var minuteColour as Number;
+    // The colour of the time's digits: the eyes', or the light grey.
+    var timeColour as Number;
     var trailColour as Number;
     var leaderColour as Number;
     var iris as Eyes.Iris;
@@ -35,19 +38,18 @@ class Settings {
     // chosen: the index of each setting's value, in the order of Options.all().
     function initialize(chosen as Array<Number>) {
         trail = TRAILS[chosen[0]];
-        ring = chosen[1] == 1;
-        hourColour = PALETTE[chosen[2]];
-        minuteColour = PALETTE[chosen[3]];
-        trailColour = PALETTE[chosen[4]];
+        trailColour = PALETTE[chosen[2]];
         // The first value is the trail's own colour, whatever that is.
-        leaderColour = chosen[5] == 0 ? trailColour : PALETTE[chosen[5] - 1];
-        iris = chosen[6] as Eyes.Iris;
-        openness = chosen[7] as Eyes.Openness;
-        pupil = chosen[8] as Eyes.Pupil;
-        lapBlink = LAPS[chosen[9]];
-        casualBlink = CASUALS[chosen[10]];
-        ticks = chosen[11] == 1;
-        nose = chosen[12] == 1;
+        leaderColour = chosen[3] == 0 ? trailColour : PALETTE[chosen[3] - 1];
+        iris = chosen[4] as Eyes.Iris;
+        // The first value is the eyes' colour, whichever iris is chosen.
+        timeColour = chosen[1] == 0 ? IRIS_MIDDLES[iris] : TIME_GREY;
+        openness = chosen[5] as Eyes.Openness;
+        pupil = chosen[6] as Eyes.Pupil;
+        lapBlink = LAPS[chosen[7]];
+        casualBlink = CASUALS[chosen[8]];
+        ticks = chosen[9] == 1;
+        nose = chosen[10] == 1;
     }
 
     // The settings as they are stored now.

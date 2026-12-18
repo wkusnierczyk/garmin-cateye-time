@@ -4,21 +4,20 @@
 The paw prints, the eyelids, the pupils, the ticks and the nose are glyphs of bitmap fonts:
 the watch blends a glyph's smooth edge in any colour, so one set of shapes serves every colour
 setting and every step of the trail's fade, and one Dc.drawText draws one shape. Rotations are
-drawn here rather than on the watch. The irises, the only shaded parts, are bitmaps.
+drawn here rather than on the watch. The irises, the only shaded parts, are bitmaps. The time's
+digits are a bitmap font too, drawn from the typeface in fonts/ (§4).
 
 For each resolution, resources-<shape>-<W>x<H>/ (Connect IQ's device family) gets
 
   fonts/Prints        a seconds print for each of the 60 slots, turned as the gait has it (§3.1)
-  fonts/Hands         the hour and minute paws on the trail, 1.5 x a print (§4.2)
-  fonts/RingHour      the hour paw of the inner ring, 1.25 x, without the gait (§4.3)
-  fonts/RingMinute    the minute paw of the inner ring, 0.9 x
+  fonts/Digits        the time's digits and colon, Fredoka Light, 42 points at 416 px (§4)
   fonts/Ticks         the 12 hour ticks, short radial lines already turned, the one at
                       12 o'clock longer and wider (§3.1)
   fonts/Nose          the nose (§5.6)
   fonts/Lids<How>     per openness (§5.3): everything outside the eye, to be drawn in black
                       over the iris, for the left and the right eye, open, half shut and shut
   fonts/Veil          the always-on mask: every other pixel, as a checkerboard, over a little
-                      more than the cell of a paw of Hands (§10)
+                      more than the widest time Digits can show (§10)
   fonts/Pupils        the four pupils (§5.4), for the left and the right eye
   fonts/fonts.xml
   drawables/Iris<Colour><Side>.png, irises.xml    the irises (§5.5)
@@ -30,7 +29,8 @@ fits, its width, rounded to an even number of pixels (§2; face_side).
 A shape's own outline stays in the box the design draws it in.
 
 Every cell of a font is as wide and as high as the next, with the shape's centre at the cell's
-centre, so the face reads the cell's size from the font and centres it where it wants it.
+centre, so the face reads the cell's size from the font and centres it where it wants it. Digits
+alone is a typeface's: each glyph as wide as its own advance, on the typeface's baseline.
 
 Usage:
   tools/make-artwork.py            write the artwork
@@ -38,14 +38,18 @@ Usage:
 
 Needs Pillow, the version the Makefile names (GRAPHICS_PILLOW_VERSION): another may draw an
 edge differently, and --check compares pixels. The irises may differ by IRIS_ROUNDING: their
-shading is rounded from fractions, which another processor can work out a hair apart.
+shading is rounded from fractions, which another processor can work out a hair apart. The
+digits are drawn by the FreeType that Pillow's wheels bundle, from the outlines at SUPERSAMPLE
+times their size and averaged down, as the shapes are, so that no hinting decides a pixel; the
+typeface is checked against its SHA-256 first.
 """
+import hashlib
 import math
 import os
 import re
 import sys
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 # The screens drawn, as Connect IQ's device families name them: shape, width, height
@@ -73,14 +77,11 @@ FIRST_SLOT = ord('0')
 # ------------------------------------------------------------------ sizes, of the screen's side
 
 PRINT = 0.03846       # a seconds print (16 px of 416)
-HANDS = 1.5           # the hour and minute paws on the trail, in prints
-RING_HOUR = 1.25      # ... and on the inner ring
-RING_MINUTE = 0.9
 TICK_LENGTH = 0.02163      # an hour tick, along the radius (9 px)
 TICK_WIDTH = 0.00841       # ... and across it (3.5 px)
 TICK_TOP_LENGTH = 0.02885  # the one at 12 o'clock, along (12 px)
 TICK_TOP = 0.01322         # ... and across (5.5 px)
-VEIL_MARGIN = 2       # pixels the always-on mask reaches past a paw's cell
+VEIL_MARGIN = 2       # pixels the always-on mask reaches past the time's box
 UNIT = 0.0024038      # one unit of the boxes the eyes and the nose are drawn in (1 px)
 
 # ------------------------------------------------------------------ the paw, in a 24 x 24 box
@@ -125,6 +126,19 @@ SHADOW_TOP, SHADOW_END, SHADOW = -34, 6, 0.62
 
 NOSE = 'M-11 -5C-11 -8.5 11 -8.5 11 -5C11 0 3 7 0 7C-3 7 -11 0 -11 -5Z'
 NOSE_HALF = (12, 8)
+
+# ------------------------------------------------------------------ the time's digits (§4)
+# Fredoka, google/fonts' ofl/fredoka/Fredoka[wdth,wght].ttf at commit 9fafeffb0e3e, unchanged, under
+# the SIL Open Font License 1.1 (fonts/OFL-Fredoka.txt), drawn at its Light weight and normal width,
+# which are its default instance.
+TYPEFACE = os.path.join(ROOT, 'fonts', 'Fredoka-VF.ttf')
+TYPEFACE_SHA256 = '2ba02e68b152868aef9ba28e24b3648c7d457fe6f25c761f2c2c53fb61a73fc8'
+TYPEFACE_AXES = (300, 100)    # wght, wdth
+# The point size, the em in pixels, on the 416 px face; other faces take it in proportion to
+# their side, rounded (42 is the owner's pick, 18 December 2026, issue #38).
+TIME_POINTS = 42
+TIME_REFERENCE = 416
+TIME_GLYPHS = '0123456789:'
 
 
 # ------------------------------------------------------------------ outlines
@@ -229,11 +243,57 @@ def tick(side, hour):
     return cell.coverage()
 
 
-def veil(side):
-    """Every other pixel, the top left one among them, over a hand paw's cell and VEIL_MARGIN."""
-    size = paw(side, HANDS, 0).width + 2 * VEIL_MARGIN
-    cell = Image.new('L', (size, size), 0)
-    cell.putdata([255 if (x + y) % 2 == 0 else 0 for y in range(size) for x in range(size)])
+def time_points(side):
+    return math.floor(side * TIME_POINTS / TIME_REFERENCE + 0.5)
+
+
+def typeface(points):
+    """Fredoka Light at `points` x SUPERSAMPLE, laid out glyph by glyph (no kerning, no shaping,
+    whichever libraries Pillow finds)."""
+    with open(TYPEFACE, 'rb') as source:
+        found = hashlib.sha256(source.read()).hexdigest()
+    if found != TYPEFACE_SHA256:
+        sys.exit(f"{os.path.relpath(TYPEFACE, ROOT)} is not the typeface the digits are drawn from:"
+                 f" its SHA-256 is {found}, not {TYPEFACE_SHA256}")
+    face = ImageFont.truetype(TYPEFACE, points * SUPERSAMPLE, layout_engine=ImageFont.Layout.BASIC)
+    face.set_variation_by_axes(list(TYPEFACE_AXES))
+    return face
+
+
+def digits(side):
+    """The time's glyphs, each (coverage, xoffset, xadvance), and the font's line height and
+    baseline: the typeface's ascent and descent, rounded up. A glyph's cell is its advance, rounded,
+    on the baseline; it reaches further only where the glyph's ink does."""
+    points = time_points(side)
+    face = typeface(points)
+    ascent, descent = (math.ceil(m / SUPERSAMPLE) for m in face.getmetrics())
+    height = ascent + descent
+    pad = points    # room for ink outside the advance, which the cell then takes in
+    glyphs = []
+    for char in TIME_GLYPHS:
+        advance = math.floor(face.getlength(char) / SUPERSAMPLE + 0.5)
+        big = Image.new('L', ((advance + 2 * pad) * SUPERSAMPLE, height * SUPERSAMPLE), 0)
+        ImageDraw.Draw(big).text((pad * SUPERSAMPLE, ascent * SUPERSAMPLE), char, font=face, fill=255, anchor='ls')
+        drawn = big.reduce(SUPERSAMPLE)
+        ink = drawn.getbbox()
+        left = min(pad, ink[0]) if ink else pad
+        right = max(pad + advance, ink[2]) if ink else pad + advance
+        glyphs.append((drawn.crop((left, 0, right, height)), left - pad, advance))
+    return glyphs, height, ascent
+
+
+def widest_time(glyphs):
+    """The widest H:MM the face shows, by the glyphs' advances: an hour of 0 to 23 or 1 to 12."""
+    advance = dict(zip(TIME_GLYPHS, (a for _, _, a in glyphs)))
+    width = lambda text: sum(advance[c] for c in text)
+    return max(width(f'{h}:{m:02d}') for h in range(24) for m in range(60))
+
+
+def veil(width, height):
+    """Every other pixel, the top left one among them, over a box and VEIL_MARGIN about it."""
+    width, height = width + 2 * VEIL_MARGIN, height + 2 * VEIL_MARGIN
+    cell = Image.new('L', (width, height), 0)
+    cell.putdata([255 if (x + y) % 2 == 0 else 0 for y in range(height) for x in range(width)])
     return cell
 
 
@@ -346,22 +406,36 @@ def iris(side, stops):
 def font(name, first, cells):
     """A font of equal cells, its characters counting on from `first`: {file: content}."""
     width, height = cells[0].size
+    return typeset(name, [(first + i, cell, 0, width) for i, cell in enumerate(cells)], height, height, height)
+
+
+def typeset(name, glyphs, size, height, base):
+    """A font of glyphs (code, coverage, xoffset, xadvance), each `height` high: {file: content}.
+    Equal cells go in rows of up to 1000 pixels, others in one row."""
+    widths = {cell.width for _, cell, _, _ in glyphs}
     gap = 1
-    columns = min(len(cells), max(1, 1000 // (width + gap)))
-    rows = math.ceil(len(cells) / columns)
-    sheet = Image.new('L', (columns * (width + gap), rows * (height + gap)), 0)
+    columns = min(len(glyphs), max(1, 1000 // (widths.pop() + gap))) if len(widths) == 1 else len(glyphs)
+    rows = math.ceil(len(glyphs) / columns)
+    step = max(cell.width for _, cell, _, _ in glyphs) + gap if columns < len(glyphs) else None
+    sheet_width = columns * step if step else sum(cell.width + gap for _, cell, _, _ in glyphs)
+    sheet = Image.new('L', (sheet_width, rows * (height + gap)), 0)
     lines = []
-    for i, cell in enumerate(cells):
-        x, y = (i % columns) * (width + gap), (i // columns) * (height + gap)
+    x = 0
+    for i, (code, cell, xoffset, xadvance) in enumerate(glyphs):
+        if step:
+            x = (i % columns) * step
+        y = (i // columns) * (height + gap)
         sheet.paste(cell, (x, y))
-        lines.append(f'char id={first + i} x={x} y={y} width={width} height={height} '
-                     f'xoffset=0 yoffset=0 xadvance={width} page=0 chnl=15')
+        lines.append(f'char id={code} x={x} y={y} width={cell.width} height={height} '
+                     f'xoffset={xoffset} yoffset=0 xadvance={xadvance} page=0 chnl=15')
+        if not step:
+            x += cell.width + gap
     text = '\n'.join([
-        f'info face="{name}" size={height} bold=0 italic=0 charset="" unicode=0 stretchH=100 '
+        f'info face="{name}" size={size} bold=0 italic=0 charset="" unicode=0 stretchH=100 '
         'smooth=1 aa=1 padding=0,0,0,0 spacing=1,1',
-        f'common lineHeight={height} base={height} scaleW={sheet.width} scaleH={sheet.height} pages=1 packed=0',
+        f'common lineHeight={height} base={base} scaleW={sheet.width} scaleH={sheet.height} pages=1 packed=0',
         f'page id=0 file="{name}.png"',
-        f'chars count={len(cells)}'] + lines) + '\n'
+        f'chars count={len(glyphs)}'] + lines) + '\n'
     # In greys, not white with an alpha: monkeyc takes a pixel's coverage from its brightness and
     # ignores the alpha, so a white sheet compiles to hard edges, antialias="true" or not.
     return {f'fonts/{name}.fnt': text, f'fonts/{name}.png': sheet}
@@ -374,11 +448,10 @@ def artwork(side):
     """Everything one resolution has: {path under its directory: text or image}."""
     files = {}
     files.update(font('Prints', FIRST_SLOT, [paw(side, 1, gait(s)) for s in range(SLOTS)]))
-    files.update(font('Hands', FIRST_SLOT, [paw(side, HANDS, gait(s)) for s in range(SLOTS)]))
-    files.update(font('RingHour', FIRST_SLOT, [paw(side, RING_HOUR, s * 6 + 90) for s in range(SLOTS)]))
-    files.update(font('RingMinute', FIRST_SLOT, [paw(side, RING_MINUTE, s * 6 + 90) for s in range(SLOTS)]))
     files.update(font('Ticks', ord('A'), [tick(side, h) for h in range(12)]))
-    files.update(font('Veil', ord('A'), [veil(side)]))
+    glyphs, height, base = digits(side)
+    files.update(typeset('Digits', [(ord(c), *g) for c, g in zip(TIME_GLYPHS, glyphs)], time_points(side), height, base))
+    files.update(font('Veil', ord('A'), [veil(widest_time(glyphs), height)]))
     files.update(font('Nose', ord('A'), [nose(side)]))
     for name, opening in OPENNESS:
         files.update(font(f'Lids{name}', ord('A'),
