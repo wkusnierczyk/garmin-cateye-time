@@ -218,6 +218,18 @@ ok(opened == scales and set(opened) >= set(fonts), f"{ARTWORK}'s OPENNESS must b
 # Always-on's eyes font holds a pair per openness in OPENNESS's order, and AlwaysOnScene picks one by
 # the setting's index: the two orders must be one.
 ok(list(opened) == fonts, f"{ARTWORK}'s OPENNESS must be in the order of eyeOpenness's values")
+# The pupils follow the fills in that font, so their first letter is the one after the last fill's, in
+# AlwaysOnScene and in the burn-in check; and the check tries every openness and every pupil.
+SCENE, BURN = 'source/AlwaysOnScene.mc', 'tools/check-always-on.py'
+scene, burn = (open(f, encoding='utf-8').read() for f in (SCENE, BURN))
+first = re.findall(r"'([A-Z])'\.toNumber\(\) \+ (openness|pupil)\)", scene)
+ok(first == [('A', 'openness'), (chr(ord('A') + len(opened)), 'pupil')],
+   f"{SCENE} must pick the fills from A and the pupils from the letter after the last of OPENNESS's fills")
+ok(re.search(r"chr\(ord\('" + chr(ord('A') + len(opened)) + r"'\) \+ p\)", burn) is not None,
+   f"{BURN} must pick the pupils from the letter after the last of OPENNESS's fills")
+tuples = {n: re.findall(r"'(\w+)'", t) for n, t in re.findall(r'\n(OPENNESS|PUPILS) = \((.*?)\)', burn)}
+ok(tuples.get('OPENNESS') == list(opened) and len(tuples.get('PUPILS', [])) == len(shown(values['pupil'])),
+   f"{BURN} must try every openness, in OPENNESS's order, and every pupil")
 
 print(f"\n{'ALL CONSISTENT' if not fail else f'{len(fail)} PROBLEM(S)'}\n")
 sys.exit(1 if fail else 0)
