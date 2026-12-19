@@ -44,7 +44,7 @@ Product page: [wkusnierczyk.github.io/garmin-cateye-time](https://wkusnierczyk.g
   It is in the colour of the eyes unless you choose light grey.
 * The **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
   the oldest, a minute old, is gone. With *Seconds paws* off there is no trail; the rest of the face
-  stays as it is. On the watches with a screen narrower than 280 px (the fēnix 7S, 7 and 7 Pro, 8 Solar
+  stays as it is. On the watches with a screen narrower than 280 px (the fēnix 7S and 7S Pro, 7 and 7 Pro, 8 Solar
   47 mm and 9 Pro Solar 47 mm, the Forerunner 255, 255S and 955) there is no trail at all: the prints
   would be too small.
 
