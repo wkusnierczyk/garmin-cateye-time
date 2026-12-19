@@ -13,6 +13,9 @@ import Toybox.Lang;
 // second. What does not change from one second to the next is in a Scene, prepared once. With
 // the seconds paws off the trail is not drawn, but an awake update still comes every second, as
 // the system sends it, and the eyes still need it: a blink lasts a second (§6).
+//
+// In low power, once a minute, a screen that can burn in (AMOLED) shows the always-on scene; one
+// that cannot (MIP) shows the awake face, the eyes open and the trail as it stands (§10, issue #61).
 class Face extends WatchUi.WatchFace {
 
     private const TICK_COLOUR = 0xB8AEA0;
@@ -29,18 +32,30 @@ class Face extends WatchUi.WatchFace {
     // The watch's 12 or 24 hours, read once a minute (§4).
     private var _is24 as Boolean = true;
     private var _is24ReadAt as Number = -1;
+    // Whether the screen needs protecting from burn-in, AMOLED's does and MIP's does not: whether
+    // low power draws the always-on scene or the awake face. Read once, as the screen never changes.
+    private var _burnIn as Boolean;
+    // The lids the last update drew the eyes with, null if it drew no awake face; for the tests.
+    private var _lids as [Blink.Lid, Blink.Lid]? = null;
 
     function initialize() {
         WatchFace.initialize();
         Math.srand(System.getTimer());
+        _burnIn = System.getDeviceSettings().requiresBurnInProtection;
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
+        draw(dc, displayMode(), null);
+    }
+
+    // An update, in the display's mode, at the clock's moment, or now (Now) if it is null: the tests
+    // give one, to draw a chosen second through the face.
+    function draw(dc as Graphics.Dc, mode as System.DisplayMode?, clock as System.ClockTime?) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
+        _lids = null;
         // Updates come while the display is off too, and what they draw is shown
         // (wkusnierczyk/garmin-matrix-time#212): the watch's sleep mode is to stay dark.
-        var mode = displayMode();
         if (mode == System.DISPLAY_MODE_OFF) {
             return;
         }
@@ -50,11 +65,14 @@ class Face extends WatchUi.WatchFace {
             _scene = scene;
         }
         // Through Now, which the capture build answers from a frozen moment (#17).
-        var clock = Now.clockTime();
-        if (Now.alwaysOn(_asleep, mode)) {
+        if (clock == null) {
+            clock = Now.clockTime();
+        }
+        var lowPower = Now.alwaysOn(_asleep, mode);
+        if (lowPower && _burnIn) {
             drawAlwaysOn(dc, scene, clock);
         } else {
-            drawWoken(dc, scene, clock, Now.seconds());
+            drawWoken(dc, scene, clock, Now.seconds(), lowPower);
         }
     }
 
@@ -70,6 +88,20 @@ class Face extends WatchUi.WatchFace {
     (:debug)
     function lastScene() as Scene? {
         return _scene;
+    }
+
+    // The lids the last update drew the eyes with, null if it drew always-on or nothing, for the
+    // tests (left out of a release build).
+    (:debug)
+    function lastLids() as [Blink.Lid, Blink.Lid]? {
+        return _lids;
+    }
+
+    // For the tests, which run on one screen: whether it needs protecting from burn-in (left out of
+    // a release build).
+    (:debug)
+    function setBurnIn(burnIn as Boolean) as Void {
+        _burnIn = burnIn;
     }
 
     // The settings are read again, and the scene made, at the next update.
@@ -111,15 +143,16 @@ class Face extends WatchUi.WatchFace {
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
+    // The awake face; resting, in low power on a screen with no always-on scene, with the eyes open
+    // and no casual blink counted: the next one is drawn anew on waking (CasualBlink.blinks).
     private function drawWoken(
-        dc as Graphics.Dc, scene as Scene, clock as System.ClockTime, now as Number
+        dc as Graphics.Dc, scene as Scene, clock as System.ClockTime, now as Number, resting as Boolean
     ) as Void {
         var settings = scene.settings;
 
-        var lids = Blink.lap(clock.min, clock.sec, settings.lapBlink);
-        if (_casual.blinks(now, settings.casualBlink, (Math.rand() % 1000) / 1000.0)) {
-            lids = Blink.casual(lids);
-        }
+        var blinking = !resting && _casual.blinks(now, settings.casualBlink, (Math.rand() % 1000) / 1000.0);
+        var lids = Blink.at(clock.min, clock.sec, settings.lapBlink, blinking, resting);
+        _lids = lids;
         // First, since the lids blacken their cells' corners.
         scene.eyes.draw(dc, lids);
 

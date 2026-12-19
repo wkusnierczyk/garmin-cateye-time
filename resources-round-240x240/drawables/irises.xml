@@ -1,0 +1,9 @@
+<drawables>
+    <!-- Written by tools/make-artwork.py (make artwork): do not edit. -->
+    <bitmap id="IrisAmberLeft" filename="IrisAmberLeft.png"/>
+    <bitmap id="IrisAmberRight" filename="IrisAmberRight.png"/>
+    <bitmap id="IrisGreenLeft" filename="IrisGreenLeft.png"/>
+    <bitmap id="IrisGreenRight" filename="IrisGreenRight.png"/>
+    <bitmap id="IrisBlueLeft" filename="IrisBlueLeft.png"/>
+    <bitmap id="IrisBlueRight" filename="IrisBlueRight.png"/>
+</drawables>

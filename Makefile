@@ -60,8 +60,9 @@ endif
 JUNGLES := monkey.jungle;$(EDITION).jungle
 
 # A trial build: the development build for a product no manifest lists, to try the face on a
-# watch before it is decided whether it ships there (issue #22: MIP, on a fenix 7X Solar).
-#   make sideload TRIAL=fenix7x
+# watch before it is decided whether it ships there (first for MIP, on a fenix 7X Solar, issue #22,
+# which ships since issue #61).
+#   make sideload TRIAL=<product>
 # The manifests stay as they are, so nothing of it reaches a store build: tools/trial.py writes
 # manifest-trial.xml, manifest-dev.xml with the product added, and trial/trial.jungle, dev.jungle
 # naming it, before build, test and sideload, which then take them. The application is the

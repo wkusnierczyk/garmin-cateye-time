@@ -22,7 +22,8 @@ class SettingsTest {
     (:test)
     static function theDefaultsAreTheDesigns(logger as Test.Logger) as Boolean {
         var settings = new Settings(defaults());
-        Test.assertEqual(settings.paws, true);
+        // On, but on a screen with no paws (issue #61).
+        Test.assertEqual(settings.paws, Settings.pawsOnScreen());
         Test.assertEqual(settings.trail, 60);
         // The eyes' colour, and they are green.
         Test.assertEqual(settings.timeColour, 0xA9CF3E);
@@ -116,14 +117,18 @@ class SettingsTest {
         return keys;
     }
 
-    // The keys of the settings, without the trail's when the paws are off.
+    // The keys of the settings, without the trail's when the paws are off; on a screen with no paws
+    // (issue #61), without Seconds paws either, and without the trail's whatever paws says.
     static function expectedKeys(paws as Boolean) as Array<String> {
+        var screen = Settings.pawsOnScreen();
         var options = Options.all();
         var keys = [] as Array<String>;
         for (var i = 0; i < options.size(); i++) {
+            var key = options[i].key;
             // The trail's settings, named here rather than taken from SettingsMenu.TRAIL.
-            if (paws || ["trailLength", "trailColour", "leaderColour"].indexOf(options[i].key) < 0) {
-                keys.add(options[i].key);
+            if (((paws && screen) || ["trailLength", "trailColour", "leaderColour"].indexOf(key) < 0)
+                && (screen || !key.equals("secondsPaws"))) {
+                keys.add(key);
             }
         }
         return keys;
@@ -154,10 +159,10 @@ class SettingsTest {
         Properties.setValue("secondsPaws", false);
         try {
             var menu = new SettingsMenu();
-            Test.assertEqual(expectedKeys(false).size(), Options.all().size() - 3);
+            Test.assertEqual(expectedKeys(false).size(), Options.all().size() - (Settings.pawsOnScreen() ? 3 : 4));
             Test.assertMessage(sameKeys(rowKeys(menu), expectedRows(false)), "no trail rows with the paws off");
             var first = menu.getItem(0);
-            Test.assertMessage(first != null && (first.getSubLabel() as String).equals(
+            Test.assertMessage(!Settings.pawsOnScreen() || first != null && (first.getSubLabel() as String).equals(
                 Application.loadResource(Rez.Strings.Off) as String), "the paws show Off");
             menu.step("secondsPaws");
             menu.refresh();
@@ -199,6 +204,11 @@ class SettingsTest {
                     var now = (before + n) % option.values.size();
                     Test.assertEqualMessage(option.read(), now, option.key + " after " + n + " steps");
                     var at = menu.findItemById(option.key);
+                    // On a screen with no paws (issue #61), the paws and the trail's have no row.
+                    if (expectedKeys(true).indexOf(option.key) < 0) {
+                        Test.assertMessage(at < 0, option.key + " has no row on this screen");
+                        continue;
+                    }
                     var item = at >= 0 ? menu.getItem(at) : null;
                     Test.assertMessage(item != null && (item.getSubLabel() as String).equals(
                         Application.loadResource(option.values[now]) as String), option.key + " shows its value");

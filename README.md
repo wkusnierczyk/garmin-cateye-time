@@ -44,7 +44,9 @@ Product page: [wkusnierczyk.github.io/garmin-cateye-time](https://wkusnierczyk.g
   It is in the colour of the eyes unless you choose light grey.
 * The **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
   the oldest, a minute old, is gone. With *Seconds paws* off there is no trail; the rest of the face
-  stays as it is.
+  stays as it is. On the watches with a screen narrower than 280 px (the fēnix 7S and 7S Pro, 7 and 7 Pro, 8 Solar
+  47 mm and 9 Pro Solar 47 mm, the Forerunner 255, 255S and 955) there is no trail at all: the prints
+  would be too small.
 
 Short lines at the rim mark the hours, with a longer and wider one at 12.
 
@@ -58,7 +60,9 @@ stacked: the hour over the minutes, always two digits (`09`, and `01` to `12` on
 them, in place of a colon, the cat's two eyes in their colour, as open and with the pupils you choose
 for them awake. The digits follow *Time colour* too: the colour of the eyes, or a light grey. A
 fine mesh over it all moves every minute, so that no pixel stays lit for more than a minute and the
-screen is not marked; under 10 % of the screen is lit at any time.
+screen is not marked; under 10 % of the screen is lit at any time. That is on an AMOLED screen; a MIP
+screen, which cannot be marked, keeps the whole face between glances, updated once a minute, with the
+eyes open.
 
 ## Settings
 
@@ -85,7 +89,8 @@ always-on time follows *Time colour*, *Eye colour*, *Eyes* and *Pupils* too.
 
 With *Seconds paws* off, the trail's settings (*Trail length*, *Trail colour*, *Newest print*) leave
 the watch's menu, and come back when the paws are on again. The phone's list keeps them; there they
-do nothing until the paws are on.
+do nothing until the paws are on. On a watch with no paws (below 280 px, above), *Seconds paws* leaves the menu too,
+and the phone's paws and trail settings do nothing.
 
 Last in the watch's menu, *About* shows the version on the watch, the build (the commit it was made
 from) and a contact address, then the font's credit and licence; select there, or a tap, shows the
@@ -115,10 +120,13 @@ switches between the two and measures the face on the watch
 
 ## Devices
 
-Garmin watches with an AMOLED screen and Connect IQ 5.0 or newer: 50 round ones, and the rectangular
-Venu Sq 2 and Venu X1, where the face is a circle 96 % as wide as the screen, with the corners black. Not the
-Instinct Crossover AMOLED, whose hands would pass over the face. The face was designed on an epix Pro
-(Gen 2) 47 mm. The list, and why other screens are left out, is in [`docs/devices.md`](docs/devices.md).
+Garmin watches with Connect IQ 5.0 or newer and an AMOLED or a 64-colour MIP screen, 72 products: 50
+round AMOLED ones; the rectangular Venu Sq 2 and Venu X1, where the face is a circle 96 % as wide as the
+screen, with the corners black; and 19 round MIP ones, the fēnix 7, 8 Solar and 9 Pro Solar, the Enduro 3
+and 4, and the Forerunner 255 and 955, where the colours are fewer and the face stays on between
+glances, and those below 280 px have no paws. Not the Instinct Crossover AMOLED, whose hands would pass over the face. The face was designed
+on an epix Pro (Gen 2) 47 mm. The list, and why other screens are left out, is in
+[`docs/devices.md`](docs/devices.md).
 
 ## Performance
 

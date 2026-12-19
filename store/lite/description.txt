@@ -4,11 +4,11 @@ Two customizable cat eyes stare at you as you check the time.
 The time is shown as hours and minutes, in the colour of the eyes or in light grey. Short ticks at the rim mark the hours. The right eye blinks as each minute begins and both eyes as each hour begins. Now and then both half close for a second, as a sleepy cat's do.
 The seconds are a trail of paw prints walking round the rim.
 
-In always-on mode the time stays on the screen, large and stacked: the hour over the minutes, and between them, the cat's two eyes. No pixel stays lit for more than a minute and the screen is protected; under 10% of the screen is lit at any time.
+In always-on mode the time stays on the screen, large and stacked: the hour over the minutes, and between them, the cat's two eyes. No pixel stays lit for more than a minute and the screen is protected; under 10% of the screen is lit at any time. On watches with a MIP screen, the whole face stays on instead, updated once a minute.
 
 The watch face is customizable:
 
-* Seconds paws: on or off. With the paws off, the face has no trail.
+* Seconds paws: on or off. With the paws off, the face has no trail. Not on the watches with the smallest screens (below).
 * Trail length: 15, 30, 45 or 60 seconds.
 * Time colour: the colour of the eyes, or light grey.
 * Trail colour: cream, red, coral, amber, rose, pink, mint or sky.
@@ -21,7 +21,7 @@ The watch face is customizable:
 * Hour ticks: on or off.
 * Nose: on or off.
 
-This version ships only on watches with an AMOLED screen. On the rectangular Venu Sq 2 and Venu X1 the face is a circle, with the corners black.
+This version ships on 72 watches with an AMOLED or a MIP screen. On a MIP screen the trail and the eyes have fewer colours. The fēnix 7S, 7S Pro, 7, 7 Pro, 8 Solar 47mm and 9 Pro Solar 47mm and the Forerunner 255, 255S and 955 have smaller screens, where the paw prints would be too small: on them the face has no trail. On the rectangular Venu Sq 2 and Venu X1 the face is a circle, with the corners black.
 
 Note: watch faces redraw at most once per second, so the paws step from one second to the next rather than walk smoothly.
 
