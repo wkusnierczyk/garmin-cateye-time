@@ -24,6 +24,7 @@ centre blink as the time changes.
 * [Status](#status)
 * [Editions](#editions)
 * [Devices](#devices)
+* [Performance](#performance)
 * [Build, test, deploy](#build-test-deploy)
 * [Design](#design)
 * [Licence](#licence)

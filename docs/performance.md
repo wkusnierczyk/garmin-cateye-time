@@ -4,8 +4,8 @@ Measured on an epix Pro (Gen 2) 47 mm (AMOLED, 416 × 416, firmware 28.08), worn
 build, *Cateye Time Dev*, set to Premium (the editions draw the same). The build times and counts every
 update by kind and shows the figures on screens of its own
 ([`development.md`](development.md#a-day-of-measurement)). Times are in ms; a percentile is the top of
-its histogram bucket, exact to 15 ms and up to a quarter high above that; the mean and the largest are
-exact.
+its histogram bucket, exact to 15 ms and up to a quarter high above that, and never above the largest;
+the largest is exact, the mean truncated to whole milliseconds.
 
 ## The current build
 
@@ -43,8 +43,8 @@ Wakes 239 (9 an hour), settings changed 67, starts 88. Least free memory 83 KB o
   though the always-on screen changes once a minute; Heartrate Time saw about 1,000 an hour on the
   same watch. At 2871 an hour and a mean of 3 ms, that is about 9 s of work an hour.
 - **Making the scene** comes once after each start and each settings change, not at every update.
-- **The largest**, 230 to 270 ms in every kind, are rare (the 95th percentile is 4 ms in always-on);
-  what causes them is not measured.
+- **The largest** awake and in always-on, 229 to 266 ms, are rare (the 95th percentile is 4 ms in
+  always-on); what causes them is not measured.
 - The two windows are not comparable awake: different builds, and the day had 67 settings changes.
 - **Not measured:** the parts of an awake update (the trail, the eyes, the time) apart.
 
@@ -56,5 +56,5 @@ every ten minutes, are its cost of measuring, not the face's.
 
 ## Battery
 
-**Not measured.** The watch was charged during both windows (62.9 → 97.3 % and 94.1 → 95.7 %), so
+**Not measured.** The battery rose in both windows (62.9 → 97.3 %, charged, and 94.1 → 95.7 %), so
 neither gives a drain figure. It will be added in a later release.
