@@ -140,6 +140,7 @@ h1 {
 .btn-primary { background: var(--rain); color: var(--bg); }
 .btn-ghost { background: var(--bg); color: var(--rain); }
 .btn:hover { text-decoration: none; filter: brightness(1.1); }
+.btn[aria-disabled="true"] { cursor: default; filter: none; }
 
 .rain-controls {
   position: absolute; right: var(--gutter); bottom: 16px;
@@ -302,7 +303,7 @@ footer a:hover { color: var(--rain); }
     <h1 class="box">Cateye Time</h1>
     <p class="box lede">Cateye Time is a watch face for cat lovers. Two customizable <em>cat eyes</em> stare at you as you check the time.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="https://apps.garmin.com/apps/STORE-ID-PENDING">Get Cateye Time <small>free</small></a>
+      <span class="btn btn-primary" aria-disabled="true">Coming soon <small>to Connect IQ</small></span>
     </div>
   </div>
   <div class="rain-controls">
@@ -371,7 +372,7 @@ footer a:hover { color: var(--rain); }
             <li><b>Nose</b><span>on or off.</span></li>
           </ul>
           <p class="note">Settings available in the face's Customize menu and in the Connect IQ app on your phone.</p>
-          <a class="btn btn-primary" href="https://apps.garmin.com/apps/STORE-ID-PENDING">Get Cateye Time <small>Connect IQ</small></a>
+          <span class="btn btn-primary" aria-disabled="true">Coming soon <small>to Connect IQ</small></span>
         </div>
       </article>
 
@@ -460,7 +461,7 @@ footer a:hover { color: var(--rain); }
   let slot = new Date().getSeconds(), lidLeft = 1, lidRight = 1;
   // Nothing ticks before boot(), and the reduced-motion state is read before any callback is
   // registered: the observer and visibilitychange call sync() at once, and boot() may wait (a font).
-  let timer = null, userPaused = reduce.matches, visible = true, lastW = -1, booted = false;
+  let timer = null, userPaused = reduce.matches, visible = true, lastW = -1, lastH = -1, booted = false;
   function layout() {
     const r = canvas.getBoundingClientRect();
     w = Math.max(1, Math.round(r.width)); h = Math.max(1, Math.round(r.height));
@@ -476,7 +477,7 @@ footer a:hover { color: var(--rain); }
       side = Math.min(w - 16, 460);
       fx = (w - side) / 2; fy = h - side - 52;
     }
-    lastW = w;
+    lastW = w; lastH = h;
   }
 
   const at = (x, y) => [fx + x * side, fy + y * side];
@@ -553,13 +554,16 @@ footer a:hover { color: var(--rain); }
   }
 
   function step() {
-    slot = (slot + 1) % 60;
-    const lap = slot === 0, casual = Math.random() < 0.06;
+    // At the watch's pace the paws keep the clock's seconds; the calm pace only walks.
+    const now = new Date();
+    slot = stepMs === WATCH_MS ? now.getSeconds() : (slot + 1) % 60;
+    // As the watch: the right eye at each minute, both at each hour, both now and then.
+    const lap = slot === 0, hour = lap && now.getMinutes() === 0, casual = Math.random() < 0.06;
     lidRight = lap || casual ? 0.5 : 1;
-    lidLeft = casual ? 0.5 : 1;
+    lidLeft = hour || casual ? 0.5 : 1;
   }
 
-  function tick() { draw(); step(); }
+  function tick() { step(); draw(); }
   const running = () => timer !== null;
   function start() { if (!running()) timer = setInterval(tick, stepMs); }
   function stop() { clearInterval(timer); timer = null; }
@@ -584,8 +588,9 @@ footer a:hover { color: var(--rain); }
   addEventListener("resize", () => {
     clearTimeout(rt);
     rt = setTimeout(() => {
-      // Only a width change re-lays the grid; a phone's toolbar moving the height does not.
-      if (booted && Math.round(canvas.getBoundingClientRect().width) !== lastW) { layout(); draw(); }
+      // Any change of size re-lays the scene, else the canvas's bitmap is stretched.
+      const r = canvas.getBoundingClientRect();
+      if (booted && (Math.round(r.width) !== lastW || Math.round(r.height) !== lastH)) { layout(); draw(); }
     }, 150);
   });
 
