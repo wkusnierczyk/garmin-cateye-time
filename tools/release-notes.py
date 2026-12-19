@@ -62,7 +62,7 @@ texts is listed together, so that one run says everything there is to write.
 Usage:
   tools/release-notes.py v0.1.0              check, and print the notes
   tools/release-notes.py v0.1.0 -o F         ... and write them to F instead
-  tools/release-notes.py v0.1.0 -b F         ... and write every edition's bundle
+  tools/release-notes.py v0.1.0 -b F         ... and write every released edition's bundle
                                              to F, as a JSON list of
                                              {edition, app, version, new}
 
@@ -202,7 +202,7 @@ def changelog_section(version):
 
 
 def store_texts(version, editions):
-    """What is missing of the store texts: every edition's description, and for each
+    """What is missing of the store texts: every released edition's description, and for each
     edition in `editions`, those with a new version at `version`, its What's New."""
     required = [(f'{STORE}/{edition}/description.txt',
                  f"{NAMES[edition]}'s store description")
@@ -254,7 +254,7 @@ def main():
     parser.add_argument('-o', '--output', metavar='FILE',
                         help='write the notes to FILE rather than to stdout')
     parser.add_argument('-b', '--bundles', metavar='FILE',
-                        help="write every edition's bundle to FILE, as a JSON list")
+                        help="write every released edition's bundle to FILE, as a JSON list")
     arguments = parser.parse_args()
 
     tag = arguments.tag
