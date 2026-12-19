@@ -95,8 +95,8 @@ The store and README images are generated: [`docs/graphics.md`](docs/graphics.md
 
 ## Status
 
-In development towards 0.1.0, the first release. Not in the Connect IQ store yet. What changes between
-releases is in [`CHANGELOG.md`](CHANGELOG.md).
+0.1.0 is the first release, of Lite alone ([Editions](#editions)). Not in the Connect IQ store yet.
+What changes between releases is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Editions
 
