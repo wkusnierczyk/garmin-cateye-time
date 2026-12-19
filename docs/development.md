@@ -186,3 +186,12 @@ in place; `make check-release VERSION=x.y.z` says beforehand what is missing.
 
 The key is the `DEVELOPER_KEY` secret of the `release` environment, the DER file in base64, and only a
 `v*` tag can reach it. Uploading a bundle to the Connect IQ store is done by hand, and publishes at once.
+
+## The product page
+
+`docs/index.html`, served by GitHub Pages from `main`'s `/docs` at
+[wkusnierczyk.github.io/garmin-cateye-time](https://wkusnierczyk.github.io/garmin-cateye-time/): the
+playbook's product-page template (Matrix Time's), filled for one edition, with the face drawn live in
+its header. Its fonts and images are under `docs/fonts/` and `docs/img/`, outside LFS
+(`.gitattributes`), and `docs/_config.yml` keeps the `docs/*.md` pages and any theme off the site.
+The store link waits for the face's store id.

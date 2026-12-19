@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cateye Time</title>
+<meta name="description" content="Cateye Time is a watch face for cat lovers. Two customizable cat eyes stare at you as you check the time.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://wkusnierczyk.github.io/garmin-cateye-time/">
+<!-- The favicon: the launcher icon, drawn by tools/launcher_icon.py (render(32), render(180)) under the
+     Pillow the Makefile names, as plain PNGs: docs/img/ is not in Git LFS, which Pages does not serve. -->
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="img/favicon-180.png">
+<!-- The link preview (chat apps, social sites): the two eyes close up with the name under them, at 1200 x 630, as a JPEG. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cateye Time">
+<meta property="og:title" content="Cateye Time">
+<meta property="og:description" content="Cateye Time is a watch face for cat lovers. Two customizable cat eyes stare at you as you check the time.">
+<meta property="og:url" content="https://wkusnierczyk.github.io/garmin-cateye-time/">
+<meta property="og:image" content="https://wkusnierczyk.github.io/garmin-cateye-time/img/og-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cateye Time, a Garmin Connect IQ watch face: two green cat eyes close up, with the name under them">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="Cateye Time, a Garmin Connect IQ watch face: two green cat eyes close up, with the name under them">
+<style>
+/* The font, bundled in fonts/ (OFL, licence beside it): Fredoka, the face's own typeface (the watch
+   draws the time in Fredoka Light, always-on in Medium). The upstream variable font at normal width,
+   its weight axis kept (300 to 700), subset to Latin. */
+@font-face { font-family: "Fredoka"; font-weight: 300 700; font-display: swap; src: url(fonts/Fredoka-latin.woff2) format("woff2"); }
+
+/* Every colour is a token, and the face's own: the irises' middles and the trail's colours
+   (source/Settings.mc), the ticks' (source/Face.mc), on the face's black. The accent is the green
+   iris, the eyes' default. The page is dark by design: it is the face's screen. */
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0e0b09;
+  --surface-2: #17120f;
+  --line: #2b241f;
+  --line-strong: #4d4239;
+  --ink: #efe6da;
+  --ink-muted: #b8aea0;
+  --ink-faint: #93897d;
+  --rain: #a9cf3e;
+  --rain-rgb: 169, 207, 62;
+  --rain-opacity: 1;
+  --paper: #ffffff;
+  --paper-ink: #1b1613;
+  --paper-muted: #5e554d;
+  --focus: #eef7a6;
+  --c-amber: #f5b42e;
+  --c-green: #a9cf3e;
+  --c-blue: #8ec9e8;
+  --c-cream: #e9dccb;
+  --c-red: #fe0101;
+  --c-coral: #ff8f5f;
+  --c-rose: #f47fa0;
+  --c-pink: #f4b6c2;
+  --c-mint: #7fd6c2;
+  --c-sky: #9fd3e6;
+  --c-grey: #9a8f84;
+  --paw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12.5c-3.2 0-6.2 3.1-6.2 5.9 0 1.9 1.4 2.9 3.2 2.9 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.8 0 3.2-1 3.2-2.9 0-2.8-3-5.9-6.2-5.9z'/%3E%3Cellipse cx='4.6' cy='10.2' rx='2.1' ry='2.7' transform='rotate(-20 4.6 10.2)'/%3E%3Cellipse cx='8.9' cy='5.4' rx='2.2' ry='2.9' transform='rotate(-8 8.9 5.4)'/%3E%3Cellipse cx='15.1' cy='5.4' rx='2.2' ry='2.9' transform='rotate(8 15.1 5.4)'/%3E%3Cellipse cx='19.4' cy='10.2' rx='2.1' ry='2.7' transform='rotate(20 19.4 10.2)'/%3E%3C/svg%3E");
+  --mono: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sans: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --wrap: 1080px;
+  --gutter: 16px;
+  --radius: 22px;
+}
+@media (min-width: 720px) { :root { --gutter: 32px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 17px/1.6 var(--sans);
+  overflow-x: hidden;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--rain); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+.mono { font-family: var(--mono); }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: var(--gutter); top: 8px; z-index: 10; background: var(--bg); padding: 6px 10px; }
+
+/* ---- Hero: the face itself, drawn live, with the text on black boxes ---- */
+.hero {
+  position: relative;
+  min-height: min(92svh, 820px);
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  isolation: isolate;
+}
+#rain {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  opacity: var(--rain-opacity);
+  z-index: -1;
+}
+.hero-inner {
+  padding-block: 72px 96px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
+}
+.box { background: var(--bg); padding: 4px 12px; margin: 0; border-radius: 12px; }
+.eyebrow {
+  font: 500 13px/1.4 var(--mono);
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.hero h1 { font-weight: 600; }
+.hero .lede { max-width: 25em; }
+/* The text at the left, the face at the right (the template centres the text column). */
+.hero-inner { width: 100%; }
+/* On a phone the face sits below the text: room for it (as wide as the screen, up to 460 px). */
+@media (max-width: 819px) { .hero { align-items: start; } .hero-inner { padding-bottom: calc(min(100vw - 16px, 460px) + 76px); } }
+h1 {
+  font: 800 clamp(34px, 7vw, 64px)/1.05 var(--mono);
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+.lede { max-width: 34em; font-size: 18px; color: var(--ink); padding: 8px 12px; }
+.lede em { font-style: normal; color: var(--rain); }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.btn {
+  display: inline-flex; align-items: baseline; gap: 10px;
+  font: 600 16px/1 var(--mono);
+  padding: 14px 20px;
+  border-radius: 999px;
+  text-decoration: none;
+  border: 1px solid var(--rain);
+}
+.btn small { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+.btn-primary { background: var(--rain); color: var(--bg); }
+.btn-ghost { background: var(--bg); color: var(--rain); }
+.btn:hover { text-decoration: none; filter: brightness(1.1); }
+
+.rain-controls {
+  position: absolute; right: var(--gutter); bottom: 16px;
+  display: flex; gap: 8px;
+}
+.chip {
+  font: 500 12px/1 var(--mono);
+  color: var(--ink-muted);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"], .chip.is-on { color: var(--rain); border-color: var(--rain); }
+
+/* ---- Navigation ---- */
+nav.toc {
+  position: sticky; top: 0; z-index: 5;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+nav.toc ul {
+  list-style: none; margin: 0 auto; padding: 0 var(--gutter);
+  max-width: var(--wrap);
+  display: flex; gap: 4px 20px; flex-wrap: wrap;
+  font: 400 14px/1 var(--mono);
+}
+nav.toc a { display: inline-flex; align-items: center; gap: 7px; padding: 14px 0; color: var(--ink-muted); text-decoration: none; }
+nav.toc a:hover { color: var(--rain); }
+nav.toc a::before {
+  content: ""; width: 11px; height: 11px; background: var(--ink-faint);
+  -webkit-mask: var(--paw) center / contain no-repeat; mask: var(--paw) center / contain no-repeat;
+  transform: rotate(90deg);
+}
+nav.toc a:hover::before { background: var(--rain); }
+
+/* ---- Sections ---- */
+section { padding: 72px 0; }
+section + section { border-top: 1px solid var(--line); }
+h2 {
+  font: 800 clamp(26px, 4.4vw, 38px)/1.15 var(--mono);
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.kicker { font: 500 13px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--rain); margin: 0 0 10px; }
+.section-lede { color: var(--ink-muted); max-width: 40em; margin: 0 0 36px; }
+
+/* What it is: four short points beside the screen itself */
+.about {
+  display: grid; gap: 40px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+@media (min-width: 820px) { .about { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.points li { position: relative; padding-left: 30px; }
+.points li::before {
+  content: ""; position: absolute; left: 0; top: 2px; width: 18px; height: 18px; background: var(--c-cream);
+  -webkit-mask: var(--paw) center / contain no-repeat; mask: var(--paw) center / contain no-repeat;
+  transform: rotate(90deg);
+}
+.points li:nth-child(even)::before { transform: rotate(90deg) translateX(-2px); opacity: .7; }
+.points b { display: block; font: 600 17px/1.3 var(--mono); color: var(--ink); margin-bottom: 4px; }
+.points span { color: var(--ink-muted); }
+.screen {
+  margin: 0; justify-self: center;
+  width: min(100%, 360px);
+}
+.screen img {
+  width: 100%; aspect-ratio: 1; border-radius: 50%;
+  box-shadow: 0 0 0 10px var(--surface-2), 0 0 0 11px var(--line-strong), 0 0 90px rgba(var(--rain-rgb), .10);
+}
+.screen figcaption { margin-top: 26px; text-align: center; font: 400 14px/1.4 var(--mono); color: var(--ink-faint); }
+
+/* Editions */
+.editions {
+  display: grid; gap: 22px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 880px) { .editions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.edition {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.edition.premium { border-color: var(--line-strong); }
+.edition .photo { margin: 0; background: var(--paper); }
+.edition .body { padding: 24px 22px 26px; display: flex; flex-direction: column; gap: 14px; }
+.edition h3 { font: 800 26px/1.1 var(--mono); margin: 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.price {
+  font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  padding: 6px 10px; border-radius: 999px; border: 1px solid var(--rain); color: var(--rain);
+}
+.edition p { margin: 0; color: var(--ink-muted); }
+.edition p strong { color: var(--ink); font-weight: 600; }
+.adds { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.adds li {
+  display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr); gap: 4px 14px;
+  padding: 10px 0; border-bottom: 1px solid var(--line);
+  font-size: 15px; line-height: 1.45;
+}
+.adds li b { font: 600 14px/1.45 var(--mono); color: var(--ink); }
+.adds li span { color: var(--ink-muted); }
+@media (max-width: 460px) { .adds li { grid-template-columns: minmax(0, 1fr); } }
+.sw { display: inline-block; width: .8em; height: .8em; border-radius: 50%; vertical-align: -0.05em; margin-right: 1px; box-shadow: 0 0 0 1px rgba(255,255,255,.18); }
+.edition .btn { align-self: flex-start; margin-top: 4px; }
+.note { font-size: 14px; color: var(--ink-faint) !important; }
+
+/* On the wrist: a paper band, so the store pictures' white ground runs to the edges */
+.shelf { background: var(--paper); color: var(--paper-ink); border-top: 0 !important; }
+.shelf h2 { color: var(--paper-ink); }
+.shelf .kicker { color: #4e7a12; }
+.shelf .section-lede { color: var(--paper-muted); }
+.gallery {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 18px 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 640px) { .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.gallery figure { margin: 0; }
+.gallery img { width: 100%; max-width: 200px; margin: 0 auto; }
+.gallery figcaption { text-align: center; font: 400 13px/1.35 var(--mono); color: var(--paper-muted); margin-top: 6px; }
+.gallery figcaption b { display: block; color: var(--paper-ink); font-weight: 600; }
+
+/* Devices: one line */
+.devices { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: baseline; }
+.devices p { margin: 0; flex: 1 1 28em; color: var(--ink-muted); }
+.devices p strong { color: var(--ink); font-weight: 600; }
+.badge { font: 600 13px/1 var(--mono); color: var(--rain); border: 1px solid var(--rain); padding: 8px 12px; border-radius: 999px; white-space: nowrap; }
+
+footer {
+  border-top: 1px solid var(--line);
+  padding: 28px 0 40px;
+  font: 400 14px/1.6 var(--mono);
+  color: var(--ink-faint);
+}
+footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; }
+footer a { color: var(--ink-muted); }
+footer a:hover { color: var(--rain); }
+/* Cateye Time: one edition, so its card takes the width, and its settings two columns */
+#settings .editions { grid-template-columns: minmax(0, 1fr); }
+#settings .edition .photo { background: var(--bg); }
+#settings .edition .photo img { width: 100%; max-width: 900px; margin: 0 auto; }
+@media (min-width: 880px) { #settings .adds { columns: 2; column-gap: 32px; } #settings .adds li { break-inside: avoid; } }
+.perf { margin: 0; color: var(--ink-muted); max-width: 40em; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <p class="box eyebrow">Garmin Connect IQ watch face</p>
+
+    <h1 class="box">Cateye Time</h1>
+    <p class="box lede">Cateye Time is a watch face for cat lovers. Two customizable <em>cat eyes</em> stare at you as you check the time.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://apps.garmin.com/apps/STORE-ID-PENDING">Get Cateye Time <small>free</small></a>
+    </div>
+  </div>
+  <div class="rain-controls">
+    <button class="chip" id="pace" type="button" aria-pressed="false" title="Step the paws once a second, as the watch does">Watch pace</button>
+    <button class="chip" id="toggle" type="button">Pause paws</button>
+  </div>
+</header>
+
+<nav class="toc" aria-label="On this page">
+  <ul>
+    <li><a href="#face">The face</a></li>
+    <li><a href="#settings">Settings</a></li>
+    <li><a href="#wrist">On the wrist</a></li>
+    <li><a href="#devices">Devices</a></li>
+    <li><a href="#performance">Performance</a></li>
+    <li><a href="https://github.com/wkusnierczyk/garmin-cateye-time">Source</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+
+<section id="face" aria-labelledby="face-h">
+  <div class="wrap about">
+    <div>
+      <p class="kicker">The face</p>
+      <h2 id="face-h">Eyes, paws and the time</h2>
+      <p class="section-lede">Eyes in the middle, time under the nose, seconds round the rim.</p>
+      <ul class="points">
+        <li><b>The time</b><span>The time is shown as hours and minutes, in the colour of the eyes or in light grey.</span></li>
+        <li><b>The eyes</b><span>The right eye blinks as each minute begins and both eyes as each hour begins. Now and then both half close for a second, as a sleepy cat's do. You decide the color, eye size, and pupils.</span></li>
+        <li><b>The seconds</b><span>The seconds are a trail of paw prints walking round the rim. Watch faces redraw at most once per second, so the paws step from one second to the next rather than walk smoothly.</span></li>
+        <li><b>Always-on</b><span>In always-on mode the time stays on the screen, large and stacked: the hour over the minutes, and between them, the cat's two eyes. No pixel stays lit for more than a minute and the screen is protected; under 10% of the screen is lit at any time.</span></li>
+      </ul>
+    </div>
+    <figure class="screen">
+      <img src="img/CateyeTimeCapture.png" width="416" height="416" alt="Cateye Time at 10:08, as it comes, on a round 416 by 416 screen: green eyes, wide open, and a cream trail of paw prints round the rim">
+      <figcaption>On a 416&times;416 screen</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="settings" aria-labelledby="settings-h">
+  <div class="wrap">
+    <p class="kicker">Settings</p>
+    <h2 id="settings-h">Free, with every setting</h2>
+    <p class="section-lede">One app in the Connect IQ store, free, with nothing held back.</p>
+    <div class="editions">
+
+      <article class="edition" id="lite" aria-labelledby="lite-h">
+        <figure class="photo"><img src="img/CateyeTimeHero-small.webp" width="900" height="450" alt="Five Garmin watches showing Cateye Time: green, amber and blue cat eyes with trails of paw prints, and one in always-on showing 10 over 08"></figure>
+        <div class="body">
+          <h3 id="lite-h">Cateye Time <span class="price">Free</span></h3>
+          <p>The watch face is customizable:</p>
+          <ul class="adds">
+            <li><b>Seconds paws</b><span>on or off. With the paws off, the face has no trail.</span></li>
+            <li><b>Trail length</b><span>15, 30, 45 or 60 seconds.</span></li>
+            <li><b>Time colour</b><span>the colour of the eyes, or light grey.</span></li>
+            <li><b>Trail colour</b><span><i class="sw" style="background:var(--c-cream)"></i> <i class="sw" style="background:var(--c-red)"></i> <i class="sw" style="background:var(--c-coral)"></i> <i class="sw" style="background:var(--c-amber)"></i> <i class="sw" style="background:var(--c-rose)"></i> <i class="sw" style="background:var(--c-pink)"></i> <i class="sw" style="background:var(--c-mint)"></i> <i class="sw" style="background:var(--c-sky)"></i> cream, red, coral, amber, rose, pink, mint or sky.</span></li>
+            <li><b>Newest print</b><span>as the trail, or any of the trail's colours.</span></li>
+            <li><b>Eye colour</b><span><i class="sw" style="background:var(--c-amber)"></i> <i class="sw" style="background:var(--c-green)"></i> <i class="sw" style="background:var(--c-blue)"></i> amber, green or blue.</span></li>
+            <li><b>Eyes</b><span>sleepy, relaxed, alert or wide open.</span></li>
+            <li><b>Pupils</b><span>slit, narrow, medium or wide.</span></li>
+            <li><b>Minute and hour blink</b><span>half, full or off.</span></li>
+            <li><b>Casual blink</b><span>off, or about every 3, 6, 10, 20 or 30 seconds.</span></li>
+            <li><b>Hour ticks</b><span>on or off.</span></li>
+            <li><b>Nose</b><span>on or off.</span></li>
+          </ul>
+          <p class="note">Settings available in the face's Customize menu and in the Connect IQ app on your phone.</p>
+          <a class="btn btn-primary" href="https://apps.garmin.com/apps/STORE-ID-PENDING">Get Cateye Time <small>Connect IQ</small></a>
+        </div>
+      </article>
+
+
+    </div>
+  </div>
+</section>
+
+<section id="wrist" class="shelf" aria-labelledby="wrist-h">
+  <div class="wrap">
+    <p class="kicker">On the wrist</p>
+    <h2 id="wrist-h">Three looks, and always-on</h2>
+    <p class="section-lede">Screenshots from the store.</p>
+    <ul class="gallery">
+      <li><figure><img src="img/CateyeTime1.png" width="200" height="275" loading="lazy" alt="Cateye Time at 10:08, as it comes: green eyes, wide open, and a cream trail of paw prints round the rim"><figcaption><b>As it comes</b>Green eyes, cream paws</figcaption></figure></li>
+      <li><figure><img src="img/CateyeTime2.png" width="200" height="275" loading="lazy" alt="Amber eyes, alert, with slit pupils, and a coral trail whose newest print is amber"><figcaption><b>Amber</b>Alert, slit pupils</figcaption></figure></li>
+      <li><figure><img src="img/CateyeTime3.png" width="200" height="275" loading="lazy" alt="Blue eyes and wide pupils, a sky trail, and the time in light grey"><figcaption><b>Blue</b>Wide pupils, grey time</figcaption></figure></li>
+      <li><figure><img src="img/CateyeTime4.png" width="200" height="275" loading="lazy" alt="Always-on at 10:08: the hour over the minutes, the cat's eyes between them"><figcaption><b>Always-on</b>The eyes as the colon</figcaption></figure></li>
+    </ul>
+  </div>
+</section>
+
+<section id="devices" aria-labelledby="devices-h">
+  <div class="wrap">
+    <p class="kicker">Devices</p>
+    <h2 id="devices-h">53 products, all AMOLED</h2>
+    <div class="devices">
+      <p><strong>Round and rectangular watches with an AMOLED screen and Connect IQ 5.0 or newer.</strong> This version ships only on watches with an AMOLED screen. On the rectangular Venu Sq 2 and Venu X1 the face is a circle, with the corners black. <a href="https://github.com/wkusnierczyk/garmin-cateye-time/blob/main/docs/devices.md">The list</a></p>
+      <span class="badge">AMOLED only</span>
+    </div>
+  </div>
+</section>
+
+<section id="performance" aria-labelledby="performance-h">
+  <div class="wrap">
+    <p class="kicker">Performance</p>
+    <h2 id="performance-h">Measured on the watch</h2>
+    <p class="perf">On an epix Pro (Gen 2) 47 mm, an update takes 8 ms at the median awake and 3 ms in always-on, and the face does no background work. The battery is not measured yet. <a href="https://github.com/wkusnierczyk/garmin-cateye-time/blob/main/docs/performance.md">The figures</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="https://github.com/wkusnierczyk/garmin-cateye-time">wkusnierczyk/garmin-cateye-time</a> on GitHub · <a href="https://github.com/wkusnierczyk/garmin-cateye-time/blob/main/LICENSE">MIT License</a></span>
+    <span>Set in Fredoka, <a href="https://github.com/wkusnierczyk/garmin-cateye-time/blob/main/fonts/OFL-Fredoka.txt">SIL Open Font License</a> · one of a <a href="https://github.com/wkusnierczyk/garmin-apps">collection of Garmin watch faces</a></span>
+  </div>
+</footer>
+
+<script>
+// The face itself, drawn as the watch draws it: the outlines of tools/make-artwork.py (the eyes,
+// the slit pupil, the paw print, the nose) at the places in source/utils/Layout.mc, as fractions of
+// the face's side. Each step moves the newest paw print one slot clockwise round the rim, and the
+// prints behind it fade until the oldest, sixty steps back, is gone. The right eye half closes as a
+// lap begins, and both half close now and then, as a sleepy cat's do. The time is the visitor's.
+(() => {
+  const canvas = document.getElementById("rain");
+  const ctx = canvas.getContext("2d");
+  const EYE = new Path2D("M-54 14C-34 -12 10 -34 38 -31C48 -30 55 -22 54 -12C54 18 24 36 -2 34C-24 32 -42 24 -54 14Z");
+  const SLIT = new Path2D("M-2 -38C3 -24 4 -6.5 -2 9C-8 -6.5 -7 -24 -2 -38Z");   // lens(5), Medium
+  const NOSE = new Path2D("M-11 -5C-11 -8.5 11 -8.5 11 -5C11 0 3 7 0 7C-3 7 -11 0 -11 -5Z");
+  const PAW = new Path2D("M12 12.5c-3.2 0-6.2 3.1-6.2 5.9 0 1.9 1.4 2.9 3.2 2.9 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.8 0 3.2-1 3.2-2.9 0-2.8-3-5.9-6.2-5.9z");
+  for (const [x, y, rx, ry, turn] of [[4.6, 10.2, 2.1, 2.7, -20], [8.9, 5.4, 2.2, 2.9, -8], [15.1, 5.4, 2.2, 2.9, 8], [19.4, 10.2, 2.1, 2.7, 20]]) {
+    const toe = new Path2D();
+    toe.ellipse(x, y, rx, ry, turn * Math.PI / 180, 0, 2 * Math.PI);
+    PAW.addPath(toe);
+  }
+  // Layout.mc and make-artwork.py, as fractions of the side.
+  const TRACK = 0.43269, GAIT = 0.01202, TICKS = 0.48558, TICK_TOP = 0.48197;
+  const EYE_X = 0.21875, EYE_Y = 0.46635, NOSE_Y = 0.58654, TIME_Y = 0.72115;
+  const PRINT = 0.03846, UNIT = 0.0024038, EYE_SIZE = 1.05, EYE_TILT = -3, WIDE = 1.15;
+  const TICK_LENGTH = 0.02163, TICK_WIDTH = 0.00841, TICK_TOP_LENGTH = 0.02885, TICK_TOP_WIDTH = 0.01322;
+  const TIME_SIZE = 42 / 416;
+  const IRIS = ["#EEF7A6", "#A9CF3E", "#4E7A12"];               // Green
+  const TRAIL = "233, 220, 203", TICK_COLOUR = "#B8AEA0", NOSE_COLOUR = "#4A3A36";
+  const twelve = ["h11", "h12"].includes(new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hourCycle);
+  const toggle = document.getElementById("toggle");
+  const paceBtn = document.getElementById("pace");
+  const TIME_FONT = getComputedStyle(document.documentElement).getPropertyValue("--mono").trim();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const CALM_MS = 300, WATCH_MS = 1000;
+  let stepMs = CALM_MS;
+  let w = 0, h = 0, dpr = 1, side = 0, fx = 0, fy = 0;
+  let slot = new Date().getSeconds(), lidLeft = 1, lidRight = 1;
+  // Nothing ticks before boot(), and the reduced-motion state is read before any callback is
+  // registered: the observer and visibilitychange call sync() at once, and boot() may wait (a font).
+  let timer = null, userPaused = reduce.matches, visible = true, lastW = -1, booted = false;
+  function layout() {
+    const r = canvas.getBoundingClientRect();
+    w = Math.max(1, Math.round(r.width)); h = Math.max(1, Math.round(r.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (w >= 820) {
+      // Beside the text, its right edge on the content's.
+      side = Math.min(h * 0.84, w * 0.44, 600);
+      fx = (w + Math.min(w, 1080)) / 2 - 32 - side; fy = (h - side) / 2;
+    } else {
+      // Below the text on a phone, behind it where they meet.
+      side = Math.min(w - 16, 460);
+      fx = (w - side) / 2; fy = h - side - 52;
+    }
+    lastW = w;
+  }
+
+  const at = (x, y) => [fx + x * side, fy + y * side];
+
+  function eye(mirror, lid) {
+    const [x, y] = at(0.5 + (mirror ? -EYE_X : EYE_X), EYE_Y);
+    ctx.save();
+    ctx.translate(x, y);
+    if (mirror) ctx.scale(-1, 1);
+    ctx.rotate(EYE_TILT * Math.PI / 180);
+    const u = side * UNIT * EYE_SIZE;
+    ctx.scale(u, u);
+    // The lids: the eye's outline squashed by how open it is; the clip outlives the scale.
+    ctx.scale(1, WIDE * lid); ctx.clip(EYE); ctx.scale(1, 1 / (WIDE * lid));
+    const g = ctx.createRadialGradient(-2, -8, 0, -2, -8, 62);
+    g.addColorStop(0, IRIS[0]); g.addColorStop(0.5, IRIS[1]); g.addColorStop(1, IRIS[2]);
+    ctx.fillStyle = g;
+    ctx.fillRect(-64, -48, 128, 96);
+    ctx.lineWidth = 0.9;
+    for (let k = 0; k < 36; k++) {
+      const t = 0.05 + 2 * Math.PI * k / 36;
+      ctx.strokeStyle = k % 2 ? "rgba(110, 58, 8, .20)" : "rgba(255, 246, 196, .22)";
+      ctx.beginPath();
+      ctx.moveTo(-2 + 9 * Math.cos(t), -8 + 9 * Math.sin(t));
+      ctx.lineTo(-2 + 66 * Math.cos(t), -8 + 66 * Math.sin(t));
+      ctx.stroke();
+    }
+    const s = ctx.createLinearGradient(0, -34, 0, 6);
+    s.addColorStop(0, "rgba(0, 0, 0, .62)"); s.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = s;
+    ctx.fillRect(-64, -48, 128, 54);
+    ctx.fillStyle = "#000";
+    ctx.fill(SLIT);
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    // The hour ticks, the one at 12 o'clock longer and wider.
+    ctx.fillStyle = TICK_COLOUR;
+    for (let hr = 0; hr < 12; hr++) {
+      const t = hr * Math.PI / 6, r = hr ? TICKS : TICK_TOP;
+      const len = (hr ? TICK_LENGTH : TICK_TOP_LENGTH) * side, wid = (hr ? TICK_WIDTH : TICK_TOP_WIDTH) * side;
+      const [x, y] = at(0.5 + r * Math.sin(t), 0.5 - r * Math.cos(t));
+      ctx.save(); ctx.translate(x, y); ctx.rotate(t);
+      ctx.fillRect(-wid / 2, -len / 2, wid, len);
+      ctx.restore();
+    }
+    // The trail: the newest print brightest, sixty slots fading behind it.
+    const k = side * PRINT / 24;
+    for (let age = 0; age < 60; age++) {
+      const s = (slot - age + 60) % 60, t = s * Math.PI / 30;
+      const r = TRACK + (s % 2 ? -GAIT : GAIT);
+      const [x, y] = at(0.5 + r * Math.sin(t), 0.5 - r * Math.cos(t));
+      ctx.save(); ctx.translate(x, y); ctx.rotate((s * 6 + 90 + (s % 2 ? 10 : -10)) * Math.PI / 180);
+      ctx.scale(k, k); ctx.translate(-12, -12);
+      ctx.fillStyle = `rgba(${TRAIL}, ${((60 - age) / 60).toFixed(3)})`;
+      ctx.fill(PAW);
+      ctx.restore();
+    }
+    eye(true, lidLeft);
+    eye(false, lidRight);
+    const [nx, ny] = at(0.5, NOSE_Y);
+    ctx.save(); ctx.translate(nx, ny); ctx.scale(side * UNIT, side * UNIT);
+    ctx.fillStyle = NOSE_COLOUR; ctx.fill(NOSE); ctx.restore();
+    const now = new Date();
+    let hr = now.getHours();
+    if (twelve) { hr %= 12; if (hr === 0) hr = 12; }
+    const [tx, ty] = at(0.5, TIME_Y);
+    ctx.font = `300 ${Math.round(side * TIME_SIZE)}px ${TIME_FONT}`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = IRIS[1];
+    ctx.fillText(hr + ":" + String(now.getMinutes()).padStart(2, "0"), tx, ty);
+  }
+
+  function step() {
+    slot = (slot + 1) % 60;
+    const lap = slot === 0, casual = Math.random() < 0.06;
+    lidRight = lap || casual ? 0.5 : 1;
+    lidLeft = casual ? 0.5 : 1;
+  }
+
+  function tick() { draw(); step(); }
+  const running = () => timer !== null;
+  function start() { if (!running()) timer = setInterval(tick, stepMs); }
+  function stop() { clearInterval(timer); timer = null; }
+  function sync() {
+    const want = booted && !userPaused && visible && !document.hidden;
+    if (want) start(); else stop();
+    toggle.textContent = userPaused ? "Play paws" : "Pause paws";
+    // The label says what a press does; the highlight shows the rain is paused.
+    toggle.classList.toggle("is-on", userPaused);
+  }
+
+  toggle.addEventListener("click", () => { userPaused = !userPaused; sync(); });
+  paceBtn.addEventListener("click", () => {
+    const watch = stepMs === CALM_MS;
+    stepMs = watch ? WATCH_MS : CALM_MS;
+    paceBtn.setAttribute("aria-pressed", String(watch));
+    if (running()) { stop(); start(); }
+  });
+  document.addEventListener("visibilitychange", sync);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; sync(); }).observe(canvas);
+  let rt;
+  addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      // Only a width change re-lays the grid; a phone's toolbar moving the height does not.
+      if (booted && Math.round(canvas.getBoundingClientRect().width) !== lastW) { layout(); draw(); }
+    }, 150);
+  });
+
+  function boot() {
+    if (booted) return;
+    booted = true;
+    toggle.dataset.booted = "";            // for check-motion.js: the drawing has started
+    layout();
+    // Reduced motion: one still frame, and the rain plays only when asked.
+    userPaused = reduce.matches;
+    draw();
+    sync();
+    // Reduced motion switched on while the page is open stops the rain too; switched off, the
+    // rain stays as it is until asked.
+    reduce.addEventListener("change", e => { if (e.matches) { userPaused = true; sync(); } });
+  }
+  (document.fonts && document.fonts.load ? document.fonts.load(`300 40px ${TIME_FONT}`, "0123456789:") : Promise.resolve())
+    .catch(() => {}).then(boot);
+})();
+
+
+</script>
+</body>
+</html>
