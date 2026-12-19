@@ -73,8 +73,10 @@ make check-icons   # in CI too; needs no SDK
 make check-icon-sizes   # each product's icon against its device's launcherIcon; needs the SDK's devices
 ```
 
-The store cover, `store/lite/graphics/CateyeTimeCover.png`, is the same drawing at the 500 × 500 the
-store asks for, under its 300 KB limit: `make icons` writes it too, and `make check-icons` checks its
+The store cover, `store/lite/graphics/CateyeTimeCover.png`, is the face's left eye at the 500 × 500
+the store asks for, under its 300 KB limit: 75 % of the width, the iris flat `#A9CF3E`, so that the
+top-right corner stays free for a Premium star
+([issue #59](https://github.com/wkusnierczyk/garmin-cateye-time/issues/59)). `make icons` writes it too, and `make check-icons` checks its
 pixels, size and weight with the icons'.
 
 `check-icons` compares the sizes with the SDK's device definitions only where it finds them, so CI's
@@ -151,7 +153,7 @@ hero's fifth among them, at full size onto a labelled contact sheet,
 | `CateyeTimeCapture.png` | the first frame's screen, 416 × 416, nothing around it |
 | `CateyeTime1.png` to `CateyeTime4.png` | the gallery, and the README's: the watch around the face, 200 px wide |
 | `CateyeTimeHero.png`, `CateyeTimeHero-small.png` | the store's hero, 1440 × 720, and the README's banner, 900 × 450: five watches ([*The hero*](#the-hero)) |
-| `CateyeTimeCover.png` | the store cover, from `make icons` ([*The launcher icon*](#the-launcher-icon)) |
+| `CateyeTimeCover.png` | the store cover, from `make icons` ([*The launcher icon*](#the-launcher-icon)), the left eye, smaller and flat |
 
 Each image is a moment and a set of settings, listed in
 [`tools/make-graphics.py`](../tools/make-graphics.py): the face as it comes, at 10:08:42; amber eyes,
