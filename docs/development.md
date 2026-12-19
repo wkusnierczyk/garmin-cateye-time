@@ -120,6 +120,8 @@ same app, **Cateye Time Dev**, with its log. The product needs its artwork
 
 ### A day of measurement
 
+The published figures are in [`performance.md`](performance.md).
+
 1. `make sideload` installs `CateyeTimeDev.prg` and creates the empty log file
    `GARMIN/Apps/LOGS/CateyeTimeDev.TXT`, without which the watch logs nothing. Unplug the cable.
 2. On the watch, choose the face, then in its menu *Reset measurements*: the figures start from there.

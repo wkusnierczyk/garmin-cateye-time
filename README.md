@@ -107,6 +107,12 @@ Venu Sq 2 and Venu X1, where the face is a circle 96 % as wide as the screen, wi
 Instinct Crossover AMOLED, whose hands would pass over the face. The face was designed on an epix Pro
 (Gen 2) 47 mm. The list, and why other screens are left out, is in [`docs/devices.md`](docs/devices.md).
 
+## Performance
+
+On an epix Pro (Gen 2) 47 mm, an update takes 8 ms at the median awake and 3 ms in always-on, and the
+face does no background work. The battery is not measured yet. The figures:
+[`docs/performance.md`](docs/performance.md).
+
 ## Build, test, deploy
 
 ```bash
