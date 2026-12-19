@@ -200,4 +200,4 @@ The key is the `DEVELOPER_KEY` secret of the `release` environment, the DER file
 playbook's product-page template (Matrix Time's), filled for one edition, with the face drawn live in
 its header. Its fonts and images are under `docs/fonts/` and `docs/img/`, outside LFS
 (`.gitattributes`), and `docs/_config.yml` keeps the `docs/*.md` pages and any theme off the site.
-The store link waits for the face's store id.
+Its store buttons link to the face's [Connect IQ listing](https://apps.garmin.com/apps/eb0e8421-f5c3-4ca6-82d7-1973d870cd5e).

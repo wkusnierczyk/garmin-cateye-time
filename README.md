@@ -1,7 +1,12 @@
 # Cateye Time
 
-[![build](https://github.com/wkusnierczyk/garmin-cateye-time/actions/workflows/build.yml/badge.svg)](https://github.com/wkusnierczyk/garmin-cateye-time/actions/workflows/build.yml)
+![SOURCE](.github/badges/source.svg)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Garmin build](https://img.shields.io/github/actions/workflow/status/wkusnierczyk/garmin-cateye-time/build.yml?branch=main&label=Garmin%20build&logo=github)](https://github.com/wkusnierczyk/garmin-cateye-time/actions/workflows/build.yml)
+[![GitHub release](https://img.shields.io/github/v/release/wkusnierczyk/garmin-cateye-time?label=GitHub%20release&logo=github&color=orange)](https://github.com/wkusnierczyk/garmin-cateye-time/releases/latest)<br/>
+![LITE](.github/badges/lite.svg)
+[![Connect IQ Lite](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fapps.garmin.com%2Fapi%2FappsLibraryExternalServices%2Fapi%2Fasw%2Fapps%2Feb0e8421-f5c3-4ca6-82d7-1973d870cd5e&search=%22latestExternalVersion%22%3A%22v%3F%28%5B0-9.%5D%2B%29&replace=v%241&label=Connect%20IQ%20Lite&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZD0iTTggMS41IDE1IDE0LjVIMXoiIGZpbGw9IiNjMGMwYzAiIHN0cm9rZT0iI2MwYzBjMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B&color=007CC3)](https://apps.garmin.com/apps/eb0e8421-f5c3-4ca6-82d7-1973d870cd5e)
+[![Lite downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapps.garmin.com%2Fapi%2FappsLibraryExternalServices%2Fapi%2Fasw%2Fapps%2Feb0e8421-f5c3-4ca6-82d7-1973d870cd5e&query=%24.downloadCount&label=Lite%20downloads&suffix=%2B&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZD0iTTggMS41IDE1IDE0LjVIMXoiIGZpbGw9IiNjMGMwYzAiIHN0cm9rZT0iI2MwYzBjMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B&color=007CC3)](https://apps.garmin.com/apps/eb0e8421-f5c3-4ca6-82d7-1973d870cd5e)
 
 ![Cateye Time on five watches](store/lite/graphics/CateyeTimeHero-small.png)
 
@@ -95,7 +100,8 @@ The store and README images are generated: [`docs/graphics.md`](docs/graphics.md
 
 ## Status
 
-0.1.0 is the first release, of Lite alone ([Editions](#editions)). Not in the Connect IQ store yet.
+0.1.0 is the first release, of Lite alone ([Editions](#editions)), in the Connect IQ store as
+[Cateye Time](https://apps.garmin.com/apps/eb0e8421-f5c3-4ca6-82d7-1973d870cd5e).
 What changes between releases is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Editions
