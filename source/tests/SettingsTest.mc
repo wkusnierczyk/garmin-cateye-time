@@ -129,6 +129,11 @@ class SettingsTest {
         return keys;
     }
 
+    // The menu's rows: the settings' keys, then About (issue #51).
+    static function expectedRows(paws as Boolean) as Array<String> {
+        return expectedKeys(paws).add(About.ID);
+    }
+
     static function sameKeys(a as Array<String>, b as Array<String>) as Boolean {
         if (a.size() != b.size()) {
             return false;
@@ -150,16 +155,16 @@ class SettingsTest {
         try {
             var menu = new SettingsMenu();
             Test.assertEqual(expectedKeys(false).size(), Options.all().size() - 3);
-            Test.assertMessage(sameKeys(rowKeys(menu), expectedKeys(false)), "no trail rows with the paws off");
+            Test.assertMessage(sameKeys(rowKeys(menu), expectedRows(false)), "no trail rows with the paws off");
             var first = menu.getItem(0);
             Test.assertMessage(first != null && (first.getSubLabel() as String).equals(
                 Application.loadResource(Rez.Strings.Off) as String), "the paws show Off");
             menu.step("secondsPaws");
             menu.refresh();
-            Test.assertMessage(sameKeys(rowKeys(menu), expectedKeys(true)), "every row with the paws on");
+            Test.assertMessage(sameKeys(rowKeys(menu), expectedRows(true)), "every row with the paws on");
             menu.step("secondsPaws");
             menu.refresh();
-            Test.assertMessage(sameKeys(rowKeys(menu), expectedKeys(false)), "the trail rows gone again");
+            Test.assertMessage(sameKeys(rowKeys(menu), expectedRows(false)), "the trail rows gone again");
         } finally {
             Properties.setValue("secondsPaws", before as Boolean);
         }

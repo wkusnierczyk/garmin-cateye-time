@@ -135,6 +135,59 @@ ifneq ($(findstring environment,$(origin VERSION)),)
 endif
 EXPORT = $(EXPORT_DIR)/$(APP)-$(APP_VERSION).iq
 
+# The About page (issue #51) shows the version installed on the watch and the commit it was built
+# from, and an app cannot read either for itself: the SDK has no call that returns an app's own
+# version, and the manifest's version attribute never reaches the .prg. So every build of every
+# edition first writes both into a string resource, STAMP, which the edition's jungle puts last
+# on its resource path, so that its AppVersion and AppCommit replace the Unknown fallbacks
+# committed in resources/strings. The version is APP_VERSION, the edition's manifest's, read as
+# export reads it, so the manifest stays the one record of it; a manifest with none fails the
+# build. Each edition has its own directory, <edition>/resources-stamp, which no other edition's
+# jungle names; all three are gitignored, and make clean removes them. As Heartrate Time's
+# (wkusnierczyk/garmin-heartrate-time#66) and Matrix Time's (wkusnierczyk/garmin-matrix-time#181).
+#
+# The commit rather than the day of the build, so that a build is a function of its commit: the
+# first seven hex digits of HEAD, cut rather than taken from git's --short, whose length grows
+# with the repository; with -dirty after it when the tree differs from that commit -- a tracked
+# file changed, or a new one git does not ignore -- so that a build of uncommitted work cannot pass
+# for the commit. safe.directory because CI's container jobs run as another user than the one
+# owning the checkout. Without git, or outside a repository, it is empty, and the build fails:
+# give it on the command line then, as tools/check-lite-invariant.sh does for its copy of the tree.
+#
+# APP_COMMIT can be given on the command line. So recipes read it from their environment, as
+# "$$APP_COMMIT", rather than spliced into the shell source, and check its shape with case, which
+# matches the whole value, so a quote or a second line is refused rather than run. APP_VERSION
+# can be spliced in: it is override, and only ever digits and dots, or empty.
+#
+# The stamp is written to a temporary file and renamed into place, so that two recipes run in
+# parallel, make -j build export say, never let monkeyc read a half-written one; monkeyc ignores a
+# file that does not end in .xml in a resource directory.
+STAMP_DIR := $(EDITION)/resources-stamp
+STAMP := $(STAMP_DIR)/strings/stamp.xml
+STAMP_DIRS := lite/resources-stamp premium/resources-stamp dev/resources-stamp
+GIT := git -c safe.directory="$(CURDIR)"
+APP_COMMIT := $(shell commit=$$($(GIT) rev-parse HEAD 2>/dev/null | cut -c1-7); \
+  test -z "$$commit" || { test -z "$$($(GIT) status --porcelain 2>/dev/null)" && echo "$$commit" || \
+  echo "$$commit-dirty"; })
+export APP_COMMIT
+# Seven lower-case hex digits, spelt out: a range such as [a-f] matches capitals too in some
+# locales, macOS's among them.
+HEXDIGIT := [0123456789abcdef]
+HEX := $(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)
+define stamp
+@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
+@test -n "$$APP_COMMIT" || { echo "No git commit to stamp into the About page: build from a git checkout,"; \
+  echo "or name it:  make $@ APP_COMMIT=<seven hex digits>"; exit 1; }
+@case "$$APP_COMMIT" in $(HEX) | $(HEX)-dirty) ;; *) \
+  echo "APP_COMMIT must be seven hex digits, with -dirty or not, not \"$$APP_COMMIT\"."; exit 1 ;; esac
+@mkdir -p $(dir $(STAMP)) && printf '%s\n' \
+  '<!-- Written by make before every build (issue #51); see STAMP in the Makefile. -->' \
+  '<strings>' \
+  '    <string id="AppVersion">$(APP_VERSION)</string>' \
+  "    <string id=\"AppCommit\">$$APP_COMMIT</string>" \
+  '</strings>' > $(STAMP).$$$$ && mv -f $(STAMP).$$$$ $(STAMP)
+endef
+
 # monkeyc names the .prg files inside a bundle after the bundle, so it is built as
 # <app>.iq here and renamed after, keeping the inner names <app>.prg
 # (wkusnierczyk/garmin-matrix-time#221).
@@ -189,7 +242,7 @@ EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite check-dev-leak \
         check-store test-sideload trial \
-        artwork check-artwork check-always-on check-settings icons check-icons check-icon-sizes graphics preview \
+        artwork check-artwork check-always-on check-settings check-licence icons check-icons check-icon-sizes graphics preview \
         check-release test-release \
         clean help check-help
 
@@ -208,6 +261,7 @@ trial:
 build:
 	$(require_sdk)
 	$(require_key)
+	$(stamp)
 	@echo "Building $(EDITION) for $(DEVICE)..."
 	@$(if $(BUILD_DIR),mkdir -p "$(BUILD_DIR)",:)
 	@$(MONKEYC) $(BUILD_FLAGS) -o "$(OUTPUT)"
@@ -236,6 +290,7 @@ run: build sim
 test:
 	$(require_sdk)
 	$(require_key)
+	$(stamp)
 	@echo "Running the $(EDITION) unit tests on $(DEVICE)..."
 	@$(MONKEYC) $(TEST_FLAGS) -o test_build.prg
 	@$(SUBMAKE) --no-print-directory sim
@@ -329,6 +384,7 @@ else
 	  echo "The manifests fail make check-manifests (an id, a drift): run it for the details."; exit 1; }
 	$(require_sdk)
 	$(require_key)
+	$(stamp)
 	@rm -f "$(EXPORT)"
 	@echo "Exporting $(EXPORT) for every product in $(MANIFEST)..."
 	@rm -rf "$(EXPORT_STAGE)" && mkdir -p "$(EXPORT_STAGE)"
@@ -400,6 +456,14 @@ check-settings:
 	@echo "Checking the settings..."
 	@python3 tools/check-settings.py
 
+# What the build carries of the font's licence (issue #51) is fonts/OFL-Fredoka.txt word for word:
+# the About page's copyright line, and the licence page's blocks and the list that loads them.
+# Pure Python, no SDK.
+## Check that the About page's copyright line and the licence page's text are the font's licence, word for word
+check-licence:
+	@echo "Checking the font's licence in the build..."
+	@python3 tools/check-licence.py
+
 # A day of always-on, laid out from the fonts make artwork draws, on every resolution: under 10 % of
 # the screen lit in every minute, no pixel lit two minutes running (design/DESIGN.md §10). Pure
 # Python, no SDK and no Pillow.
@@ -430,8 +494,8 @@ test-sideload:
 	@python3 tools/test-sideload.py
 
 # Every check that needs no SDK, so it runs on a bare clone.
-## Run the consistency checks: the manifests, the settings, always-on's burn-in limits, the development build's exclusions, the release check, sideload's device log step, and the help
-check: check-manifests check-settings check-always-on check-dev-leak test-release test-sideload check-help
+## Run the consistency checks: the manifests, the settings, the font's licence in the build, always-on's burn-in limits, the development build's exclusions, the release check, sideload's device log step, and the help
+check: check-manifests check-settings check-licence check-always-on check-dev-leak test-release test-sideload check-help
 
 # The paws, the eyes and the rest of what the face draws, as fonts and bitmaps in
 # resources-<shape>-<W>x<H>/ (docs/graphics.md). tools/make-artwork.py draws them from the
@@ -543,10 +607,10 @@ preview:
 	@echo "Contact sheet: $(PREVIEW_DIR)/contact-sheet.png"
 	@if [ -f "$(PREVIEW_DIR)/heroes.png" ]; then echo "Candidate heroes: $(PREVIEW_DIR)/heroes.png"; fi
 
-## Remove build output
+## Remove build output, and the About page's build stamps
 clean:
 	@rm -Rf CateyeTime*.prg CateyeTime*-settings.json test_build* *.debug.xml gen/ internal-mir/ external-mir/ export/ bin/ \
-	  manifest-trial.xml trial/
+	  manifest-trial.xml trial/ $(STAMP_DIRS)
 	@echo "Clean complete."
 
 # The help is the "## " line above each target and ?= variable; tools/make-help.py

@@ -12,3 +12,10 @@ project.manifest = manifest.xml
 # premium/source and dev/source are not on Lite's sourcePath at all, so this line only has
 # to cover (:premium) and (:dev) declarations in shared files, such as Edition.isPremium.
 base.excludeAnnotations = $(base.excludeAnnotations);premium;dev
+
+# The build stamp the About page shows (issue #51): the version and the commit make writes before
+# every build of this edition, after the strings' Unknown fallbacks in resources/strings, so that
+# it replaces them. Absent until the first make build, and gitignored: monkeyc skips a resource
+# path that does not exist, so a build outside make (the capture builds') shows the fallbacks, or
+# the stamp the last make build left. See STAMP in the Makefile.
+base.resourcePath = $(base.resourcePath);lite/resources-stamp

@@ -192,7 +192,8 @@ class DevTest {
 }
 
 
-// The development build's menu: its own rows stay after the settings' when the menu is made again.
+// The development build's menu: its own rows stay after the settings' and About (issue #51) when the
+// menu is made again.
 (:test)
 class DevMenuTest {
 
@@ -203,14 +204,15 @@ class DevMenuTest {
         try {
             var menu = new DevMenu();
             var rows = SettingsTest.rowKeys(menu);
-            Test.assertEqual(rows.size(), Options.all().size() + 3);
+            Test.assertEqual(rows.size(), Options.all().size() + 4);
             menu.step("secondsPaws");
             menu.refresh();
             rows = SettingsTest.rowKeys(menu);
             var settings = SettingsTest.expectedKeys(false);
-            Test.assertEqual(rows.size(), settings.size() + 3);
-            Test.assert(rows[settings.size()].equals(DevMenu.EDITION));
-            Test.assert(rows[settings.size() + 2].equals(DevMenu.RESET));
+            Test.assertEqual(rows.size(), settings.size() + 4);
+            Test.assert(rows[settings.size()].equals(About.ID));
+            Test.assert(rows[settings.size() + 1].equals(DevMenu.EDITION));
+            Test.assert(rows[settings.size() + 3].equals(DevMenu.RESET));
         } finally {
             Properties.setValue("secondsPaws", before as Boolean);
         }
