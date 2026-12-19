@@ -10,7 +10,7 @@ import Toybox.Lang;
 // bucket each, then four to an octave (16-19, 20-23, 24-27, 28-31, 32-39, ... 1536-2047), and the
 // last 2048 ms and more. A percentile is shown as its bucket's top (27 for 24-27), or as the
 // largest when that is lower or the bucket is the last: up to a quarter too high, never too low.
-// The mean is exact.
+// The mean is truncated to whole ms.
 //
 // In bytes, little-endian: a count in 4 bytes, the largest in 4 and the sum in 4.
 module DevPerf {
