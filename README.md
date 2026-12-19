@@ -9,6 +9,8 @@ A Garmin Connect IQ watch face with a cat. The seconds are a trail of paw prints
 and fading behind the newest one, the time is written under the cat's nose, and two cat eyes in the
 centre blink as the time changes.
 
+Product page: [wkusnierczyk.github.io/garmin-cateye-time](https://wkusnierczyk.github.io/garmin-cateye-time/).
+
 > **Note**  
 > Cateye Time is part of a [collection of unconventional Garmin watch faces](https://github.com/wkusnierczyk/garmin-watch-faces), where it is tracked as [`wkusnierczyk/garmin-watch-faces#59`](https://github.com/wkusnierczyk/garmin-watch-faces/issues/59). It has been developed for fun, as a proof of concept, and as a learning experience.
 > It is shared _as is_ as an open source project, with no commitment to long term maintenance and further feature development.
