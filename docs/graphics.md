@@ -3,8 +3,7 @@
 ## The artwork
 
 Everything the face draws is written by [`tools/make-artwork.py`](../tools/make-artwork.py) from the
-outlines in [`design/DESIGN.md`](../design/DESIGN.md), once for each resolution (and for the fēnix 7X
-Solar's 280 × 280, which no manifest lists, for its trial: [`devices.md`](devices.md)), into
+outlines in [`design/DESIGN.md`](../design/DESIGN.md), once for each resolution ([`devices.md`](devices.md)), into
 `resources-<shape>-<W>x<H>/`, named after Connect IQ's device family (`round-416x416`,
 `rectangle-320x360`), which is how the watch picks them. On a rectangular screen everything is drawn
 for the face's circle there, 96 % of the screen's width ([`docs/devices.md`](devices.md)). Nothing there is edited by
@@ -51,7 +50,7 @@ Open Font License 1.1, which declares no Reserved Font Name:
 It is a variable font; Light (weight 300, normal width) is its default instance, which `make artwork`
 draws for the awake time, and Medium (weight 500) for the always-on one, `AlwaysOnDigits`, at 145 points
 on the 416 px face and in proportion elsewhere (design/DESIGN.md §10). The bitmap font `Digits` holds `0` to `9` and the colon alone, at 42 points on the 416 px face
-and in proportion to the face's side elsewhere (28 at 280 px, 46 at 454, 31 and 43 on the rectangles'
+and in proportion to the face's side elsewhere (22, 24, 26 and 28 on the MIP screens' 218, 240, 260 and 280 px, 46 at 454, 31 and 43 on the rectangles'
 308 and 430 px faces). Each glyph is drawn at 8 times its size by the FreeType in Pillow's wheels and
 averaged down, as the shapes are, so that the result does not hang on hinting and `make check-artwork`
 gets the same pixels on macOS and on Linux; its cell is its advance, rounded, and the line the
@@ -138,6 +137,25 @@ Each supported product is mapped to the icon its device asks for:
 | fr70                | 54 x 54 |
 | venu441mm           | 54 x 54 |
 | vivoactive6         | 54 x 54 |
+| enduro3             | 40 x 40 |
+| enduro4             | 40 x 40 |
+| fenix7              | 40 x 40 |
+| fenix7pro           | 40 x 40 |
+| fenix7pronowifi     | 40 x 40 |
+| fenix7s             | 40 x 40 |
+| fenix7spro          | 40 x 40 |
+| fenix7x             | 40 x 40 |
+| fenix7xpro          | 40 x 40 |
+| fenix7xpronowifi    | 40 x 40 |
+| fenix8solar47mm     | 40 x 40 |
+| fenix8solar51mm     | 40 x 40 |
+| fenix9prosolar47mm  | 40 x 40 |
+| fenix9prosolar51mm  | 40 x 40 |
+| fr255               | 40 x 40 |
+| fr255m              | 40 x 40 |
+| fr255s              | 40 x 40 |
+| fr255sm             | 40 x 40 |
+| fr955               | 40 x 40 |
 | venusq2             | 40 x 40 |
 | venusq2m            | 40 x 40 |
 

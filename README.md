@@ -58,7 +58,9 @@ stacked: the hour over the minutes, always two digits (`09`, and `01` to `12` on
 them, in place of a colon, the cat's two eyes in their colour, as open and with the pupils you choose
 for them awake. The digits follow *Time colour* too: the colour of the eyes, or a light grey. A
 fine mesh over it all moves every minute, so that no pixel stays lit for more than a minute and the
-screen is not marked; under 10 % of the screen is lit at any time.
+screen is not marked; under 10 % of the screen is lit at any time. That is on an AMOLED screen; a MIP
+screen, which cannot be marked, keeps the whole face between glances, updated once a minute, with the
+eyes open.
 
 ## Settings
 
@@ -115,10 +117,13 @@ switches between the two and measures the face on the watch
 
 ## Devices
 
-Garmin watches with an AMOLED screen and Connect IQ 5.0 or newer: 50 round ones, and the rectangular
-Venu Sq 2 and Venu X1, where the face is a circle 96 % as wide as the screen, with the corners black. Not the
-Instinct Crossover AMOLED, whose hands would pass over the face. The face was designed on an epix Pro
-(Gen 2) 47 mm. The list, and why other screens are left out, is in [`docs/devices.md`](docs/devices.md).
+Garmin watches with Connect IQ 5.0 or newer and an AMOLED or a 64-colour MIP screen, 72 products: 50
+round AMOLED ones; the rectangular Venu Sq 2 and Venu X1, where the face is a circle 96 % as wide as the
+screen, with the corners black; and 19 round MIP ones, the fēnix 7, 8 Solar and 9 Pro Solar, the Enduro 3
+and 4, and the Forerunner 255 and 955, where the colours are fewer and the face stays on between
+glances. Not the Instinct Crossover AMOLED, whose hands would pass over the face. The face was designed
+on an epix Pro (Gen 2) 47 mm. The list, and why other screens are left out, is in
+[`docs/devices.md`](docs/devices.md).
 
 ## Performance
 

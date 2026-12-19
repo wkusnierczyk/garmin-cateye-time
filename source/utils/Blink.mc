@@ -38,6 +38,18 @@ module Blink {
         return 1 + (random * (every - 1) + 0.5).toNumber();
     }
 
+    // The lids an update draws: the lap blink's, each eye at least half shut if a casual blink is
+    // due (`blinking`). Open whatever the time if `resting`: the awake face in low power on a screen
+    // with no always-on scene (MIP, design/DESIGN.md §10), whose update comes once a minute, at :00,
+    // where the lap blink would hold an eye shut until the next one, as would a casual blink's second.
+    function at(minute as Number, second as Number, depth as Lid, blinking as Boolean, resting as Boolean) as [Lid, Lid] {
+        if (resting) {
+            return [OPEN, OPEN];
+        }
+        var lids = lap(minute, second, depth);
+        return blinking ? casual(lids) : lids;
+    }
+
     // The lids during a casual blink: each eye at least half shut. Half, not shut: a fully shut
     // eye held for a whole second reads as a wink or a glitch, half as a sleepy cat (§6.3). An
     // eye already further down for a lap blink stays there.

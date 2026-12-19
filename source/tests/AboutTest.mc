@@ -96,8 +96,9 @@ class AboutTest {
 
     // The face's screen families (docs/devices.md): width, height, round.
     static function families() as Array<[Number, Number, Boolean]> {
-        return [[280, 280, true], [360, 360, true], [390, 390, true], [416, 416, true], [454, 454, true],
-            [466, 466, true], [320, 360, false], [448, 486, false]] as Array<[Number, Number, Boolean]>;
+        return [[218, 218, true], [240, 240, true], [260, 260, true], [280, 280, true], [360, 360, true],
+            [390, 390, true], [416, 416, true], [454, 454, true], [466, 466, true], [320, 360, false],
+            [448, 486, false]] as Array<[Number, Number, Boolean]>;
     }
 
     // Half the width of a circle of the given diameter at height y.

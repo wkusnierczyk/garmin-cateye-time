@@ -105,4 +105,10 @@ class Scene {
         return made;
     }
 
+    // Whether always-on's scene has been made, for the tests (left out of a release build).
+    (:debug)
+    function madeAlwaysOn() as Boolean {
+        return _alwaysOn != null;
+    }
+
 }

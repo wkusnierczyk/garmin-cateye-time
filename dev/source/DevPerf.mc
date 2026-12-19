@@ -18,7 +18,7 @@ module DevPerf {
     // The histograms, in this order in the ByteArray.
     enum {
         AWAKE,      // an update of the woken scene, the whole of Face.onUpdate
-        LOW,        // an update of the always-on scene
+        LOW,        // an update in low power: the always-on scene, or on MIP the awake face (issue #61)
         OFF,        // an update with the display off, where the face draws nothing
         BUILD,      // the update that makes the scene (Scene), the first after a start or a change
         HISTS

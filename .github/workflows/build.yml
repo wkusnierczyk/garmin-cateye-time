@@ -111,14 +111,6 @@ jobs:
           done
           exit $status
 
-      # The trial build for the fenix 7X (make sideload TRIAL=fenix7x, issue #22): the development
-      # build for a product no manifest lists, so the loop above does not build it. Built here so
-      # that a change that breaks it fails here, not at the owner's sideload. Goes with the trial.
-      - name: Build the trial build for the fenix 7X
-        env:
-          HOME: /root
-        run: make build TRIAL=fenix7x OUTPUT=bin/trial-fenix7x.prg SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
-
       # check-icons, in the checks job, has no device definitions there and so cannot compare the
       # icon sizes with them; here they are, and this check fails rather than skip without them.
       - name: Launcher icon sizes against the device definitions
@@ -173,8 +165,10 @@ jobs:
       fail-fast: false
       matrix:
         edition: [lite, premium, dev]
-        # One product of each resolution, the owner's watch for 416 x 416, and of each rectangle.
-        device: [epix2pro47mm, fr265s, epix2pro42mm, epix2pro51mm, fenix9pro51mm, venusq2, venux1]
+        # One product of each resolution, the owner's watch for 416 x 416, and of each rectangle;
+        # the MIP screens (218, 240, 260, 280; issue #61) last, the 280 one the owner tried MIP on.
+        device: [epix2pro47mm, fr265s, epix2pro42mm, epix2pro51mm, fenix9pro51mm, venusq2, venux1,
+                 fr255s, fenix7s, fenix7, fenix7x]
     timeout-minutes: 15
     permissions:
       contents: read

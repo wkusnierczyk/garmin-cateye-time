@@ -1,5 +1,6 @@
 using Toybox.Application.Properties;
 using Toybox.Graphics;
+using Toybox.System;
 using Toybox.Test;
 
 import Toybox.Lang;
@@ -83,11 +84,54 @@ class SceneTest {
     (:test)
     static function theFaceDrawsAlwaysOn(logger as Test.Logger) as Boolean {
         var face = new Face();
+        // As on an AMOLED screen, whatever screen the tests run on.
+        face.setBurnIn(true);
         var canvas = dc();
         face.onEnterSleep();
         face.onUpdate(canvas);
+        Test.assert((face.lastScene() as Scene).madeAlwaysOn());
         face.onExitSleep();
         face.onUpdate(canvas);
+        return true;
+    }
+
+    // On a screen that cannot burn in (MIP, issue #61), low power draws the awake face: always-on's
+    // scene is never made, nor its fonts loaded, and the trail is drawn as awake. The eyes' lids are
+    // Blink.at's (BlinkTest).
+    (:test)
+    static function lowPowerOnMipDrawsTheAwakeFace(logger as Test.Logger) as Boolean {
+        var before = Properties.getValue("secondsPaws");
+        try {
+            Properties.setValue("secondsPaws", true);
+            var face = new Face();
+            face.setBurnIn(false);
+            var canvas = dc();
+            face.onEnterSleep();
+            face.onUpdate(canvas);
+            var scene = face.lastScene() as Scene;
+            Test.assert(!scene.madeAlwaysOn());
+            Test.assert(scene.prints != null);
+            face.onExitSleep();
+            face.onUpdate(canvas);
+            face.onEnterSleep();
+            face.onUpdate(canvas);
+            Test.assert(!(face.lastScene() as Scene).madeAlwaysOn());
+        } finally {
+            Properties.setValue("secondsPaws", before as Boolean);
+        }
+        return true;
+    }
+
+    // The screen the face runs on says whether it can burn in: AMOLED's can, MIP's cannot.
+    (:test)
+    static function theFaceAsksTheScreenAboutBurnIn(logger as Test.Logger) as Boolean {
+        var amoled = System.getDeviceSettings().requiresBurnInProtection;
+        logger.debug("requiresBurnInProtection " + amoled);
+        var face = new Face();
+        var canvas = dc();
+        face.onEnterSleep();
+        face.onUpdate(canvas);
+        Test.assertEqual((face.lastScene() as Scene).madeAlwaysOn(), amoled);
         return true;
     }
 

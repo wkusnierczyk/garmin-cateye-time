@@ -61,11 +61,11 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 # The screens drawn, as Connect IQ's device families name them: shape, width, height
 # (docs/devices.md). Every manifest product's screen is here, or that product has no fonts and
-# its build fails. Not every screen here is a manifest product's: round 280 x 280 is the fenix
-# 7X Solar's alone, for the MIP trial build (make sideload TRIAL=fenix7x, issue #22), and goes
-# when MIP is decided against.
-SCREENS = (('round', 280, 280), ('round', 360, 360), ('round', 390, 390), ('round', 416, 416),
-           ('round', 454, 454), ('round', 466, 466), ('rectangle', 320, 360), ('rectangle', 448, 486))
+# its build fails. 218, 240, 260 and 280 are MIP screens alone (issue #61), which never show the
+# always-on scene: its fonts are drawn there all the same, as the build names them on every screen.
+SCREENS = (('round', 218, 218), ('round', 240, 240), ('round', 260, 260), ('round', 280, 280),
+           ('round', 360, 360), ('round', 390, 390), ('round', 416, 416), ('round', 454, 454),
+           ('round', 466, 466), ('rectangle', 320, 360), ('rectangle', 448, 486))
 
 # On a rectangular screen, the face's side as a fraction of the largest circle's that fits (§2).
 # source/utils/Layout.mc's RECTANGLE_SCALE places the face at the same side: the tool reads it

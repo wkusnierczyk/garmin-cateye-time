@@ -29,6 +29,39 @@ class BlinkTest {
         return true;
     }
 
+    private static function at(minute as Number, second as Number, depth as Blink.Lid, blinking as Boolean,
+        resting as Boolean) as String {
+        var both = Blink.at(minute, second, depth, blinking, resting);
+        return both[0] + "," + both[1];
+    }
+
+    // Awake, an update draws the lap blink's lids, and half shuts both for a casual blink.
+    (:test)
+    static function anUpdateDrawsTheBlinksAwake(logger as Test.Logger) as Boolean {
+        Test.assertEqual(at(7, 0, Blink.SHUT, false, false), "0,2");
+        Test.assertEqual(at(0, 1, Blink.HALF, false, false), "1,1");
+        Test.assertEqual(at(7, 30, Blink.SHUT, false, false), "0,0");
+        Test.assertEqual(at(7, 30, Blink.SHUT, true, false), "1,1");
+        Test.assertEqual(at(7, 0, Blink.SHUT, true, false), "1,2");
+        return true;
+    }
+
+    // Resting, the awake face in low power on a MIP screen (issue #61), the eyes are open at every
+    // update: it comes once a minute, at :00, where a lap blink would hold them shut for the minute.
+    (:test)
+    static function theEyesAreOpenInLowPowerOnMip(logger as Test.Logger) as Boolean {
+        for (var minute = 0; minute < 60; minute += 7) {
+            for (var second = 0; second < 3; second++) {
+                for (var depth = Blink.OPEN; depth <= Blink.SHUT; depth++) {
+                    Test.assertEqualMessage(at(minute, second, depth as Blink.Lid, true, true), "0,0",
+                        minute + ":" + second + " at depth " + depth);
+                    Test.assertEqual(at(minute, second, depth as Blink.Lid, false, true), "0,0");
+                }
+            }
+        }
+        return true;
+    }
+
     (:test)
     static function theGapIsTheIntervalGiveOrTakeTwoFifths(logger as Test.Logger) as Boolean {
         Test.assertEqual(Blink.gap(10, 0.0), 6);

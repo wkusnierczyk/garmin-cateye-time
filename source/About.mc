@@ -47,7 +47,7 @@ module About {
     const GAP = 0.45;
     const LABEL_COLOUR = 0xAAAAAA;
     const VALUE_COLOUR = 0xFFFFFF;
-    // Heartrate Time's light grey; on a 64-colour MIP screen (the trial build's fenix 7X, issue #22),
+    // Heartrate Time's light grey; on a 64-colour MIP screen (the fenix 7X, issue #22),
     // which takes its palette's colours alone, the nearest of them, the labels' grey.
     const NOTE_COLOUR = 0xD0D0D0;
     const NOTE_COLOUR_MIP = 0xAAAAAA;
