@@ -9,7 +9,10 @@ import Toybox.Lang;
 // watch's own menu, a row for each setting with its value under its name. Select steps to the
 // next value. The phone and the watch read and write the same properties. With the seconds paws
 // off, the trail's own settings leave the menu, and come back when the paws are on again (the
-// phone's list keeps them, inactive; owner, 18 December 2026, issue #41).
+// phone's list keeps them, inactive; owner, 18 December 2026, issue #41). After the settings, About
+// (issue #51), which is no setting: Credits as its sub-label, saying that it leads to a page rather
+// than holding a value; select opens the About page (About.mc), which loads its texts only while it
+// is open. The development build's rows follow it.
 class SettingsMenu extends WatchUi.Menu2 {
 
     static const PAWS = "secondsPaws";
@@ -43,7 +46,7 @@ class SettingsMenu extends WatchUi.Menu2 {
         return rows;
     }
 
-    // The rows of the settings shown, then any rows a build adds after them.
+    // The rows of the settings shown, About, then any rows a build adds after them.
     private function fill() as Void {
         _shown = shown(_options);
         for (var i = 0; i < _shown.size(); i++) {
@@ -51,7 +54,19 @@ class SettingsMenu extends WatchUi.Menu2 {
             addItem(new WatchUi.MenuItem(
                 Application.loadResource(option.name) as String, valueOf(option), option.key, null));
         }
+        addItem(new WatchUi.MenuItem(Application.loadResource(Rez.Strings.AboutTitle) as String,
+            Application.loadResource(Rez.Strings.AboutSubLabel) as String, About.ID, null));
         addRows();
+    }
+
+    // The page select on a row opens: About's; null for a setting's row, which select steps. Apart
+    // from onSelect so that a test can check the routing: a watch face's tests may not push a view.
+    static function pageFor(key as String) as [AboutView, AboutDelegate] or Null {
+        if (!key.equals(About.ID)) {
+            return null;
+        }
+        var view = new AboutView(false);
+        return [view, new AboutDelegate(view)];
     }
 
     // The rows a build adds after the settings' (the development build's).
@@ -111,7 +126,13 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
-        _menu.step(item.getId() as String);
+        var key = item.getId() as String;
+        var page = SettingsMenu.pageFor(key);
+        if (page != null) {
+            WatchUi.pushView(page[0], page[1], WatchUi.SLIDE_IMMEDIATE);
+            return;
+        }
+        _menu.step(key);
         _changed.invoke();
     }
 

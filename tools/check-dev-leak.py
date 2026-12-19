@@ -219,10 +219,13 @@ def store_dirs():
 
 
 def dev_dirs():
-    """The directories dev.jungle adds that no store jungle has: the development build's alone."""
+    """The directories dev.jungle adds that no store jungle has: the development build's alone.
+    Not its build stamp, dev/resources-stamp (issue #51), which make writes before a development
+    build: its version and commit are every edition's, and a store build carries its own."""
     shared = set(store_dirs())
     return sorted(p for p in jungle_paths(('dev.jungle',)) - shared
-                  if not any(p == s or p.startswith(s.rstrip('/') + '/') for s in shared if s != '.'))
+                  if not any(p == s or p.startswith(s.rstrip('/') + '/') for s in shared if s != '.')
+                  and not p.endswith('/resources-stamp'))
 
 
 def files_under(dirs, extensions=('.mc', '.xml', '.json')):

@@ -79,6 +79,10 @@ With *Seconds paws* off, the trail's settings (*Trail length*, *Trail colour*, *
 the watch's menu, and come back when the paws are on again. The phone's list keeps them; there they
 do nothing until the paws are on.
 
+Last in the watch's menu, *About* shows the version on the watch, the build (the commit it was made
+from) and a contact address, then the font's credit and licence; select there, or a tap, shows the
+licence's full text. Up and down, or a swipe, scroll.
+
 <p>
 <img src="store/lite/graphics/CateyeTime2.png" width="200" alt="Cateye Time with amber eyes, alert, with slit pupils, and a coral trail whose newest print is amber">
 <img src="store/lite/graphics/CateyeTime3.png" width="200" alt="Cateye Time with blue eyes and wide pupils, a sky trail, and the time in light grey">

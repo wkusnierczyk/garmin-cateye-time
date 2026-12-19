@@ -27,3 +27,10 @@ base.excludeAnnotations = $(base.excludeAnnotations);lite;premium;store
 # devPremium property with its entry on the phone's settings screen. The later directory wins,
 # so the name is this build's.
 base.resourcePath = $(base.resourcePath);premium/resources-base;dev/resources-base
+
+# The build stamp the About page shows (issue #51): the version and the commit make writes before
+# every build of this edition, after the strings' Unknown fallbacks in resources/strings, so that
+# it replaces them. Absent until the first make build, and gitignored: monkeyc skips a resource
+# path that does not exist, so a build outside make (the capture builds') shows the fallbacks, or
+# the stamp the last make build left. See STAMP in the Makefile.
+base.resourcePath = $(base.resourcePath);dev/resources-stamp

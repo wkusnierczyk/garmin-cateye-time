@@ -69,9 +69,19 @@ for f in "${PREMIUM_ONLY[@]}"; do
     rm -rf "${copy:?}/$f"
 done
 
+# The About page's build stamp (issue #51) carries the commit, which the copy, having no .git,
+# cannot read: both builds are given the tree's, so that both stamp the same and the comparison
+# sees the Premium files alone. make check-lite passes it in the environment (the Makefile
+# exports APP_COMMIT); outside make it is read here, as the Makefile reads it.
+commit=${APP_COMMIT:-}
+if [ -z "$commit" ]; then
+    commit=$(git -c safe.directory="$PWD" rev-parse HEAD 2>/dev/null | cut -c1-7)
+    test -z "$(git -c safe.directory="$PWD" status --porcelain 2>/dev/null)" || commit="$commit-dirty"
+fi
+
 build() {  # <directory> <product> <output>
     make -C "$1" --no-print-directory build EDITION=lite RELEASE=1 DEVICE="$2" \
-         SDK_BIN="$SDK_BIN" DEV_KEY="$key" OUTPUT="$3" > "$3.log" 2>&1 || {
+         SDK_BIN="$SDK_BIN" DEV_KEY="$key" OUTPUT="$3" APP_COMMIT="$commit" > "$3.log" 2>&1 || {
         cat "$3.log"
         echo "FAIL  $2: the Lite build failed in $1" >&2
         exit 1

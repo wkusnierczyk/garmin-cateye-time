@@ -325,6 +325,8 @@ Watch settings for the current direction (F, with the time as digits). Values as
 | Nose | on, off | on |
 | Seconds style | Rim, Wandering (temperament) | Rim; Wandering is a later setting (#8) |
 
+After the settings, the watch's menu ends with *About* (owner, 19 December 2026, issue #51: "a standard one: version, build, contact"), in every edition: a page with the version, the build (the commit, which make stamps into every build), the contact address, then Fredoka's credit (its copyright line, that the bitmaps are a modified version, the SIL Open Font License 1.1), and select or a tap opens the licence's full text. Heartrate Time's page, copied: the text scrolls in a column inside the round screen; a word too wide for the column breaks after `@`, `.`, `/` or `-`, else at the column, since the TrueType system fonts of the Forerunner 265S and others are about a fifth larger for their screen than the epix's.
+
 Editions: Lite carries every setting, none locked, and 0.1.0 ships Lite alone. A Premium edition is split off only if new functionality calls for one later (owner, 18 December 2026, issue #7: "this app is fairly simple now. i'd keep a fully functional lite for now"). The Premium build stays in the repository and in CI meanwhile.
 
 ## 12. Open questions
