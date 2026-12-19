@@ -52,4 +52,35 @@
     <string id="Every30">About every 30 s</string>
     <string id="On">On</string>
     <string id="Off">Off</string>
+
+    <!-- The menu's last row and the page it opens (issue #51): the version, the build and the
+         contact, then the typeface's credit, which puts the font's copyright notice in the build
+         itself (the SIL Open Font License's condition 2). The copyright line is the first line of
+         fonts/OFL-Fredoka.txt, word for word (tools/check-licence.py, make check, holds the two
+         equal). Fredoka has no Reserved Font Name, so the bitmaps may keep its name; they are a
+         modified version all the same (a conversion to another format, OFL FAQ 2.2).
+         Loaded only while the page is open. -->
+    <string id="AboutTitle">About</string>
+    <string id="AboutSubLabel">Credits</string>
+    <string id="AboutVersion">Version</string>
+    <string id="AboutBuild">Build</string>
+    <string id="AboutContact">Contact</string>
+    <string id="AboutContactAddress">wacus@pm.me</string>
+    <string id="AboutFont">Font</string>
+    <string id="AboutFontName">Fredoka</string>
+    <string id="AboutCopyright">Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)</string>
+    <string id="AboutModified">Drawn here as bitmaps, a modified version.</string>
+    <string id="AboutLicence">Licence</string>
+    <string id="AboutLicenceName">SIL Open Font License 1.1</string>
+    <string id="AboutLicenceLink">openfontlicense.org</string>
+    <!-- The page's last line: select (or a tap) opens the licence's full text, whose blocks are in
+         licence.xml. -->
+    <string id="AboutFullText">Select: full text</string>
+
+    <!-- The version and the commit the About page shows: fallbacks, for a build that does not go
+         through make. make writes the real ones into <edition>/resources-stamp/ before every build,
+         which each edition's jungle puts after this directory, so that they replace these (see
+         STAMP in the Makefile). -->
+    <string id="AppVersion">Unknown</string>
+    <string id="AppCommit">Unknown</string>
 </strings>

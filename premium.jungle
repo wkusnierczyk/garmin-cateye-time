@@ -18,3 +18,10 @@ base.excludeAnnotations = $(base.excludeAnnotations);lite;dev
 # Premium's own resources: its application name, and anything else that differs from
 # Lite in every product. Later directories override earlier ones.
 base.resourcePath = $(base.resourcePath);premium/resources-base
+
+# The build stamp the About page shows (issue #51): the version and the commit make writes before
+# every build of this edition, after the strings' Unknown fallbacks in resources/strings, so that
+# it replaces them. Absent until the first make build, and gitignored: monkeyc skips a resource
+# path that does not exist, so a build outside make (the capture builds') shows the fallbacks, or
+# the stamp the last make build left. See STAMP in the Makefile.
+base.resourcePath = $(base.resourcePath);premium/resources-stamp
