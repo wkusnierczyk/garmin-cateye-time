@@ -16,12 +16,12 @@ the largest is exact, the mean truncated to whole milliseconds.
 | Awake | 889 | 296 | 8 | 9 | 266 | 8 |
 | Always-on | 8615 | 2871 | 3 | 4 | 263 | 3 |
 | Display off | 0 | 0 | | | | |
-| Making the scene | 4 | | 60 | 60 | 60 | 58 |
+| The update making the scene | 4 | | 60 | 60 | 60 | 58 |
 
 Wakes 98 (32 an hour), settings changed 0, starts 4. Least free memory 86 KB of the 123 KB the watch
 gives the face.
 
-## A day on an earlier build
+## A day on earlier builds
 
 25.6 hours from 17 December 2026, 22:23: `4173b16` (as *Catpaw Time Dev*) until 18 December, 14:46,
 then `3a201de`, with the earlier always-on time.
@@ -31,7 +31,7 @@ then `3a201de`, with the earlier always-on time.
 | Awake | 4505 | 175 | 19 | 47 | 229 | 19 |
 | Always-on | 10630 | 415 | 3 | 4 | 260 | 3 |
 | Display off | 26 | 1 | 1 | 19 | 48 | 2 |
-| Making the scene | 108 | | 191 | 255 | 270 | 160 |
+| The update making the scene | 108 | | 191 | 255 | 270 | 160 |
 
 Wakes 239 (9 an hour), settings changed 67, starts 88. Least free memory 83 KB of 123 KB.
 
@@ -42,9 +42,11 @@ Wakes 239 (9 an hour), settings changed 67, starts 88. Least free memory 83 KB o
   watch asked 415 times an hour on the day and 2871 (about one every 1.3 s) in the current window,
   though the always-on screen changes once a minute; Heartrate Time saw about 1,000 an hour on the
   same watch. At 2871 an hour and a mean of 3 ms, that is about 9 s of work an hour.
-- **Making the scene** comes once after each start and each settings change, not at every update.
-- **The largest** awake and in always-on, 229 to 266 ms, are rare (the 95th percentile is 4 ms in
-  always-on); what causes them is not measured.
+- **The update making the scene** comes once after each start and each settings change, and includes
+  its drawing. The always-on scene is made at the first always-on update after those, and counted under
+  Always-on.
+- **The largest** awake and in always-on, 229 to 266 ms, are rare. In always-on they are likely the
+  update that makes the always-on scene; not measured apart.
 - The two windows are not comparable awake: different builds, and the day had 67 settings changes.
 - **Not measured:** the parts of an awake update (the trail, the eyes, the time) apart.
 
@@ -57,4 +59,4 @@ every ten minutes, are its cost of measuring, not the face's.
 ## Battery
 
 **Not measured.** The battery rose in both windows (62.9 → 97.3 %, charged, and 94.1 → 95.7 %), so
-neither gives a drain figure. It will be added in a later release.
+neither gives a drain figure.
