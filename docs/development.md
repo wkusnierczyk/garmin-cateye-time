@@ -124,6 +124,8 @@ same app, **Cateye Time Dev**, with its log. The product needs its artwork
 
 ### A day of measurement
 
+The published figures are in [`performance.md`](performance.md).
+
 1. `make sideload` installs `CateyeTimeDev.prg` and creates the empty log file
    `GARMIN/Apps/LOGS/CateyeTimeDev.TXT`, without which the watch logs nothing. Unplug the cable.
 2. On the watch, choose the face, then in its menu *Reset measurements*: the figures start from there.
@@ -146,7 +148,7 @@ The screens, each headed with its number, the edition and the hours since the re
 | 4 | the reset's date and time, the battery then and now, its drop an hour (or that it was charged), the watch's own estimate in days, the least free memory and the memory the face has |
 
 A percentile is the top of its bucket: exact to 15 ms, then up to a quarter too high, never too low
-(`dev/source/DevPerf.mc`). The mean and the largest are exact.
+(`dev/source/DevPerf.mc`). The largest is exact, the mean truncated to whole ms.
 
 ### The log
 
