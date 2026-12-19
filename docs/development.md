@@ -66,7 +66,7 @@ of each bundle in `export/`, for the development build's strings, ids and names,
 
 ## The development build
 
-The build to sideload and wear: an app of its own, **Cateye Time Dev**, beside a store install of either
+The build to sideload and wear: an app of its own, **Cateye Dev**, beside a store install of either
 edition. It has everything Premium has, a switch between Lite and Premium, and the instruments that
 measure the face on the watch, which no store build carries.
 
@@ -74,7 +74,7 @@ measure the face on the watch, which no store build carries.
   phone. Code that differs between the editions asks `Edition.isPremium()` at run time, so the switch
   reaches it; today the editions differ in their names alone.
 * **No label.** The face looks as the store builds' do, awake and in always-on: a label under the
-  nose disturbed it on the wrist. The face list names the build *Cateye Time Dev*, and *Edition* in
+  nose disturbed it on the wrist. The face list names the build *Cateye Dev*, and *Edition* in
   its menu shows the edition it runs as.
 * **The measurements.** Every update is timed and counted, by kind: awake, always-on, display off, and
   the one that makes the scene (the first after a start or a change of the settings). Besides: the
@@ -118,7 +118,7 @@ naming it with the product's launcher icon; `make build`, `test`, `run` and `sid
 refuse another `DEVICE`. `make sideload` refuses a watch that is not the product, as for an explicit
 `DEVICE`, and the other targets refuse `TRIAL`. CI builds the fēnix 7X's trial, so a change that breaks
 it fails there. Both files are build output, which `make clean` removes. It is the
-same app, **Cateye Time Dev**, with its log. The product needs its artwork
+same app, **Cateye Dev**, with its log. The product needs its artwork
 (`tools/make-artwork.py`'s screens) and an icon of its size; `tools/trial.py` refuses it without them.
 `make sideload` without `TRIAL`, with such a watch plugged in, says the manifest does not list it.
 

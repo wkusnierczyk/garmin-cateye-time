@@ -41,8 +41,8 @@ function premiumDeclarationsStayOutOfLite(logger as Test.Logger) as Boolean {
 (:test :dev)
 function devDeclarationsStayOutOfTheStoreBuilds(logger as Test.Logger) as Boolean {
     Test.assertEqualMessage(
-        Application.loadResource(Rez.Strings.AppName), "Cateye Time Dev",
-        "a (:dev) declaration is compiled only into the development build, which is named Cateye Time Dev");
+        Application.loadResource(Rez.Strings.AppName), "Cateye Dev",
+        "a (:dev) declaration is compiled only into the development build, which is named Cateye Dev");
     return true;
 }
 

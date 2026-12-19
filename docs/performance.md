@@ -1,7 +1,7 @@
 # Performance
 
 Measured on an epix Pro (Gen 2) 47 mm (AMOLED, 416 × 416, firmware 28.08), worn, with the development
-build, *Cateye Time Dev*, set to Premium (the editions draw the same). The build times and counts every
+build set to Premium (the editions draw the same). The build times and counts every
 update by kind and shows the figures on screens of its own
 ([`development.md`](development.md#a-day-of-measurement)). Times are in ms; a percentile is the top of
 its histogram bucket, exact to 15 ms and up to a quarter high above that, and never above the largest;
