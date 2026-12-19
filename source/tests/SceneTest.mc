@@ -25,13 +25,30 @@ class SceneTest {
     }
 
     // With the seconds paws on, the scene has the trail: its font, its 60 places and a colour
-    // for every print that shows, 59 on the 60 s trail.
+    // for every print that shows, 59 on the 60 s trail. On a screen with no paws (below 280 px,
+    // issue #61) it has none, whatever the setting says.
     (:test)
     static function thePawsOnHaveTheTrail(logger as Test.Logger) as Boolean {
         var scene = new Scene(new Settings(chosen(true)), dc());
+        if (!Settings.pawsOnScreen()) {
+            Test.assert(scene.prints == null);
+            Test.assertEqual(scene.slots.size(), 0);
+            Test.assertEqual(scene.shades.size(), 0);
+            return true;
+        }
         Test.assert(scene.prints != null);
         Test.assertEqual(scene.slots.size(), Trail.SLOTS);
         Test.assertEqual(scene.shades.size(), 59);
+        return true;
+    }
+
+    // The screens with paws are those of 280 px and wider, as the artwork has them
+    // (tools/make-artwork.py, PAWS_SIDE): no paws on the MIP watches at 218, 240 and 260 px.
+    (:test)
+    static function thePawsAreOnEveryScreenFrom280Px(logger as Test.Logger) as Boolean {
+        var width = System.getDeviceSettings().screenWidth;
+        logger.debug("screen " + width + " px, paws " + Settings.pawsOnScreen());
+        Test.assertEqual(Settings.pawsOnScreen(), width >= 280);
         return true;
     }
 
@@ -63,7 +80,7 @@ class SceneTest {
             Properties.setValue("secondsPaws", true);
             face.settingsChanged();
             face.onUpdate(canvas);
-            Test.assert((face.lastScene() as Scene).prints != null);
+            Test.assertEqual((face.lastScene() as Scene).prints != null, Settings.pawsOnScreen());
         } finally {
             Properties.setValue("secondsPaws", before as Boolean);
         }
@@ -95,29 +112,78 @@ class SceneTest {
         return true;
     }
 
-    // On a screen that cannot burn in (MIP, issue #61), low power draws the awake face: always-on's
-    // scene is never made, nor its fonts loaded, and the trail is drawn as awake. The eyes' lids are
-    // Blink.at's (BlinkTest).
+    private static function at(minute as Number, second as Number) as System.ClockTime {
+        var clock = System.getClockTime();
+        clock.hour = 10;
+        clock.min = minute;
+        clock.sec = second;
+        return clock;
+    }
+
+    private static function lids(face as Face) as String {
+        var drawn = face.lastLids();
+        return drawn == null ? "none" : drawn[0] + "," + drawn[1];
+    }
+
+    // On a screen that cannot burn in (MIP, issue #61), low power draws the awake face through Face:
+    // the eyes open at :00 and :01, where the lap blink, set to Full, shuts them awake; always-on's
+    // scene never made; the trail as awake, where the screen has paws. On a screen that can burn in,
+    // the same moments draw always-on, and no eyes of the awake face.
     (:test)
     static function lowPowerOnMipDrawsTheAwakeFace(logger as Test.Logger) as Boolean {
-        var before = Properties.getValue("secondsPaws");
+        var keys = ["secondsPaws", "lapBlink", "casualBlink"];
+        var before = [] as Array<Properties.ValueType>;
+        for (var i = 0; i < keys.size(); i++) {
+            before.add(Properties.getValue(keys[i]));
+        }
         try {
+            // The paws on, the lap blink Full, no casual blink: the lids are the lap blink's alone.
             Properties.setValue("secondsPaws", true);
+            Properties.setValue("lapBlink", 1);
+            Properties.setValue("casualBlink", 0);
+            var canvas = dc();
+            var mode = Face.displayMode();
             var face = new Face();
             face.setBurnIn(false);
-            var canvas = dc();
+
+            // Awake, the minute's blink shuts the right eye, the hour's both.
+            face.draw(canvas, mode, at(7, 0));
+            Test.assertEqual(lids(face), "0,2");
+            face.draw(canvas, mode, at(0, 1));
+            Test.assertEqual(lids(face), "2,2");
+
+            // In low power the same moments draw the awake face with the eyes open.
             face.onEnterSleep();
-            face.onUpdate(canvas);
+            face.draw(canvas, mode, at(7, 0));
+            Test.assertEqual(lids(face), "0,0");
+            face.draw(canvas, mode, at(0, 1));
+            Test.assertEqual(lids(face), "0,0");
+            face.draw(canvas, mode, at(23, 37));
+            Test.assertEqual(lids(face), "0,0");
             var scene = face.lastScene() as Scene;
             Test.assert(!scene.madeAlwaysOn());
-            Test.assert(scene.prints != null);
+            Test.assertEqual(scene.prints != null, Settings.pawsOnScreen());
+
+            // Awake again, the blinks are back.
             face.onExitSleep();
-            face.onUpdate(canvas);
-            face.onEnterSleep();
-            face.onUpdate(canvas);
-            Test.assert(!(face.lastScene() as Scene).madeAlwaysOn());
+            face.draw(canvas, mode, at(7, 1));
+            Test.assertEqual(lids(face), "0,2");
+
+            // On AMOLED, low power is always-on.
+            var amoled = new Face();
+            amoled.setBurnIn(true);
+            amoled.onEnterSleep();
+            amoled.draw(canvas, mode, at(7, 0));
+            Test.assertEqual(lids(amoled), "none");
+            Test.assert((amoled.lastScene() as Scene).madeAlwaysOn());
+
+            // And with the display off, nothing.
+            face.draw(canvas, System.DISPLAY_MODE_OFF, at(7, 0));
+            Test.assertEqual(lids(face), "none");
         } finally {
-            Properties.setValue("secondsPaws", before as Boolean);
+            for (var i = 0; i < keys.size(); i++) {
+                Properties.setValue(keys[i], before[i]);
+            }
         }
         return true;
     }

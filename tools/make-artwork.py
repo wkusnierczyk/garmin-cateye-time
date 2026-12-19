@@ -9,7 +9,11 @@ digits are a bitmap font too, drawn from the typeface in fonts/ (§4).
 
 For each resolution, resources-<shape>-<W>x<H>/ (Connect IQ's device family) gets
 
-  fonts/Prints        a seconds print for each of the 60 slots, turned as the gait has it (§3.1)
+  fonts/Prints        a seconds print for each of the 60 slots, turned as the gait has it (§3.1);
+                      on a face narrower than PAWS_SIDE, no prints: the id names the Nose's font,
+                      which the build needs for the name and the face never loads as prints there
+  screen/screen.xml   only on a face narrower than PAWS_SIDE: SecondsPaws false, which turns the
+                      paws off on that screen (§2, §11), over resources/screen/screen.xml's true
   fonts/Digits        the time's digits and colon, Fredoka Light, 42 points at 416 px (§4)
   fonts/Ticks         the 12 hour ticks, short radial lines already turned, the one at
                       12 o'clock longer and wider (§3.1)
@@ -66,6 +70,11 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SCREENS = (('round', 218, 218), ('round', 240, 240), ('round', 260, 260), ('round', 280, 280),
            ('round', 360, 360), ('round', 390, 390), ('round', 416, 416), ('round', 454, 454),
            ('round', 466, 466), ('rectangle', 320, 360), ('rectangle', 448, 486))
+
+# The narrowest face the seconds paws are drawn on (owner, 19 December 2026, issue #61): at 280 px
+# the prints are about 11 px across, acceptable; below, too small. Narrower faces (the MIP watches at
+# 218, 240 and 260 px) have no prints and SecondsPaws false.
+PAWS_SIDE = 280
 
 # On a rectangular screen, the face's side as a fraction of the largest circle's that fits (§2).
 # source/utils/Layout.mc's RECTANGLE_SCALE places the face at the same side: the tool reads it
@@ -530,7 +539,9 @@ NOTE = '    <!-- Written by tools/make-artwork.py (make artwork): do not edit. -
 def artwork(side):
     """Everything one resolution has: {path under its directory: text or image}."""
     files = {}
-    files.update(font('Prints', FIRST_SLOT, [paw(side, 1, gait(s)) for s in range(SLOTS)]))
+    paws = side >= PAWS_SIDE
+    if paws:
+        files.update(font('Prints', FIRST_SLOT, [paw(side, 1, gait(s)) for s in range(SLOTS)]))
     files.update(font('Ticks', ord('A'), [tick(side, h) for h in range(12)]))
     glyphs, height, base = digits(side)
     files.update(typeset('Digits', [(ord(c), *g) for c, g in zip(TIME_GLYPHS, glyphs)], time_points(side), height, base))
@@ -545,8 +556,16 @@ def artwork(side):
                           [eye for lid in LIDS for eye in both_eyes(lids(side, opening * lid))]))
     files.update(font('Pupils', ord('A'), [eye for shape in pupil_shapes() for eye in both_eyes(pupil(side, shape))]))
     names = [os.path.basename(f)[:-4] for f in files if f.endswith('.fnt')]
+    fonts = [(n, n) for n in names]
+    if not paws:
+        # The id the code names, on a font the screen has: the face never loads it here, since
+        # SecondsPaws turns the paws off (Settings.pawsOnScreen).
+        fonts.insert(0, ('Prints', 'Nose'))
     files['fonts/fonts.xml'] = ('<fonts>\n' + NOTE + ''.join(
-        f'    <font id="{n}" filename="{n}.fnt" antialias="true"/>\n' for n in names) + '</fonts>\n')
+        f'    <font id="{n}" filename="{f}.fnt" antialias="true"/>\n' for n, f in fonts) + '</fonts>\n')
+    if not paws:
+        files['screen/screen.xml'] = ('<resources>\n' + NOTE
+                                      + '    <jsonData id="SecondsPaws">false</jsonData>\n</resources>\n')
 
     ids = []
     for name, stops in IRISES:

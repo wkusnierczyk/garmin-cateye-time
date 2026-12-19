@@ -22,7 +22,7 @@ smooth edge with what is behind it:
 
 | Font | Glyphs |
 |:--|:--|
-| `Prints` | a seconds print for each of the 60 slots, already turned, from `0` on |
+| `Prints` | a seconds print for each of the 60 slots, already turned, from `0` on; none on a face narrower than 280 px (218, 240, 260), which has no paws: there the id names the `Nose` font, never loaded as prints, and `screen/screen.xml` sets `SecondsPaws` false ([`devices.md`](devices.md#mip-screens)) |
 | `Digits` | the time: `0` to `9` and `:`, in Fredoka Light ([*The time*](#the-time)) |
 | `Ticks` | an hour tick, a short radial line, for each hour, already turned, from `A` at 12 o'clock on; the one at 12 is longer and wider |
 | `Nose` | the nose (`A`) |

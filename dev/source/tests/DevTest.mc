@@ -204,7 +204,7 @@ class DevMenuTest {
         try {
             var menu = new DevMenu();
             var rows = SettingsTest.rowKeys(menu);
-            Test.assertEqual(rows.size(), Options.all().size() + 4);
+            Test.assertEqual(rows.size(), SettingsTest.expectedKeys(true).size() + 4);
             menu.step("secondsPaws");
             menu.refresh();
             rows = SettingsTest.rowKeys(menu);

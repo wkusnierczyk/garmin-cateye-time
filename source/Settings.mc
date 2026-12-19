@@ -1,3 +1,5 @@
+using Toybox.WatchUi;
+
 import Toybox.Lang;
 
 
@@ -19,8 +21,9 @@ class Settings {
     private static const LAPS = [Blink.HALF, Blink.SHUT, Blink.OPEN] as Array<Blink.Lid>;
     private static const CASUALS = [0, 3, 6, 10, 20, 30] as Array<Number>;
 
-    // Whether the seconds are drawn, as the trail of prints. Off, the trail's own settings
-    // (its length and colours) are kept but do nothing.
+    // Whether the seconds are drawn, as the trail of prints: the setting, on a screen that has
+    // them (pawsOnScreen). Off, the trail's own settings (its length and colours) are kept but do
+    // nothing.
     var paws as Boolean;
     // The trail's length in seconds.
     var trail as Number;
@@ -43,7 +46,7 @@ class Settings {
 
     // chosen: the index of each setting's value, in the order of Options.all().
     function initialize(chosen as Array<Number>) {
-        paws = chosen[0] == 1;
+        paws = chosen[0] == 1 && pawsOnScreen();
         trail = TRAILS[chosen[1]];
         trailColour = PALETTE[chosen[3]];
         // The first value is the trail's own colour, whatever that is.
@@ -64,6 +67,15 @@ class Settings {
     // the awake face and always-on each have their own of.
     function timeColourOr(grey as Number) as Number {
         return timeInEyesColour ? IRIS_MIDDLES[iris] : grey;
+    }
+
+    // Whether this screen draws the seconds paws at all: not on a face narrower than 280 px, where
+    // the prints would be too small (the MIP watches at 218, 240 and 260 px; owner, 19 December
+    // 2026, issue #61). There the paws are off whatever Seconds paws says, and the setting and the
+    // trail's leave the watch's menu (SettingsMenu.shown). A resource, SecondsPaws, that the
+    // artwork of those screens sets false (tools/make-artwork.py, PAWS_SIDE).
+    static function pawsOnScreen() as Boolean {
+        return WatchUi.loadResource(Rez.JsonData.SecondsPaws) as Boolean;
     }
 
     // The settings as they are stored now.

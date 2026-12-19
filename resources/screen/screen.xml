@@ -1,0 +1,6 @@
+<resources>
+    <!-- Whether this screen draws the seconds paws (Settings.pawsOnScreen): yes, but where a
+         screen's artwork says no, a face narrower than 280 px (tools/make-artwork.py, PAWS_SIDE;
+         owner, 19 December 2026, issue #61). -->
+    <jsonData id="SecondsPaws">true</jsonData>
+</resources>

@@ -13,9 +13,9 @@ Cateye Time supports every watch that has the following, but the Instinct Crosso
 
 | Resolution | Screen | Products | Artwork |
 |:--|:--|--:|:--|
-| 218 × 218 | round, MIP: Forerunner 255S, 255S Music | 2 | `resources-round-218x218` |
-| 240 × 240 | round, MIP: fēnix 7S, 7S Pro | 2 | `resources-round-240x240` |
-| 260 × 260 | round, MIP: fēnix 7, 7 Pro, 8 Solar 47 mm, 9 Pro Solar 47 mm; Forerunner 255, 255 Music, 955 | 8 | `resources-round-260x260` |
+| 218 × 218 | round, MIP: Forerunner 255S, 255S Music; no paws | 2 | `resources-round-218x218` |
+| 240 × 240 | round, MIP: fēnix 7S, 7S Pro; no paws | 2 | `resources-round-240x240` |
+| 260 × 260 | round, MIP: fēnix 7, 7 Pro, 8 Solar 47 mm, 9 Pro Solar 47 mm; Forerunner 255, 255 Music, 955; no paws | 8 | `resources-round-260x260` |
 | 280 × 280 | round, MIP: fēnix 7X, 7X Pro, 8 Solar 51 mm, 9 Pro Solar 51 mm; Enduro 3, 4 | 7 | `resources-round-280x280` |
 | 360 × 360 | round | 2 | `resources-round-360x360` |
 | 390 × 390 | round | 18 | `resources-round-390x390` |
@@ -50,8 +50,13 @@ fēnix 7X Solar, [issue #22](https://github.com/wkusnierczyk/garmin-cateye-time/
   eyes open and the trail as it stands at that update. No blink is drawn then: the update comes at the
   minute's change, where the minute's blink would hold the right eye shut for the whole minute. The
   face tells the screens apart by `System.getDeviceSettings().requiresBurnInProtection`.
-* **The prints are smaller** on the smaller screens: about 8 px across at 218 px and 9 px at 240, against
-  11 px at 280 and 16 px at 416.
+* **No paws below 280 px** (owner, 19 December 2026, issue #61). At 280 px the prints are about 11 px
+  across, acceptable; at 218, 240 and 260 px they would be 8 to 10 px. There the face has no trail: the
+  seconds paws are off and cannot be turned on, and *Seconds paws* and the trail's settings leave the
+  watch's menu (the phone keeps them, doing nothing). That is the Forerunner 255S, 255S Music, 255, 255
+  Music and 955; the fēnix 7S, 7S Pro, 7, 7 Pro (with its Solar Edition), 8 Solar 47 mm and 9 Pro Solar
+  47 mm. The fēnix 7X, 7X Pro, 8 Solar 51 mm and 9 Pro Solar 51 mm and the Enduro 3 and 4, at 280 px,
+  have the paws.
 
 The 51 other 8-bit MIP watches (the fēnix 5 and 6, the Forerunner 245, 645, 745, 935 and 945, the
 vívoactive 3 and 4, the MARQ (Gen 1), and others) have Connect IQ 3 or older, below the face's 5.0.

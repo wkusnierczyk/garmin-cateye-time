@@ -44,7 +44,9 @@ Product page: [wkusnierczyk.github.io/garmin-cateye-time](https://wkusnierczyk.g
   It is in the colour of the eyes unless you choose light grey.
 * The **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
   the oldest, a minute old, is gone. With *Seconds paws* off there is no trail; the rest of the face
-  stays as it is.
+  stays as it is. On the watches with a screen narrower than 280 px (the fēnix 7S, 7 and 7 Pro, 8 Solar
+  47 mm and 9 Pro Solar 47 mm, the Forerunner 255, 255S and 955) there is no trail at all: the prints
+  would be too small.
 
 Short lines at the rim mark the hours, with a longer and wider one at 12.
 
@@ -87,7 +89,8 @@ always-on time follows *Time colour*, *Eye colour*, *Eyes* and *Pupils* too.
 
 With *Seconds paws* off, the trail's settings (*Trail length*, *Trail colour*, *Newest print*) leave
 the watch's menu, and come back when the paws are on again. The phone's list keeps them; there they
-do nothing until the paws are on.
+do nothing until the paws are on. On a watch with no paws (below 280 px, above), *Seconds paws* leaves the menu too,
+and the phone's paws and trail settings do nothing.
 
 Last in the watch's menu, *About* shows the version on the watch, the build (the commit it was made
 from) and a contact address, then the font's credit and licence; select there, or a tap, shows the
@@ -121,7 +124,7 @@ Garmin watches with Connect IQ 5.0 or newer and an AMOLED or a 64-colour MIP scr
 round AMOLED ones; the rectangular Venu Sq 2 and Venu X1, where the face is a circle 96 % as wide as the
 screen, with the corners black; and 19 round MIP ones, the fēnix 7, 8 Solar and 9 Pro Solar, the Enduro 3
 and 4, and the Forerunner 255 and 955, where the colours are fewer and the face stays on between
-glances. Not the Instinct Crossover AMOLED, whose hands would pass over the face. The face was designed
+glances, and those below 280 px have no paws. Not the Instinct Crossover AMOLED, whose hands would pass over the face. The face was designed
 on an epix Pro (Gen 2) 47 mm. The list, and why other screens are left out, is in
 [`docs/devices.md`](docs/devices.md).
 
