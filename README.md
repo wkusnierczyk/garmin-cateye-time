@@ -103,7 +103,7 @@ releases is in [`CHANGELOG.md`](CHANGELOG.md).
 **Cateye Time** is free, with every setting. The repository is laid out for two store apps built from
 one source tree, Lite and **Cateye Time Premium**, the paid one; a Premium edition will be split off
 only if new functionality calls for one, and until then it is built but not released (today the two
-differ in their names alone). A third build, **Cateye Time Dev**, is for development only: it
+differ in their names alone). A third build, **Cateye Dev**, is for development only: it
 switches between the two and measures the face on the watch
 ([`docs/development.md`](docs/development.md#the-development-build)).
 
