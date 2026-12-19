@@ -3,8 +3,9 @@ slit pupil, filling the icon, on black.
 
 make icons hands render() to garmin-graphics-generator, which draws it at each size the products
 ask for. The shapes are the face's own, from tools/make-artwork.py, at the icon's proportions.
-The store cover, store/lite/graphics/CateyeTimeCover.png, is the same drawing at the 500 x 500
-the store asks for (#17); the generator knows nothing of it, so this writes it:
+The store cover, store/lite/graphics/CateyeTimeCover.png, is the face's left eye at the 500 x 500
+the store asks for, smaller and flat (#59): the top-right corner stays free for a Premium star. The
+generator knows nothing of it, so this writes it:
 
   tools/launcher_icon.py cover   write the store cover, as make icons does
   tools/launcher_icon.py check   compare every icon's pixels, and the cover's, with what this
@@ -18,7 +19,7 @@ import importlib.util
 import os
 import sys
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageOps
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(TOOLS, '..')
@@ -39,6 +40,9 @@ PUPIL = artwork.PUPIL_WIDTHS[-1]
 # (playbook, reference/graphics.md, *Store imagery*).
 COVER = os.path.join(ROOT, 'store', 'lite', 'graphics', 'CateyeTimeCover.png')
 COVER_SIZE = 500
+# The cover's eye: its box 75 % of the width (the eye itself about 65 %), the iris in one colour, its middle stop (owner's pick C, #59).
+COVER_EYE_WIDTH = 0.75
+COVER_COLOUR = IRIS[1]
 COVER_LIMIT = 300 * 1000
 
 
@@ -46,11 +50,13 @@ def _corner(size, x, y, cell):
     return round(x * size - cell.width / 2), round(y * size - cell.height / 2)
 
 
-def render(size):
+def render(size, width=EYE_WIDTH, colour=None):
     # The screen on which the face's own (right) eye would be this wide.
-    eye_side = size * EYE_WIDTH / (2 * artwork.EYE_HALF[0] * artwork.UNIT * artwork.EYE_SIZE)
+    eye_side = size * width / (2 * artwork.EYE_HALF[0] * artwork.UNIT * artwork.EYE_SIZE)
 
     eye = artwork.iris(eye_side, IRIS)
+    if colour is not None:
+        eye = Image.new('RGB', eye.size, colour)
     black = Image.new('RGB', eye.size)
     eye.paste(black, (0, 0), artwork.pupil(eye_side, artwork.outline(artwork.lens(PUPIL))))
     shown = ImageChops.invert(artwork.lids(eye_side, OPENNESS))
@@ -60,9 +66,14 @@ def render(size):
     return icon
 
 
+def render_cover(size=COVER_SIZE):
+    # The left eye: the right one mirrored, as on the face.
+    return ImageOps.mirror(render(size, COVER_EYE_WIDTH, COVER_COLOUR))
+
+
 def write_cover(path=COVER):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    render(COVER_SIZE).save(path, optimize=True)
+    render_cover().save(path, optimize=True)
     print(f"  {COVER_SIZE}x{COVER_SIZE}  {os.path.relpath(path, ROOT)}  "
           f"({os.path.getsize(path)} bytes, the store cover)")
 
@@ -74,8 +85,9 @@ def check():
         if not os.path.exists(path):
             wrong.append(f"{os.path.relpath(path, ROOT)} is missing")
             continue
+        draw = render_cover if path == COVER else render
         with Image.open(path) as image:
-            if image.width != image.height or not artwork.alike(image.convert('RGB'), render(image.width)):
+            if image.width != image.height or not artwork.alike(image.convert('RGB'), draw(image.width)):
                 wrong.append(f"{os.path.relpath(path, ROOT)} must be what tools/launcher_icon.py draws")
     if os.path.exists(COVER):
         with Image.open(COVER) as image:
