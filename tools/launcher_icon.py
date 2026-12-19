@@ -40,7 +40,7 @@ PUPIL = artwork.PUPIL_WIDTHS[-1]
 # (playbook, reference/graphics.md, *Store imagery*).
 COVER = os.path.join(ROOT, 'store', 'lite', 'graphics', 'CateyeTimeCover.png')
 COVER_SIZE = 500
-# The cover's eye: 75 % of its width, the iris in one colour, its middle stop (owner's pick C, #59).
+# The cover's eye: its box 75 % of the width (the eye itself about 65 %), the iris in one colour, its middle stop (owner's pick C, #59).
 COVER_EYE_WIDTH = 0.75
 COVER_COLOUR = IRIS[1]
 COVER_LIMIT = 300 * 1000
