@@ -17,7 +17,7 @@ each change is recorded in full.
 The first release of Cateye Time, the free Lite edition, for 53 AMOLED watches on Connect IQ 5.0 or
 newer. (#21)
 
-### Added
+### Scope
 
 * The seconds: a trail of paw prints round the rim, the newest print brightest, the older ones fading.
   15, 30, 45 or 60 seconds long, or off. (#2, #41)
