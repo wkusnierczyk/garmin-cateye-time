@@ -183,10 +183,12 @@ pull request: the checks, both editions and the development build for every reso
 bundles, the check that nothing of the development build is in them, and the unit tests of all three
 at every resolution.
 
-A `v*` tag on `main` starts [`release.yml`](../.github/workflows/release.yml), which signs both editions'
-bundles and drafts a GitHub release with them. It refuses a tag unless the manifests, a dated section in
-`CHANGELOG.md` and the store texts (`store/<edition>/description.txt` and `whats-new-<version>.txt`) are
-in place; `make check-release VERSION=x.y.z` says beforehand what is missing.
+A `v*` tag on `main` starts [`release.yml`](../.github/workflows/release.yml), which signs the bundle
+of each released edition and drafts a GitHub release with them. The released editions are `RELEASED` in
+`tools/release-notes.py`: Lite alone, so Premium gets no bundle, version or store text (issue #7). It
+refuses a tag unless the released manifests, a dated section in `CHANGELOG.md` and the store texts
+(`store/<edition>/description.txt` and `whats-new-<version>.txt`) are in place;
+`make check-release VERSION=x.y.z` says beforehand what is missing.
 
 The key is the `DEVELOPER_KEY` secret of the `release` environment, the DER file in base64, and only a
 `v*` tag can reach it. Uploading a bundle to the Connect IQ store is done by hand, and publishes at once.
@@ -198,4 +200,4 @@ The key is the `DEVELOPER_KEY` secret of the `release` environment, the DER file
 playbook's product-page template (Matrix Time's), filled for one edition, with the face drawn live in
 its header. Its fonts and images are under `docs/fonts/` and `docs/img/`, outside LFS
 (`.gitattributes`), and `docs/_config.yml` keeps the `docs/*.md` pages and any theme off the site.
-The store link waits for the face's store id.
+Its store buttons link to the face's [Connect IQ listing](https://apps.garmin.com/apps/eb0e8421-f5c3-4ca6-82d7-1973d870cd5e).

@@ -1,9 +1,11 @@
 # The release: a v* tag becomes a draft GitHub release with the signed store bundle of each
-# edition attached. Adapted from Heartrate Time's, itself from Climber Time's and Matrix Time's
+# released edition attached. Adapted from Heartrate Time's, itself from Climber Time's and Matrix Time's
 # (wkusnierczyk/garmin-matrix-time#110). The only place the real developer key is involved.
 #
-# The editions are the ones tools/release-notes.py lists. Every release carries a bundle of
-# each at its own manifest's version, new at this tag or carried over.
+# The editions are the ones tools/release-notes.py releases (RELEASED there): Lite alone (owner,
+# 18 December 2026, issue #7). Premium is still built and checked by build.yml, but gets no bundle here.
+# Every release carries a bundle of each released edition at its own manifest's version, new at
+# this tag or carried over.
 #
 # The key is the DEVELOPER_KEY secret of the "release" environment, whose one deployment rule
 # admits v* tags: GitHub refuses it to a job on any other ref, whatever a workflow says.
@@ -71,7 +73,7 @@ jobs:
     name: signed bundle (${{ matrix.edition }} ${{ matrix.version }})
     needs: version
     runs-on: ubuntu-latest
-    # One entry per released edition (Lite and Premium), from tools/release-notes.py:
+    # One entry per released edition (Lite alone for now), from tools/release-notes.py:
     # each edition's bundle goes through the same steps, with the same key and the
     # same checks. fail-fast stays on: a release with one bundle missing is no
     # release, and the draft release job needs every one.

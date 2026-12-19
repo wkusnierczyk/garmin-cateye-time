@@ -5,9 +5,14 @@ release.yml runs on v* tags alone, so no pull request exercises the check it sta
 with, and the first real run is the day a release is cut. This runs the script as the
 workflow and `make check-release` do, in made-up trees, and holds it to its refusals:
 each thing a tag needs, missing or wrong, must stop it and be named, and a complete tree
-must pass and give the notes and the bundle list. Both editions are released, Lite and
-Premium (wkusnierczyk/garmin-heartrate-time#99), and either may move alone, so each refusal is tried in each edition, and the
-releases where only one moves, or neither, must pass. It also holds the script's editions to
+must pass and give the notes and the bundle list.
+
+Lite alone is released (RELEASED in the script; owner, 18 December 2026, issue #7), so
+LiteAlone runs the script as it is, on trees with nothing of Premium, or with a Premium
+that must be ignored. Premium may be released later, and then either edition may move
+alone (wkusnierczyk/garmin-heartrate-time#99), so ReleaseNotes runs a copy of the script
+with both editions in RELEASED: each refusal is tried in each edition, and the releases
+where only one moves, or neither, must pass. ThisRepository holds the script's editions to
 the repository's own manifests and the release workflow's globs, so that the made-up trees
 are not all it was tried on.
 
@@ -57,31 +62,44 @@ CHANGELOG = '''# Changelog
 
 
 def editions():
-    """The script's own MANIFESTS, APPS and NAMES, loaded in a separate interpreter
-    in the repository's root, as the workflow runs it."""
+    """The script's own EDITIONS, RELEASED, MANIFESTS, APPS and NAMES, loaded in a
+    separate interpreter in the repository's root, as the workflow runs it."""
     result = subprocess.run(
         [sys.executable, '-c',
          'import importlib.util, json, sys\n'
          'spec = importlib.util.spec_from_file_location("notes", sys.argv[1])\n'
          'notes = importlib.util.module_from_spec(spec)\n'
          'spec.loader.exec_module(notes)\n'
-         'print(json.dumps([notes.MANIFESTS, notes.APPS, notes.NAMES]))', SCRIPT],
+         'print(json.dumps([notes.EDITIONS, notes.RELEASED, notes.MANIFESTS, notes.APPS,\n'
+         '                  notes.NAMES]))', SCRIPT],
         cwd=ROOT, capture_output=True, text=True, check=True)
     return json.loads(result.stdout)
 
 
-class ReleaseNotes(unittest.TestCase):
+# The line of the script that names the released editions.
+RELEASED_LINE = re.compile(r'^RELEASED = .*$', re.M)
+
+
+def released_as(released, directory):
+    """A copy of the script in `directory` that releases the editions `released`, and
+    is otherwise the script itself."""
+    with open(SCRIPT, encoding='utf-8') as handle:
+        text, count = RELEASED_LINE.subn(f'RELEASED = {tuple(released)!r}', handle.read())
+    if count != 1:
+        raise AssertionError(f'{SCRIPT} has {count} lines "RELEASED = ...", not one')
+    path = os.path.join(directory, 'release-notes.py')
+    with open(path, 'w', encoding='utf-8') as handle:
+        handle.write(text)
+    return path
+
+
+class Tree(unittest.TestCase):
+    """A made-up tree in a temporary directory, and the script run in it."""
+    script = SCRIPT
+
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
-        # A complete tree for v0.2.0: both editions at 0.2.0, the section, every
-        # store text.
-        self.write('manifest.xml', MANIFEST.format(version='0.2.0'))
-        self.write('manifest-premium.xml', MANIFEST.format(version='0.2.0'))
-        self.write('CHANGELOG.md', CHANGELOG)
-        for edition in ('lite', 'premium'):
-            self.write(f'store/{edition}/description.txt', 'The description.\n')
-            self.write(f'store/{edition}/whats-new-0.2.0.txt', 'What is new.\n')
 
     def path(self, name):
         return os.path.join(self.directory.name, name)
@@ -92,8 +110,9 @@ class ReleaseNotes(unittest.TestCase):
             handle.write(text)
 
     def run_script(self, *arguments):
-        return subprocess.run([sys.executable, SCRIPT, *arguments], cwd=self.directory.name,
-                              capture_output=True, text=True, check=False)
+        return subprocess.run([sys.executable, self.script, *arguments],
+                              cwd=self.directory.name, capture_output=True, text=True,
+                              check=False)
 
     def bundles(self):
         with open(self.path('bundles.json'), encoding='utf-8') as handle:
@@ -106,6 +125,77 @@ class ReleaseNotes(unittest.TestCase):
         for text in expected:
             self.assertIn(text, result.stderr)
         return result.stderr
+
+
+class LiteAlone(Tree):
+    """The script as it is: Lite released, Premium not."""
+
+    def setUp(self):
+        super().setUp()
+        # A complete tree for v0.1.0, the first release: Lite's manifest at 0.1.0, the
+        # section, Lite's store texts, and nothing of Premium.
+        self.write('manifest.xml', MANIFEST.format(version='0.1.0'))
+        self.write('CHANGELOG.md', CHANGELOG)
+        self.write('store/lite/description.txt', 'The description.\n')
+        self.write('store/lite/whats-new-0.1.0.txt', 'Initial release.\n')
+
+    def passes(self):
+        result = self.run_script('v0.1.0', '-o', 'notes.md', '-b', 'bundles.json')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, '')
+        self.assertIn('v0.1.0: new versions of lite; notes written to notes.md', result.stderr)
+        with open(self.path('notes.md'), encoding='utf-8') as handle:
+            notes = handle.read()
+        self.assertEqual(notes, '### Added\n\n- The first thing.\n\n### Bundles\n\n'
+                         '- `CateyeTime-0.1.0.iq`: Lite 0.1.0, a new version in this release.\n')
+        self.assertEqual(self.bundles(), [
+            {'edition': 'lite', 'app': 'CateyeTime', 'version': '0.1.0', 'new': True}])
+
+    def test_without_premium(self):
+        self.passes()
+
+    def test_premium_is_ignored(self):
+        # Premium's manifest at any version, ahead of the tag or unreadable, and its
+        # store texts present, missing or for this version: none of it is released.
+        for version in ('0.1.0', '0.0.1', '9.0.0'):
+            self.write('manifest-premium.xml', MANIFEST.format(version=version))
+            self.passes()
+        self.write('manifest-premium.xml', '<iq:manifest/>\n')
+        self.passes()
+        self.write('store/premium/description.txt', '')
+        self.write('store/premium/whats-new-0.1.0.txt', 'Premium.\n')
+        self.passes()
+
+    def test_lite_refusals_stand(self):
+        self.write('manifest.xml', MANIFEST.format(version='0.2.0'))
+        self.refused('v0.1.0', 'manifest.xml (0.2.0) is ahead of the tag (0.1.0)')
+        self.write('manifest.xml', MANIFEST.format(version='0.1.0'))
+        os.remove(self.path('store/lite/whats-new-0.1.0.txt'))
+        os.remove(self.path('store/lite/description.txt'))
+        self.refused('v0.1.0', "store/lite/description.txt (Lite's store description)",
+                     "store/lite/whats-new-0.1.0.txt (Lite 0.1.0's What's New)")
+        self.refused('v0.3.0', 'CHANGELOG.md has no section headed "## 0.3.0 -- YYYY-MM-DD"')
+
+
+class ReleaseNotes(Tree):
+    """The script as if Premium were released too, as it may be later."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.scripts = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.scripts.cleanup)
+        cls.script = released_as(('lite', 'premium'), cls.scripts.name)
+
+    def setUp(self):
+        super().setUp()
+        # A complete tree for v0.2.0: both editions at 0.2.0, the section, every
+        # store text.
+        self.write('manifest.xml', MANIFEST.format(version='0.2.0'))
+        self.write('manifest-premium.xml', MANIFEST.format(version='0.2.0'))
+        self.write('CHANGELOG.md', CHANGELOG)
+        for edition in ('lite', 'premium'):
+            self.write(f'store/{edition}/description.txt', 'The description.\n')
+            self.write(f'store/{edition}/whats-new-0.2.0.txt', 'What is new.\n')
 
     def test_complete_tree_passes(self):
         result = self.run_script('v0.2.0', '-b', 'bundles.json')
@@ -325,19 +415,27 @@ class ReleaseNotes(unittest.TestCase):
                      'store/lite/description.txt', 'store/lite/whats-new-0.3.0.txt',
                      'store/premium/description.txt', 'store/premium/whats-new-0.3.0.txt')
 
+
+class ThisRepository(unittest.TestCase):
+    """The script's editions against the real tree."""
+
     def test_the_editions_are_this_repository_s(self):
-        # Against the real tree: every edition the script releases has its manifest, the
-        # Makefile's app name for it, and is never the development build.
-        manifests, apps, names = editions()
+        # Every store edition the script knows has its manifest, the Makefile's app name
+        # for it, and is never the development build.
+        all_editions, released, manifests, apps, names = editions()
         # Both store editions, Lite first (wkusnierczyk/garmin-heartrate-time#99); never the development build.
-        self.assertEqual(list(manifests), ['lite', 'premium'])
-        self.assertEqual(set(manifests), set(apps))
-        self.assertEqual(set(manifests), set(names))
-        self.assertNotIn('dev', manifests)
-        self.assertNotIn('manifest-dev.xml', manifests.values())
+        self.assertEqual(list(all_editions), ['lite', 'premium'])
+        # Lite alone is released (owner, 18 December 2026, issue #7). Releasing Premium
+        # is the owner's decision: change this with it.
+        self.assertEqual(released, ['lite'])
+        self.assertEqual(manifests, {'lite': 'manifest.xml'})
+        self.assertEqual(set(all_editions), set(apps))
+        self.assertEqual(set(all_editions), set(names))
+        self.assertNotIn('dev', all_editions)
+        self.assertNotIn('manifest-dev.xml', all_editions.values())
         with open(os.path.join(ROOT, 'Makefile'), encoding='utf-8') as handle:
             makefile = handle.read()
-        for edition, manifest in manifests.items():
+        for edition, manifest in all_editions.items():
             self.assertTrue(os.path.isfile(os.path.join(ROOT, manifest)), manifest)
             self.assertIn(f'ifeq ($(EDITION),{edition})\n  MANIFEST := {manifest}\n'
                           f'  APP := {apps[edition]}\n', makefile)
@@ -346,7 +444,7 @@ class ReleaseNotes(unittest.TestCase):
         # release.yml uploads and attaches the bundles by a glob: every released
         # edition's bundle name must match each glob, or a bundle would be built,
         # signed and left behind.
-        _, apps, _ = editions()
+        *_, apps, _ = editions()
         with open(os.path.join(ROOT, '.github', 'workflows', 'release.yml'),
                   encoding='utf-8') as handle:
             workflow = handle.read()

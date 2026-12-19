@@ -2,10 +2,13 @@
 """Check a release tag against the repository, and print that release's notes.
 
 Copied from Heartrate Time, itself from Matrix Time
-(wkusnierczyk/garmin-matrix-time#110, wkusnierczyk/garmin-matrix-time#240). Both editions
-are released: Lite, from manifest.xml, and Premium, from manifest-premium.xml, each with
-its store/<edition>/ texts. Every release carries a bundle of both, each at its own
-manifest's version.
+(wkusnierczyk/garmin-matrix-time#110, wkusnierczyk/garmin-matrix-time#240). The
+repository builds two store editions, Lite from manifest.xml and Premium from
+manifest-premium.xml (EDITIONS), and releases those in RELEASED, each with its
+store/<edition>/ texts. Every release carries a bundle of each released edition, at
+its own manifest's version. Only Lite is released (owner, 18 December 2026, issue #7):
+Premium is built and tested, but has no version, no bundle and no store text to check
+here. Releasing it is adding it to RELEASED.
 
 A tag push is the whole trigger for the release workflow (see
 .github/workflows/release.yml), and a tag is just a name someone typed. Nothing
@@ -17,8 +20,8 @@ again. It is worth failing a minute into a release rather than after it.
 Four things have to agree before anything is built:
 
   - the tag, which must be "v" followed by the version and nothing else;
-  - the manifest of each released edition, manifest.xml for Lite and
-    manifest-premium.xml for Premium, carrying that edition's version;
+  - the manifest of each released edition (manifest.xml for Lite), carrying that
+    edition's version;
   - CHANGELOG.md, which must already carry a section for that version;
   - the store's texts in store/<edition>/: a What's New,
     whats-new-<version>.txt, when the edition has a new version at the tag, and
@@ -59,7 +62,7 @@ texts is listed together, so that one run says everything there is to write.
 Usage:
   tools/release-notes.py v0.1.0              check, and print the notes
   tools/release-notes.py v0.1.0 -o F         ... and write them to F instead
-  tools/release-notes.py v0.1.0 -b F         ... and write every edition's bundle
+  tools/release-notes.py v0.1.0 -b F         ... and write every released edition's bundle
                                              to F, as a JSON list of
                                              {edition, app, version, new}
 
@@ -72,9 +75,16 @@ import os
 import re
 import sys
 
-# Released edition to manifest, in the order the editions are reported: EDITION and
-# MANIFEST in the Makefile.
-MANIFESTS = {'lite': 'manifest.xml', 'premium': 'manifest-premium.xml'}
+# Store edition to manifest, in the order the editions are reported: EDITION and
+# MANIFEST in the Makefile. Every one the repository builds, released or not.
+EDITIONS = {'lite': 'manifest.xml', 'premium': 'manifest-premium.xml'}
+# The editions released: their manifests are checked, their store texts required and
+# their bundles built, signed and attached. Lite alone (owner, 18 December 2026, issue
+# #7). An edition not here is ignored, its manifest and store/<edition>/ included.
+RELEASED = ('lite',)
+# Released edition to manifest, in EDITIONS' order.
+MANIFESTS = {edition: manifest for edition, manifest in EDITIONS.items()
+             if edition in RELEASED}
 # Edition to the name its bundle starts with: APP in the Makefile, which names the
 # bundle <app>-<version>.iq.
 APPS = {'lite': 'CateyeTime', 'premium': 'CateyeTimePremium'}
@@ -192,7 +202,7 @@ def changelog_section(version):
 
 
 def store_texts(version, editions):
-    """What is missing of the store texts: every edition's description, and for each
+    """What is missing of the store texts: every released edition's description, and for each
     edition in `editions`, those with a new version at `version`, its What's New."""
     required = [(f'{STORE}/{edition}/description.txt',
                  f"{NAMES[edition]}'s store description")
@@ -244,7 +254,7 @@ def main():
     parser.add_argument('-o', '--output', metavar='FILE',
                         help='write the notes to FILE rather than to stdout')
     parser.add_argument('-b', '--bundles', metavar='FILE',
-                        help="write every edition's bundle to FILE, as a JSON list")
+                        help="write every released edition's bundle to FILE, as a JSON list")
     arguments = parser.parse_args()
 
     tag = arguments.tag
