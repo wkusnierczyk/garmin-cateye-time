@@ -140,7 +140,7 @@ h1 {
 .btn-primary { background: var(--rain); color: var(--bg); }
 .btn-ghost { background: var(--bg); color: var(--rain); }
 .btn:hover { text-decoration: none; filter: brightness(1.1); }
-.btn[aria-disabled="true"] { cursor: default; filter: none; }
+.btn-soon, .btn-soon:hover { cursor: default; filter: none; }
 
 .rain-controls {
   position: absolute; right: var(--gutter); bottom: 16px;
@@ -303,7 +303,7 @@ footer a:hover { color: var(--rain); }
     <h1 class="box">Cateye Time</h1>
     <p class="box lede">Cateye Time is a watch face for cat lovers. Two customizable <em>cat eyes</em> stare at you as you check the time.</p>
     <div class="cta">
-      <span class="btn btn-primary" aria-disabled="true">Coming soon <small>to Connect IQ</small></span>
+      <span class="btn btn-primary btn-soon">Coming soon <small>to Connect IQ</small></span>
     </div>
   </div>
   <div class="rain-controls">
@@ -372,7 +372,7 @@ footer a:hover { color: var(--rain); }
             <li><b>Nose</b><span>on or off.</span></li>
           </ul>
           <p class="note">Settings available in the face's Customize menu and in the Connect IQ app on your phone.</p>
-          <span class="btn btn-primary" aria-disabled="true">Coming soon <small>to Connect IQ</small></span>
+          <span class="btn btn-primary btn-soon">Coming soon <small>to Connect IQ</small></span>
         </div>
       </article>
 
@@ -400,7 +400,7 @@ footer a:hover { color: var(--rain); }
     <p class="kicker">Devices</p>
     <h2 id="devices-h">53 products, all AMOLED</h2>
     <div class="devices">
-      <p><strong>Round and rectangular watches with an AMOLED screen and Connect IQ 5.0 or newer.</strong> This version ships only on watches with an AMOLED screen. On the rectangular Venu Sq 2 and Venu X1 the face is a circle, with the corners black. <a href="https://github.com/wkusnierczyk/garmin-cateye-time/blob/main/docs/devices.md">The list</a></p>
+      <p><strong>Round and rectangular watches with an AMOLED screen and Connect IQ 5.0 or newer, but the Instinct Crossover AMOLED.</strong> This version ships only on watches with an AMOLED screen. On the rectangular Venu Sq 2 and Venu X1 the face is a circle, with the corners black. <a href="https://github.com/wkusnierczyk/garmin-cateye-time/blob/main/docs/devices.md">The list</a></p>
       <span class="badge">AMOLED only</span>
     </div>
   </div>
@@ -461,7 +461,7 @@ footer a:hover { color: var(--rain); }
   let slot = new Date().getSeconds(), lidLeft = 1, lidRight = 1;
   // Nothing ticks before boot(), and the reduced-motion state is read before any callback is
   // registered: the observer and visibilitychange call sync() at once, and boot() may wait (a font).
-  let timer = null, userPaused = reduce.matches, visible = true, lastW = -1, lastH = -1, booted = false;
+  let still = null, timer = null, userPaused = reduce.matches, visible = true, lastW = -1, lastH = -1, booted = false;
   function layout() {
     const r = canvas.getBoundingClientRect();
     w = Math.max(1, Math.round(r.width)); h = Math.max(1, Math.round(r.height));
@@ -469,9 +469,12 @@ footer a:hover { color: var(--rain); }
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (w >= 820) {
-      // Beside the text, its right edge on the content's.
-      side = Math.min(h * 0.84, w * 0.44, 600);
-      fx = (w + Math.min(w, 1080)) / 2 - 32 - side; fy = (h - side) / 2;
+      // Beside the text, its right edge on the content's, clear of the lede's box.
+      const right = (w + Math.min(w, 1080)) / 2 - 32;
+      const lede = document.querySelector(".hero .lede");
+      const clear = lede ? lede.getBoundingClientRect().right - r.left + 24 : 0;
+      side = Math.max(1, Math.min(h * 0.84, w * 0.44, 600, right - clear));
+      fx = right - side; fy = (h - side) / 2;
     } else {
       // Below the text on a phone, behind it where they meet.
       side = Math.min(w - 16, 460);
@@ -570,6 +573,9 @@ footer a:hover { color: var(--rain); }
   function sync() {
     const want = booted && !userPaused && visible && !document.hidden;
     if (want) start(); else stop();
+    // Paused, or under reduced motion, the still frame keeps the time.
+    clearInterval(still); still = null;
+    if (!want && booted && !document.hidden) still = setInterval(draw, 5000);
     toggle.textContent = userPaused ? "Play paws" : "Pause paws";
     // The label says what a press does; the highlight shows the rain is paused.
     toggle.classList.toggle("is-on", userPaused);
