@@ -36,6 +36,7 @@ class SettingsTest {
         Test.assertEqual(settings.casualBlink, 10);
         Test.assertEqual(settings.ticks, true);
         Test.assertEqual(settings.nose, true);
+        Test.assertEqual(settings.date, true);
         return true;
     }
 

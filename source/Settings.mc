@@ -43,6 +43,8 @@ class Settings {
     var casualBlink as Number;
     var ticks as Boolean;
     var nose as Boolean;
+    // Whether the date is drawn above the eyes, awake (§4.5).
+    var date as Boolean;
 
     // chosen: the index of each setting's value, in the order of Options.all().
     function initialize(chosen as Array<Number>) {
@@ -61,6 +63,7 @@ class Settings {
         casualBlink = CASUALS[chosen[9]];
         ticks = chosen[10] == 1;
         nose = chosen[11] == 1;
+        date = chosen[12] == 1;
     }
 
     // The time's colour as the Time colour setting has it: the eyes', or else the grey given, which

@@ -24,6 +24,7 @@ smooth edge with what is behind it:
 |:--|:--|
 | `Prints` | a seconds print for each of the 60 slots, already turned, from `0` on; none on a face narrower than 280 px (218, 240, 260), which has no paws: there the id names the `Nose` font, never loaded as prints, and `screen/screen.xml` sets `SecondsPaws` false ([`devices.md`](devices.md#mip-screens)) |
 | `Digits` | the time: `0` to `9` and `:`, in Fredoka Light ([*The time*](#the-time)) |
+| `Date` | the date: the letters of the English weekdays' and months' abbreviations, `0` to `9` and the space, in Fredoka Regular, the line cut about the capitals' middle ([*The time*](#the-time)) |
 | `Ticks` | an hour tick, a short radial line, for each hour, already turned, from `A` at 12 o'clock on; the one at 12 is longer and wider |
 | `Nose` | the nose (`A`) |
 | `AlwaysOnDigits` | the always-on time: `0` to `9` in Fredoka Medium, each centred in a cell as wide as the widest, the line as high as their ink ([*The time*](#the-time)) |
@@ -57,6 +58,18 @@ gets the same pixels on macOS and on Linux; its cell is its advance, rounded, an
 typeface's ascent and descent. The tool checks the typeface's SHA-256 before it draws. At 416 px it
 matches the `ttf2bmp` font of the mock-up the owner picked from (issue #38) to within a level or two of
 grey on average, with the same ink boxes; the advances agree but for the `5`, a pixel narrower.
+
+The date, `Sat 19 Dec`, is Fredoka Regular (weight 400), the bitmap font `Date`, at 22 points on the
+416 px face and in proportion elsewhere (12, 13, 14 and 15 on the MIP screens' 218, 240, 260 and 280 px,
+19 at 360, 21 at 390, 24 at 454, 25 at 466, 16 and 23 on the rectangles' 308 and 430 px faces;
+design/DESIGN.md §4.5). It holds only what the date is written with: the 27 letters, capital and small, of the weekdays'
+and months' English abbreviations (`DATE_WORDS`, which `source/utils/Clock.mc` repeats), the digits and
+the space. Its line is cut about the capitals' middle, as high as the ascent above and the descent
+below it need, so that the face, drawing it centred (`TEXT_JUSTIFY_VCENTER`), centres the capitals on
+the date's point, whatever the descenders of `May`, `Aug` and `Sep`. `make check-date`
+(`tools/check-date.py`) lays out every date the face can write in it, on every resolution, and fails
+if their ink would come within 8 % of the face's side of the eyes, the seconds prints or the hour
+ticks; it fails too if a character of a date is not in the font, which the watch would leave out.
 
 ## The launcher icon
 
@@ -174,13 +187,14 @@ hero's fifth among them, at full size onto a labelled contact sheet,
 | `CateyeTimeCover.png` | the store cover, from `make icons` ([*The launcher icon*](#the-launcher-icon)), the left eye, smaller and flat |
 
 Each image is a moment and a set of settings, listed in
-[`tools/make-graphics.py`](../tools/make-graphics.py): the face as it comes, at 10:08:42; amber eyes,
+[`tools/make-graphics.py`](../tools/make-graphics.py), every one on Friday 18 December 2026, so that the
+date is `Fri 18 Dec` in all of them: the face as it comes, at 10:08:42; amber eyes,
 alert, with slit pupils, and a coral trail whose newest print is amber; blue eyes with wide pupils, a
 sky trail and the time in light grey; always-on; and, for the hero alone, green eyes, sleepy, with a
 mint trail. Each frame is a build of its own through
 `graphics.jungle`, with its settings as the properties' defaults: the capture build puts `capture/` on
-the source path, whose `Now.mc` answers the clock, the casual blink's seconds and the display mode
-from the frame's moment, in place of [`source/Now.mc`](../source/Now.mc)'s (`(:live)`, which it
+the source path, whose `Now.mc` answers the clock, the date, the casual blink's seconds and the
+display mode from the frame's moment, in place of [`source/Now.mc`](../source/Now.mc)'s (`(:live)`, which it
 excludes). So each frame shows a given second, the same on every run, the eyes are open and
 always-on can be drawn, which the simulator will not do without its window; everything is drawn by the face's own code in the real simulator, and
 the same face draws the same images. The capture build is never shipped: with `capture/` on any other

@@ -15,6 +15,10 @@ For each resolution, resources-<shape>-<W>x<H>/ (Connect IQ's device family) get
   screen/screen.xml   only on a face narrower than PAWS_SIDE: SecondsPaws false, which turns the
                       paws off on that screen (§2, §11), over resources/screen/screen.xml's true
   fonts/Digits        the time's digits and colon, Fredoka Light, 42 points at 416 px (§4)
+  fonts/Date          the date's characters (§4.5), Fredoka Regular, 22 points at 416 px: only those
+                      of the English weekdays' and months' abbreviations, the digits and the space,
+                      the line cut so that its middle is the capitals' (TEXT_JUSTIFY_VCENTER
+                      centres them)
   fonts/Ticks         the 12 hour ticks, short radial lines already turned, the one at
                       12 o'clock longer and wider (§3.1)
   fonts/Nose          the nose (§5.6)
@@ -39,9 +43,9 @@ fits, its width, rounded to an even number of pixels (§2; face_side).
 A shape's own outline stays in the box the design draws it in.
 
 Every cell of a font is as wide and as high as the next, with the shape's centre at the cell's
-centre, so the face reads the cell's size from the font and centres it where it wants it. Digits
-and AlwaysOnDigits are a typeface's: in Digits each glyph as wide as its own advance, on the
-typeface's baseline; in AlwaysOnDigits each as wide as the widest, and the line its ink alone.
+centre, so the face reads the cell's size from the font and centres it where it wants it. Digits,
+Date and AlwaysOnDigits are a typeface's: in Digits and Date each glyph as wide as its own advance,
+on the typeface's baseline; in AlwaysOnDigits each as wide as the widest, and the line its ink alone.
 
 Usage:
   tools/make-artwork.py            write the artwork
@@ -155,6 +159,16 @@ TYPEFACE_AXES = (300, 100)    # wght, wdth
 TIME_POINTS = 42
 TIME_REFERENCE = 416
 TIME_GLYPHS = '0123456789:'
+
+# ------------------------------------------------------------------ the date (§4.5)
+# Above the eyes, in English whatever the watch's language: Sat 19 Dec (owner, 19 December 2026,
+# issue #24). source/utils/Clock.mc writes it from the same abbreviations, which DATE_WORDS must
+# repeat: the font has only their characters, and the watch draws nothing for one it lacks.
+DATE_POINTS = 22              # at TIME_REFERENCE, in proportion elsewhere
+DATE_WEIGHT = 400             # Fredoka Regular
+DATE_WORDS = ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun',
+              'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
+DATE_GLYPHS = ''.join(sorted(set(''.join(DATE_WORDS) + '0123456789 ')))
 
 # ------------------------------------------------------------------ the always-on time (§10)
 # The hour over the minutes, two digits each, and between them, in place of a colon, the face's
@@ -311,6 +325,29 @@ def lettering(points, weight, chars):
         right = max(pad + advance, ink[2]) if ink else pad + advance
         glyphs.append((drawn.crop((left, 0, right, height)), left - pad, advance))
     return glyphs, height, ascent
+
+
+def date_points(side):
+    return math.floor(side * DATE_POINTS / TIME_REFERENCE + 0.5)
+
+
+def date(side):
+    """The date's glyphs (coverage, xoffset, xadvance), as digits has them, and the font's line
+    height and baseline. The line is cut about the capitals' middle, as high as it must be for the
+    ascent above it and the descent below it, so that a text drawn TEXT_JUSTIFY_VCENTER has its
+    capitals centred on the point: the point is where the capitals stand, whatever the descenders
+    (the y of May, the g of Aug, the p of Sep)."""
+    points = date_points(side)
+    cap = -typeface(points, DATE_WEIGHT).getbbox('H', anchor='ls')[1] / SUPERSAMPLE
+    glyphs, height, ascent = lettering(points, DATE_WEIGHT, DATE_GLYPHS)
+    half = math.ceil(max(ascent - cap / 2, height - ascent + cap / 2))
+    shift = math.floor(half - (ascent - cap / 2) + 0.5)
+    cells = []
+    for image, xoffset, advance in glyphs:
+        cell = Image.new('L', (image.width, 2 * half), 0)
+        cell.paste(image, (0, shift))
+        cells.append((cell, xoffset, advance))
+    return cells, 2 * half, ascent + shift
 
 
 def veil(width, height):
@@ -545,6 +582,8 @@ def artwork(side):
     files.update(font('Ticks', ord('A'), [tick(side, h) for h in range(12)]))
     glyphs, height, base = digits(side)
     files.update(typeset('Digits', [(ord(c), *g) for c, g in zip(TIME_GLYPHS, glyphs)], time_points(side), height, base))
+    glyphs, height, base = date(side)
+    files.update(typeset('Date', [(ord(c), *g) for c, g in zip(DATE_GLYPHS, glyphs)], date_points(side), height, base))
     numbers, base, eyes, mask = always_on(side)
     files.update(typeset('AlwaysOnDigits', [(ord(c), *g) for c, g in zip(ALWAYS_ON_DIGITS, numbers)],
                          always_on_points(side), numbers[0][0].height, base))

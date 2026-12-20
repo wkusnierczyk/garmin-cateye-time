@@ -24,6 +24,9 @@ module Layout {
     const NOSE_Y = 0.58654;
     // How far down the time's middle is, below the nose; it is centred across the face (§4).
     const TIME_Y = 0.72115;
+    // How far down the date's middle is, above the eyes (the forehead); it is centred across the
+    // face, like the time (§4.5).
+    const DATE_Y = 0.28365;
 
     // On a rectangular screen, the face's side as a fraction of the largest circle's that fits,
     // so that the ticks at the rim clear the screen's sides (§2; the owner's pick, 18 December
@@ -58,8 +61,19 @@ module Layout {
     // The point the time is drawn at, centred both ways, on a screen of width x height: the middle
     // of the face across, TIME_Y of its side down (frame).
     function timeCentre(width as Number, height as Number) as [Number, Number] {
+        return centreAt(TIME_Y, width, height);
+    }
+
+    // The point the date is drawn at, centred both ways: the middle of the face across, DATE_Y of
+    // its side down.
+    function dateCentre(width as Number, height as Number) as [Number, Number] {
+        return centreAt(DATE_Y, width, height);
+    }
+
+    // The middle of the face across, `down` of its side down, on a screen of width x height.
+    function centreAt(down as Float, width as Number, height as Number) as [Number, Number] {
         var face = frame(width, height);
-        return [face[1] + face[0] / 2, face[2] + Math.round(TIME_Y * face[0]).toNumber()];
+        return [face[1] + face[0] / 2, face[2] + Math.round(down * face[0]).toNumber()];
     }
 
     // Where a cell of `size` pixels starts, for its centre to be at a fraction of the face's side,

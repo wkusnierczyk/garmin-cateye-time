@@ -83,7 +83,8 @@ module Options {
                 Rez.Strings.Every20, Rez.Strings.Every30
             ] as Array<ResourceId>, 3),
             new Option("ticks", Rez.Strings.SettingTicks, null, 1),
-            new Option("nose", Rez.Strings.SettingNose, null, 1)
+            new Option("nose", Rez.Strings.SettingNose, null, 1),
+            new Option("date", Rez.Strings.SettingDate, null, 1)
         ] as Array<Option>;
     }
 

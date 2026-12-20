@@ -3,6 +3,7 @@
     <font id="Prints" filename="Prints.fnt" antialias="true"/>
     <font id="Ticks" filename="Ticks.fnt" antialias="true"/>
     <font id="Digits" filename="Digits.fnt" antialias="true"/>
+    <font id="Date" filename="Date.fnt" antialias="true"/>
     <font id="AlwaysOnDigits" filename="AlwaysOnDigits.fnt" antialias="true"/>
     <font id="AlwaysOnEyes" filename="AlwaysOnEyes.fnt" antialias="true"/>
     <font id="Veil" filename="Veil.fnt" antialias="true"/>

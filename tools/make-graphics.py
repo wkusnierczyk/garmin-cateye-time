@@ -84,7 +84,8 @@ JUNGLE = "monkey.jungle;graphics.jungle;lite.jungle"
 FRAME_SOURCE = "capture/Frame.mc"
 PROPERTIES = "resources/properties/properties.xml"
 
-# The day every frame is on; nothing the face draws depends on it.
+# The day every frame is on: the date the face draws above the eyes (§4.5), Fri 18 Dec, in every
+# frame alike.
 DATE = datetime.date(2026, 12, 18)
 
 # Covers the face appearing and its first update with room to spare. The frozen clock draws the

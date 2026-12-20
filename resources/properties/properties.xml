@@ -34,5 +34,6 @@
     <property id="casualBlink" type="number">3</property>
     <property id="ticks" type="boolean">true</property>
     <property id="nose" type="boolean">true</property>
+    <property id="date" type="boolean">true</property>
 
 </properties>

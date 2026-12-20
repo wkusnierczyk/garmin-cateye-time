@@ -107,7 +107,7 @@ code = open(SETTINGS, encoding='utf-8').read()
 FIELDS = {'paws': 'secondsPaws', 'trail': 'trailLength', 'timeInEyesColour': 'timeColour',
           'trailColour': 'trailColour', 'leaderColour': 'leaderColour', 'iris': 'irisColour',
           'openness': 'eyeOpenness', 'pupil': 'pupil', 'lapBlink': 'lapBlink',
-          'casualBlink': 'casualBlink', 'ticks': 'ticks', 'nose': 'nose'}
+          'casualBlink': 'casualBlink', 'ticks': 'ticks', 'nose': 'nose', 'date': 'date'}
 body = re.search(r'function initialize\(chosen as Array<Number>\) \{(.*?)\n    \}', code, re.S).group(1)
 places = [o[0] for o in on_watch]
 read = {}

@@ -300,6 +300,82 @@ class SceneTest {
         return true;
     }
 
+    private static function dated(face as Face) as String {
+        var drawn = face.lastDate();
+        return drawn == null ? "none" : drawn;
+    }
+
+    // The date (§4.5), through the face: drawn awake, Sat 19 Dec; written again at the next minute,
+    // so the new day shows from midnight's minute on; not in always-on; in MIP's low power, which is
+    // the awake face, and new there at its next update, a minute on; none with the Date setting off,
+    // and its font not loaded; none with the display off.
+    (:test)
+    static function theDateIsDrawnAwakeAndNewAtMidnight(logger as Test.Logger) as Boolean {
+        var keys = ["date", "casualBlink"];
+        var before = remember(keys);
+        try {
+            Properties.setValue("date", true);
+            Properties.setValue("casualBlink", 0);
+            var canvas = dc();
+            var mode = Face.displayMode();
+            var face = new Face();
+            face.setBurnIn(true);
+            // The last two seconds of minute 1000 from the epoch, then the next minute's first, as if
+            // midnight came between them: the date is new with the minute (the clock plays no part).
+            var lastMinute = 1000 * 60;
+            face.setToday([7, 19, 12]);
+            face.draw(canvas, mode, at(59, 58), lastMinute + 58);
+            Test.assert((face.lastScene() as Scene).dateFont != null);
+            Test.assertEqual(dated(face), "Sat 19 Dec");
+            face.setToday([1, 20, 12]);
+            face.draw(canvas, mode, at(59, 59), lastMinute + 59);
+            Test.assertEqualMessage(dated(face), "Sat 19 Dec", "written once a minute");
+            face.draw(canvas, mode, at(0, 0), lastMinute + 60);
+            Test.assertEqualMessage(dated(face), "Sun 20 Dec", "the new day at midnight");
+
+            // Always-on, on AMOLED: no date.
+            face.onEnterSleep();
+            face.draw(canvas, mode, at(5, 0), lastMinute + 300);
+            Test.assertEqual(dated(face), "none");
+
+            // MIP's low power draws the awake face, the date with it, new at its next update.
+            var mip = new Face();
+            mip.setBurnIn(false);
+            mip.setToday([7, 19, 12]);
+            mip.onEnterSleep();
+            mip.draw(canvas, mode, at(59, 0), lastMinute);
+            Test.assertEqual(dated(mip), "Sat 19 Dec");
+            mip.setToday([1, 20, 12]);
+            mip.draw(canvas, mode, at(0, 0), lastMinute + 60);
+            Test.assertEqualMessage(dated(mip), "Sun 20 Dec", "the new day in low power");
+
+            // And with the display off, nothing.
+            mip.draw(canvas, System.DISPLAY_MODE_OFF, at(1, 0), lastMinute + 120);
+            Test.assertEqual(dated(mip), "none");
+
+            // The Date setting off: none, and no font loaded; on again, back.
+            Properties.setValue("date", false);
+            face.settingsChanged();
+            face.onExitSleep();
+            face.draw(canvas, mode, at(6, 0), lastMinute + 360);
+            Test.assert((face.lastScene() as Scene).dateFont == null);
+            Test.assertEqual(dated(face), "none");
+            Properties.setValue("date", true);
+            face.settingsChanged();
+            face.draw(canvas, mode, at(6, 1), lastMinute + 361);
+            Test.assertEqual(dated(face), "Sun 20 Dec");
+
+            // Today's own date, with none given.
+            face.setToday(null);
+            face.draw(canvas, mode, null, null);
+            var today = Now.today();
+            Test.assertEqual(dated(face), Clock.date(today[0], today[1], today[2]));
+        } finally {
+            restore(keys, before);
+        }
+        return true;
+    }
+
     // The screen the face runs on says whether it can burn in: AMOLED's can, MIP's cannot.
     (:test)
     static function theFaceAsksTheScreenAboutBurnIn(logger as Test.Logger) as Boolean {

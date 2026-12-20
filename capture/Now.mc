@@ -1,4 +1,6 @@
 using Toybox.System;
+using Toybox.Time;
+using Toybox.Time.Gregorian;
 
 import Toybox.Lang;
 
@@ -20,6 +22,13 @@ module Now {
         ct.min = (t / 60) % 60;
         ct.sec = t % 60;
         return ct;
+    }
+
+    // The moment's date, read as UTC as the moment is written: a fixed date in every capture, the
+    // simulator's time zone whatever it is.
+    function today() as [Number, Number, Number] {
+        var info = Gregorian.utcInfo(new Time.Moment(Frame.MOMENT), Time.FORMAT_SHORT);
+        return [info.day_of_week as Number, info.day as Number, info.month as Number];
     }
 
     // The same second at every update: the casual blink's first one is always at least a second
