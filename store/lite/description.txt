@@ -11,7 +11,7 @@ The watch face is customizable:
 * Seconds paws: on or off. With the paws off, the face has no trail. Not on the watches with the smallest screens (below).
 * Trail length: 15, 30, 45 or 60 seconds.
 * Time colour: the colour of the eyes, or light grey.
-* Time: on or off. With the time off, the face shows just the eyes and the date; the always-on time stays.
+* Time: on or off. With the time off, the face shows just the eyes and the date; on an AMOLED screen the always-on time stays.
 * Trail colour: cream, red, coral, amber, rose, pink, mint or sky.
 * Newest print: as the trail, or any of the trail's colours.
 * Eye colour: amber, green or blue.
