@@ -48,8 +48,9 @@ fēnix 7X Solar, [issue #22](https://github.com/wkusnierczyk/garmin-cateye-time/
 * **No always-on scene.** A MIP screen cannot burn in, and is on all the time: when the watch leaves high
   power, a few seconds after a glance, the face stays as it is awake, updated once a minute, with the
   eyes open and the trail as it stands at that update. No blink is drawn then: the update comes at the
-  minute's change, where the minute's blink would hold the right eye shut for the whole minute. The
-  face tells the screens apart by `System.getDeviceSettings().requiresBurnInProtection`.
+  minute's change, where the minute's blink would hold the right eye shut for the whole minute. A raised
+  wrist brings back high power, and with it the blinks, the first one as you look. The face tells the
+  screens apart by `System.getDeviceSettings().requiresBurnInProtection`.
 * **No paws below 280 px** (owner, 19 December 2026, issue #61). At 280 px the prints are about 11 px
   across, acceptable; at 218, 240 and 260 px they would be 8 to 10 px. There the face has no trail: the
   seconds paws are off and cannot be turned on, and *Seconds paws* and the trail's settings leave the

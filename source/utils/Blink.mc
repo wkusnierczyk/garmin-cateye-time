@@ -60,7 +60,9 @@ module Blink {
 }
 
 
-// The casual blinks: both eyes half shut for one second, at random intervals (Blink.casual).
+// The casual blinks: both eyes half shut for one second, at random intervals (Blink.casual), and
+// one on waking, in the first second awake after a wrist raise, so that the eyes react to being
+// looked at (the wake blink, design/DESIGN.md §6.3).
 class CasualBlink {
 
     // The second the next blink is due, and that of the last one; null before the first.
@@ -70,8 +72,10 @@ class CasualBlink {
     // Whether the eyes blink in the second `now`, a count of seconds; every is the interval
     // set, 0 for none, and random, 0 to 1, spreads the next gap. A second drawn twice gets one
     // answer. A blink that fell due while nothing was drawn is dropped, and the next is drawn anew
-    // (Blink.first).
-    function blinks(now as Number, every as Number, random as Float) as Boolean {
+    // (Blink.first). woke, for the first second awake after a wrist raise, blinks then whether or
+    // not a blink is due, unless every is 0: one blink, never two running, and the next a whole gap
+    // after it, as after any casual blink.
+    function blinks(now as Number, every as Number, random as Float, woke as Boolean) as Boolean {
         if (every == 0) {
             _next = null;
             _blinkAt = null;
@@ -81,7 +85,7 @@ class CasualBlink {
             return true;
         }
         var next = _next;
-        var due = next != null && now == next;
+        var due = woke || (next != null && now == next);
         if (due) {
             _blinkAt = now;
         }

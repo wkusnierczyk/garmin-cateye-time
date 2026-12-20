@@ -29,6 +29,10 @@ class Face extends WatchUi.WatchFace {
     private var _casual as CasualBlink = new CasualBlink();
     // Set by the sleep callbacks; onUpdate asks the display besides.
     private var _asleep as Boolean = false;
+    // Set on waking (onExitSleep) until the first awake update, which draws the wake blink (§6.3).
+    // Kept through updates that draw nothing or the always-on scene meanwhile: low power can still
+    // be drawn after onExitSleep (Now.alwaysOn).
+    private var _woke as Boolean = false;
     // The watch's 12 or 24 hours, read once a minute (§4).
     private var _is24 as Boolean = true;
     private var _is24ReadAt as Number = -1;
@@ -45,12 +49,15 @@ class Face extends WatchUi.WatchFace {
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
-        draw(dc, displayMode(), null);
+        draw(dc, displayMode(), null, null);
     }
 
-    // An update, in the display's mode, at the clock's moment, or now (Now) if it is null: the tests
-    // give one, to draw a chosen second through the face.
-    function draw(dc as Graphics.Dc, mode as System.DisplayMode?, clock as System.ClockTime?) as Void {
+    // An update, in the display's mode, at the clock's moment and in the second `now` the casual
+    // blink counts in, or those of the moment (Now) where they are null: the tests give them, to
+    // draw a chosen second through the face.
+    function draw(
+        dc as Graphics.Dc, mode as System.DisplayMode?, clock as System.ClockTime?, now as Number?
+    ) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
         _lids = null;
@@ -72,7 +79,7 @@ class Face extends WatchUi.WatchFace {
         if (lowPower && _burnIn) {
             drawAlwaysOn(dc, scene, clock);
         } else {
-            drawWoken(dc, scene, clock, Now.seconds(), lowPower);
+            drawWoken(dc, scene, clock, now != null ? now : Now.seconds(), lowPower);
         }
     }
 
@@ -111,11 +118,14 @@ class Face extends WatchUi.WatchFace {
 
     function onEnterSleep() as Void {
         _asleep = true;
+        _woke = false;
         WatchUi.requestUpdate();
     }
 
+    // The wrist raised: on MIP too, where low power drew the awake face, resting (§10).
     function onExitSleep() as Void {
         _asleep = false;
+        _woke = true;
         WatchUi.requestUpdate();
     }
 
@@ -144,13 +154,18 @@ class Face extends WatchUi.WatchFace {
     }
 
     // The awake face; resting, in low power on a screen with no always-on scene, with the eyes open
-    // and no casual blink counted: the next one is drawn anew on waking (CasualBlink.blinks).
+    // and no casual blink counted: the next one is drawn anew on waking (CasualBlink.blinks). The
+    // first awake update after a wrist raise draws the wake blink, unless the casual blink is off.
     private function drawWoken(
         dc as Graphics.Dc, scene as Scene, clock as System.ClockTime, now as Number, resting as Boolean
     ) as Void {
         var settings = scene.settings;
 
-        var blinking = !resting && _casual.blinks(now, settings.casualBlink, (Math.rand() % 1000) / 1000.0);
+        var blinking = false;
+        if (!resting) {
+            blinking = _casual.blinks(now, settings.casualBlink, (Math.rand() % 1000) / 1000.0, _woke);
+            _woke = false;
+        }
         var lids = Blink.at(clock.min, clock.sec, settings.lapBlink, blinking, resting);
         _lids = lids;
         // First, since the lids blacken their cells' corners.

@@ -23,7 +23,9 @@ module Now {
     }
 
     // The same second at every update: the casual blink's first one is always at least a second
-    // ahead (Blink.first), so it never comes, and every frame has the eyes open.
+    // ahead (Blink.first), so it never comes, and every frame has the eyes open. This also relies on
+    // the simulator never calling onExitSleep in the capture build: a wake blink drawn at a second
+    // that never advances would hold, and every frame would have the eyes half shut.
     function seconds() as Number {
         return Frame.MOMENT;
     }

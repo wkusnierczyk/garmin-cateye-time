@@ -190,6 +190,7 @@ A small rounded triangle, 22 × 14 px, colour `#4A3A36`, centred under the eyes 
 - **Minute change:** the right eye (the minutes side) closes for two seconds, :00 and :01.
 - **Hour change:** both eyes close for two seconds.
 - **Casual blinks:** both eyes, half closed for exactly one second, at random intervals; an eye a lap blink has further down stays there.
+- **Wake blink:** one casual blink in the first second awake after a wrist raise (§6.3).
 
 ### 6.2 Parameters
 
@@ -198,7 +199,7 @@ A small rounded triangle, 22 × 14 px, colour `#4A3A36`, centred under the eyes 
 | Lap blink depth | Half (lid at 50 %), Full (lid nearly shut, 6 % left), Off | Half |
 | Casual blink interval | Off, 3, 6, 10, 20, 30 s; each gap jittered by ±40 % | 10 s |
 
-On waking, the build draws the first casual blink from anywhere in the interval rather than a whole gap away: the watch is awake for seconds at a time, and the longer intervals would otherwise never show a blink.
+On waking, the build draws the first casual blink from anywhere in the interval rather than a whole gap away: the watch is awake for seconds at a time, and the longer intervals would otherwise never show a blink. A wrist raise starts with the wake blink instead (§6.3), and the next casual blink is a whole gap after it. An awake face drawn with no wrist raise before it (the face just started) draws the first from anywhere in the interval, as before.
 
 ### 6.3 Watch-accurate timing
 
@@ -206,7 +207,12 @@ The watch redraws at most once per second in high power, so a blink is whole fra
 
 Observations from the mockup: a fully closed eye held for a whole second reads as abrupt, closer to a wink or a glitch than a blink. A half-closed casual blink reads better (a sleepy cat): decided, half (owner, 17 December 2026).
 
-Planned addition: one blink when the wrist is raised (the face's wake event), so the eyes react to being looked at. Planned for 0.2.0 (owner, 17 December 2026); issue #23.
+**Wake blink.** One casual blink when the wrist is raised, so the eyes react to being looked at (owner, 17 and 19 December 2026; issue #23, 0.2.0). No setting of its own: it comes whenever *Casual blink* is not Off, and never when it is (owner, 19 December 2026). As every casual blink, both eyes half shut for one second, an eye a lap blink holds further down staying there: at :00 of a minute the right eye stays as the lap blink has it, the left half shuts.
+
+- **When.** The first update that draws the awake face after `onExitSleep`, the watch's wake event. Updates that draw always-on or nothing between `onExitSleep` and it (the display mode can lag the callback, §10) keep it waiting; going back to sleep first drops it. The face just started is no wrist raise and draws none.
+- **On MIP**, leaving low power is the same `onExitSleep`: low power draws the awake face with the eyes open (§10), and the first awake update after it blinks.
+- **With the casual blinks.** The wake blink is one of them: a casual blink due in that very second is the same blink, never two running, and the next casual blink is a whole gap after it (`Blink.gap`: at 10 s, 6 to 14 s on), as after any casual blink, rather than anywhere in the interval (§6.2). A glance therefore sees the wake blink, and more only at the shorter intervals.
+- **Where.** `CasualBlink.blinks` blinks at once when told the face woke; `Face` sets that on `onExitSleep` and clears it at the first awake update, and on `onEnterSleep`. Matrix Time measured one to three always-on frames on the epix before `onExitSleep` arrives on waking, so the wake blink comes in the first second of the awake face, that long after the screen brightens.
 
 ### 6.4 Parked. Pre-rendered blink animation
 
@@ -321,7 +327,7 @@ Watch settings for the current direction (F, with the time as digits). Values as
 | Eye openness | Sleepy, Relaxed, Alert, Wide | Wide |
 | Pupil | Slit, Narrow, Medium, Wide | Medium |
 | Lap blink | Half, Full, Off | Half |
-| Casual blink | Off, 3, 6, 10, 20, 30 s | 10 s |
+| Casual blink | Off, 3, 6, 10, 20, 30 s | 10 s; not Off, also the wake blink on a wrist raise (§6.3, issue #23); Off, neither |
 | Hour ticks | on, off | on (owner, 18 December 2026) |
 | Nose | on, off | on |
 | Seconds style | Rim, Wandering (temperament) | Rim; Wandering is a later setting (#8) |
@@ -337,7 +343,7 @@ Editions: Lite carries every setting, none locked, and 0.1.0 ships Lite alone. A
 | Hour and minute colours | Decided: red and coral; then gone with the paws | §4.4 (owner, 17 and 18 December 2026) |
 | How the time is shown | Decided: digits, H:MM, Fredoka Light below the nose, in the eyes' colour or light grey | §4 (owner, 18 December 2026, issue #38) |
 | Casual blink depth | Decided: half | full shut for 1 s read abrupt (owner, 17 December 2026) |
-| Blink on wrist raise | Planned for 0.2.0 | §6.3, #23 (owner, 17 December 2026) |
+| Blink on wrist raise | Decided: one casual blink on waking, no setting of its own, following *Casual blink* | §6.3, #23 (owner, 17 and 19 December 2026); in 0.2.0 |
 | Pre-rendered blink animation | Parked | §6.4; spec later |
 | Wandering as a setting or a separate face | Decided: a setting | §7, #8 (owner, 17 December 2026) |
 | Eye placement as settings or fixed | Proposed fixed | §5.2 |

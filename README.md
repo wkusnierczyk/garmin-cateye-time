@@ -51,7 +51,9 @@ Product page: [wkusnierczyk.github.io/garmin-cateye-time](https://wkusnierczyk.g
 Short lines at the rim mark the hours, with a longer and wider one at 12.
 
 The **eyes** blink with the time. The right one half closes as a minute begins, both as an hour
-begins, and both half close for a second now and then, as a sleepy cat's do.
+begins, and both half close for a second now and then, as a sleepy cat's do, and once as you raise
+your wrist to look. With *Casual blink* off they do neither, and only the minute's and the hour's
+blinks remain.
 
 <img src="store/lite/graphics/CateyeTime4.png" align="right" width="200" alt="Cateye Time in always-on at 10:08: the hour over the minutes, the cat's eyes between them">
 

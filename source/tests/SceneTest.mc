@@ -147,18 +147,18 @@ class SceneTest {
             face.setBurnIn(false);
 
             // Awake, the minute's blink shuts the right eye, the hour's both.
-            face.draw(canvas, mode, at(7, 0));
+            face.draw(canvas, mode, at(7, 0), null);
             Test.assertEqual(lids(face), "0,2");
-            face.draw(canvas, mode, at(0, 1));
+            face.draw(canvas, mode, at(0, 1), null);
             Test.assertEqual(lids(face), "2,2");
 
             // In low power the same moments draw the awake face with the eyes open.
             face.onEnterSleep();
-            face.draw(canvas, mode, at(7, 0));
+            face.draw(canvas, mode, at(7, 0), null);
             Test.assertEqual(lids(face), "0,0");
-            face.draw(canvas, mode, at(0, 1));
+            face.draw(canvas, mode, at(0, 1), null);
             Test.assertEqual(lids(face), "0,0");
-            face.draw(canvas, mode, at(23, 37));
+            face.draw(canvas, mode, at(23, 37), null);
             Test.assertEqual(lids(face), "0,0");
             var scene = face.lastScene() as Scene;
             Test.assert(!scene.madeAlwaysOn());
@@ -166,24 +166,136 @@ class SceneTest {
 
             // Awake again, the blinks are back.
             face.onExitSleep();
-            face.draw(canvas, mode, at(7, 1));
+            face.draw(canvas, mode, at(7, 1), null);
             Test.assertEqual(lids(face), "0,2");
 
             // On AMOLED, low power is always-on.
             var amoled = new Face();
             amoled.setBurnIn(true);
             amoled.onEnterSleep();
-            amoled.draw(canvas, mode, at(7, 0));
+            amoled.draw(canvas, mode, at(7, 0), null);
             Test.assertEqual(lids(amoled), "none");
             Test.assert((amoled.lastScene() as Scene).madeAlwaysOn());
 
             // And with the display off, nothing.
-            face.draw(canvas, System.DISPLAY_MODE_OFF, at(7, 0));
+            face.draw(canvas, System.DISPLAY_MODE_OFF, at(7, 0), null);
             Test.assertEqual(lids(face), "none");
         } finally {
             for (var i = 0; i < keys.size(); i++) {
                 Properties.setValue(keys[i], before[i]);
             }
+        }
+        return true;
+    }
+
+    private static function remember(keys as Array<String>) as Array<Properties.ValueType> {
+        var before = [] as Array<Properties.ValueType>;
+        for (var i = 0; i < keys.size(); i++) {
+            before.add(Properties.getValue(keys[i]));
+        }
+        return before;
+    }
+
+    private static function restore(keys as Array<String>, before as Array<Properties.ValueType>) as Void {
+        for (var i = 0; i < keys.size(); i++) {
+            Properties.setValue(keys[i], before[i]);
+        }
+    }
+
+    // A wrist raise (onExitSleep) blinks the eyes once, half shut as a casual blink, in the first
+    // second awake (issue #23): through the face, on AMOLED, whose low power is always-on. Starting
+    // the face is no wake; a second drawn twice blinks twice; the next casual blink is a whole gap
+    // away, at 30 s at least 18 s; an eye the lap blink, set to Full, holds shut stays shut; the wake
+    // waits through low power drawn after it, and through the display off; Casual blink Off, none.
+    (:test)
+    static function aWristRaiseBlinksOnce(logger as Test.Logger) as Boolean {
+        var keys = ["lapBlink", "casualBlink"];
+        var before = remember(keys);
+        try {
+            Properties.setValue("lapBlink", 1);
+            Properties.setValue("casualBlink", 5);
+            var canvas = dc();
+            var mode = Face.displayMode();
+            var face = new Face();
+            face.setBurnIn(true);
+
+            face.draw(canvas, mode, at(7, 30), 1000);
+            Test.assertEqualMessage(lids(face), "0,0", "starting the face");
+            face.onEnterSleep();
+            face.draw(canvas, mode, at(7, 31), 1001);
+            Test.assertEqual(lids(face), "none");
+
+            face.onExitSleep();
+            face.draw(canvas, mode, at(9, 10), 1100);
+            Test.assertEqualMessage(lids(face), "1,1", "the wake blink");
+            face.draw(canvas, mode, at(9, 10), 1100);
+            Test.assertEqualMessage(lids(face), "1,1", "the same second drawn again");
+            for (var now = 1101; now < 1118; now++) {
+                face.draw(canvas, mode, at(9, 10 + now - 1100), now);
+                Test.assertEqualMessage(lids(face), "0,0", "at " + now);
+            }
+
+            // At a new minute, the right eye shut by the lap blink stays shut.
+            face.onEnterSleep();
+            face.onExitSleep();
+            face.draw(canvas, mode, at(12, 0), 2000);
+            Test.assertEqual(lids(face), "1,2");
+
+            // Low power and the display off after the wake draw no eyes, and the wake blink waits.
+            face.onEnterSleep();
+            face.onExitSleep();
+            face.draw(canvas, System.DISPLAY_MODE_LOW_POWER, at(14, 20), 3000);
+            Test.assertEqual(lids(face), "none");
+            face.draw(canvas, System.DISPLAY_MODE_OFF, at(14, 21), 3001);
+            Test.assertEqual(lids(face), "none");
+            face.draw(canvas, mode, at(14, 22), 3002);
+            Test.assertEqual(lids(face), "1,1");
+
+            // Casual blink Off: no wake blink.
+            Properties.setValue("casualBlink", 0);
+            face.settingsChanged();
+            face.onEnterSleep();
+            face.onExitSleep();
+            face.draw(canvas, mode, at(18, 30), 5000);
+            Test.assertEqual(lids(face), "0,0");
+        } finally {
+            restore(keys, before);
+        }
+        return true;
+    }
+
+    // On MIP (issue #61) leaving low power is the same wake: low power draws the awake face with the
+    // eyes open, the lap blink at :00 and :01 included, and the first awake update after onExitSleep
+    // blinks, the lap blink's shut right eye staying shut; low power after it has the eyes open again.
+    (:test)
+    static function aWristRaiseOnMipBlinksOnce(logger as Test.Logger) as Boolean {
+        var keys = ["lapBlink", "casualBlink"];
+        var before = remember(keys);
+        try {
+            Properties.setValue("lapBlink", 1);
+            Properties.setValue("casualBlink", 5);
+            var canvas = dc();
+            var mode = Face.displayMode();
+            var face = new Face();
+            face.setBurnIn(false);
+
+            face.onEnterSleep();
+            face.draw(canvas, mode, at(7, 0), 1000);
+            Test.assertEqual(lids(face), "0,0");
+            face.draw(canvas, mode, at(8, 0), 1060);
+            Test.assertEqual(lids(face), "0,0");
+
+            face.onExitSleep();
+            face.draw(canvas, mode, at(8, 1), 1061);
+            Test.assertEqualMessage(lids(face), "1,2", "the wake blink over the minute's");
+            face.draw(canvas, mode, at(8, 2), 1062);
+            Test.assertEqual(lids(face), "0,0");
+
+            face.onEnterSleep();
+            face.draw(canvas, mode, at(9, 0), 1120);
+            Test.assertEqualMessage(lids(face), "0,0", "resting again");
+        } finally {
+            restore(keys, before);
         }
         return true;
     }
