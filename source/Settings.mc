@@ -32,6 +32,9 @@ class Settings {
     var timeInEyesColour as Boolean;
     // The colour of the awake time's digits: the eyes', or the light grey.
     var timeColour as Number;
+    // Whether the time is drawn under the nose, awake (§4); always-on draws it whatever this says
+    // (§10).
+    var time as Boolean;
     var trailColour as Number;
     var leaderColour as Number;
     var iris as Eyes.Iris;
@@ -50,20 +53,21 @@ class Settings {
     function initialize(chosen as Array<Number>) {
         paws = chosen[0] == 1 && pawsOnScreen();
         trail = TRAILS[chosen[1]];
-        trailColour = PALETTE[chosen[3]];
+        time = chosen[3] == 1;
+        trailColour = PALETTE[chosen[4]];
         // The first value is the trail's own colour, whatever that is.
-        leaderColour = chosen[4] == 0 ? trailColour : PALETTE[chosen[4] - 1];
-        iris = chosen[5] as Eyes.Iris;
+        leaderColour = chosen[5] == 0 ? trailColour : PALETTE[chosen[5] - 1];
+        iris = chosen[6] as Eyes.Iris;
         // The first value is the eyes' colour, whichever iris is chosen.
         timeInEyesColour = chosen[2] == 0;
         timeColour = timeColourOr(TIME_GREY);
-        openness = chosen[6] as Eyes.Openness;
-        pupil = chosen[7] as Eyes.Pupil;
-        lapBlink = LAPS[chosen[8]];
-        casualBlink = CASUALS[chosen[9]];
-        ticks = chosen[10] == 1;
-        nose = chosen[11] == 1;
-        date = chosen[12] == 1;
+        openness = chosen[7] as Eyes.Openness;
+        pupil = chosen[8] as Eyes.Pupil;
+        lapBlink = LAPS[chosen[9]];
+        casualBlink = CASUALS[chosen[10]];
+        ticks = chosen[11] == 1;
+        nose = chosen[12] == 1;
+        date = chosen[13] == 1;
     }
 
     // The time's colour as the Time colour setting has it: the eyes', or else the grey given, which

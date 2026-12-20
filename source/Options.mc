@@ -61,6 +61,7 @@ module Options {
             new Option("timeColour", Rez.Strings.SettingTimeColour, [
                 Rez.Strings.TimeEyes, Rez.Strings.TimeGrey
             ] as Array<ResourceId>, 0),
+            new Option("time", Rez.Strings.SettingTime, null, 1),
             new Option("trailColour", Rez.Strings.SettingTrailColour, colours(), 0),
             new Option("leaderColour", Rez.Strings.SettingLeaderColour,
                 ([Rez.Strings.LeaderTrail] as Array<ResourceId>).addAll(colours()), 0),

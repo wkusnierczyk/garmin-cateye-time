@@ -27,6 +27,7 @@ class SettingsTest {
         Test.assertEqual(settings.trail, 60);
         // The eyes' colour, and they are green.
         Test.assertEqual(settings.timeColour, 0xA9CF3E);
+        Test.assertEqual(settings.time, true);
         Test.assertEqual(settings.trailColour, 0xE9DCCB);
         Test.assertEqual(settings.leaderColour, 0xE9DCCB);
         Test.assertEqual(settings.iris, Eyes.GREEN);
@@ -58,9 +59,9 @@ class SettingsTest {
     (:test)
     static function theNewestPrintTakesTheTrailsColourUnlessGivenOne(logger as Test.Logger) as Boolean {
         var chosen = defaults();
-        chosen[3] = 7;
+        chosen[4] = 7;
         Test.assertEqual(new Settings(chosen).leaderColour, 0x9FD3E6);
-        chosen[4] = 2;
+        chosen[5] = 2;
         Test.assertEqual(new Settings(chosen).leaderColour, 0xFE0101);
         return true;
     }
@@ -71,7 +72,7 @@ class SettingsTest {
         var chosen = defaults();
         var middles = [0xF5B42E, 0xA9CF3E, 0x8EC9E8];
         for (var iris = 0; iris < 3; iris++) {
-            chosen[5] = iris;
+            chosen[6] = iris;
             chosen[2] = 0;
             Test.assertEqual(new Settings(chosen).timeColour, middles[iris]);
             chosen[2] = 1;
@@ -101,7 +102,7 @@ class SettingsTest {
         var chosen = defaults();
         chosen[0] = 0;
         chosen[1] = 1;
-        chosen[3] = 7;
+        chosen[4] = 7;
         var settings = new Settings(chosen);
         Test.assertEqual(settings.paws, false);
         Test.assertEqual(settings.trail, 30);

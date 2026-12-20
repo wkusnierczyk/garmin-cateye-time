@@ -49,7 +49,8 @@ class Glyphs {
 // and placed, and the colours of the fading trail. Made again when a setting changes.
 //
 // With the seconds paws off (§11), the trail's font is not loaded, nor its places and colours
-// worked out: prints is null, and shades and slots are empty. With the date off, its font is not
+// worked out: prints is null, and shades and slots are empty. With the time off, its font is not
+// loaded: digits is null; always-on has fonts of its own. With the date off, its font is not
 // loaded: dateFont is null.
 class Scene {
 
@@ -58,8 +59,9 @@ class Scene {
     var prints as Glyphs?;
     var ticks as Glyphs;
     var nose as Glyphs;
-    // The time's font, and the point its text is centred on (Layout.timeCentre).
-    var digits as Graphics.FontType;
+    // The time's font, null with the time off, and the point its text is centred on
+    // (Layout.timeCentre).
+    var digits as Graphics.FontType?;
     var time as [Number, Number];
     // The date's font, null with the date off, and the point its text is centred on
     // (Layout.dateCentre).
@@ -95,7 +97,9 @@ class Scene {
         ticks = new Glyphs(Rez.Fonts.Ticks, dc, tickPlaces);
         nose = new Glyphs(Rez.Fonts.Nose, dc, [[0.5, Layout.NOSE_Y]] as Array<[Float, Float]>);
 
-        digits = Glyphs.load(Rez.Fonts.Digits);
+        if (from.time) {
+            digits = Glyphs.load(Rez.Fonts.Digits);
+        }
         time = Layout.timeCentre(dc.getWidth(), dc.getHeight());
         if (from.date) {
             dateFont = Glyphs.load(Rez.Fonts.Date);

@@ -20,6 +20,9 @@
             <listEntry value="1">@Strings.TimeGrey</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.time" title="@Strings.SettingTime">
+        <settingConfig type="boolean"/>
+    </setting>
     <setting propertyKey="@Properties.trailColour" title="@Strings.SettingTrailColour">
         <settingConfig type="list">
             <listEntry value="0">@Strings.ColourCream</listEntry>

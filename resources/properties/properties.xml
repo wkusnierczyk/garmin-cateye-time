@@ -25,6 +25,7 @@
     <property id="secondsPaws" type="boolean">true</property>
     <property id="trailLength" type="number">3</property>
     <property id="timeColour" type="number">0</property>
+    <property id="time" type="boolean">true</property>
     <property id="trailColour" type="number">0</property>
     <property id="leaderColour" type="number">0</property>
     <property id="irisColour" type="number">1</property>
