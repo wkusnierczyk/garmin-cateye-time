@@ -81,14 +81,14 @@ def corner(centre, side, origin, size):
     return origin + rounded(centre * side - size / 2)
 
 
-def ink(font, char, below=256):
-    """The pixels of a glyph's cell whose coverage is over 0 and under `below`, as (x, y)."""
+def ink(font, char, below=256, least=1):
+    """The pixels of a glyph's cell whose coverage is at least `least` and under `below`, as (x, y)."""
     rows = font.chars[char][0]
-    return [(x, y) for y, row in enumerate(rows) for x, v in enumerate(row) if 0 < v < below]
+    return [(x, y) for y, row in enumerate(rows) for x, v in enumerate(row) if least <= v < below]
 
 
-def placed(font, char, left, top, below=256):
-    return [(left + x, top + y) for x, y in ink(font, char, below)]
+def placed(font, char, left, top, below=256, least=1):
+    return [(left + x, top + y) for x, y in ink(font, char, below, least)]
 
 
 def slot_point(slot, radius):
@@ -154,7 +154,9 @@ def main():
         eye_top = corner(layout['EYE_Y'], side, oy, lh)
         eyes = []
         for glyph, across in (('A', 0.5 - layout['EYE_X']), ('B', 0.5 + layout['EYE_X'])):
-            eyes += placed(lids, glyph, corner(across, side, ox, lw), eye_top, below=255)
+            # Every pixel the lids leave less than fully covered, the clear ones (coverage 0, the iris in
+            # full) included, not only the antialiased edge.
+            eyes += placed(lids, glyph, corner(across, side, ox, lw), eye_top, below=255, least=0)
         gaps = {'eyes': gap(box, eyes)}
 
         with open(os.path.join(fonts, 'fonts.xml'), encoding='utf-8') as source:
