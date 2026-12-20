@@ -41,7 +41,8 @@ Product page: [wkusnierczyk.github.io/garmin-cateye-time](https://wkusnierczyk.g
 <img src="store/lite/graphics/CateyeTime1.png" align="right" width="200" alt="Cateye Time at 10:08, as it comes: green eyes, wide open, the date above them, and a cream trail of paw prints round the rim">
 
 * The **time** is under the nose, hours and minutes, `H:MM`: on 24 hours or 12, as the watch is set.
-  It is in the colour of the eyes unless you choose light grey.
+  It is in the colour of the eyes unless you choose light grey. With *Time* off there is none: just
+  the eyes, and the date above them.
 * The **date** is above the eyes, `Sat 19 Dec`: the weekday, the day and the month, in English whatever
   the watch's language, in the time's colour. With *Date* off there is none. Always-on has none either.
 * The **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
@@ -78,6 +79,7 @@ On the watch, select steps a setting to its next value.
 | Seconds paws | on, off | on |
 | Trail length | 15, 30, 45 or 60 s | 60 s |
 | Time colour | eyes, light grey | eyes |
+| Time | on, off | on |
 | Trail colour | cream, red, coral, amber, rose, pink, mint, sky | cream |
 | Newest print | as the trail, or any of the same | as the trail |
 | Eye colour | amber, green, blue | green |
@@ -91,6 +93,10 @@ On the watch, select steps a setting to its next value.
 
 With *eyes*, the time and the date take the colour of the eyes, whichever you choose: amber, green or
 blue. The always-on time follows *Time colour*, *Eye colour*, *Eyes* and *Pupils* too.
+
+*Time* off takes the time from under the nose, awake, and on a MIP screen between glances too, which
+show the awake face. On an AMOLED screen the always-on time stays, as it is the whole always-on face.
+*Time colour* still colours the date.
 
 With *Seconds paws* off, the trail's settings (*Trail length*, *Trail colour*, *Newest print*) leave
 the watch's menu, and come back when the paws are on again. The phone's list keeps them; there they

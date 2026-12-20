@@ -32,7 +32,7 @@ Repository: https://github.com/wkusnierczyk/garmin-cateye-time
 A cat-themed round face. On a black ground:
 
 - **Seconds** are a trail of small cat paw prints walking clockwise around the rim, one print per second, fading behind the newest one (§3).
-- **Hours and minutes** are digits, `H:MM`, below the nose, in the eyes' colour or a light grey (§4).
+- **Hours and minutes** are digits, `H:MM`, below the nose, in the eyes' colour or a light grey (§4), or none, for just the eyes (§4.6).
 - **The date**, `Sat 19 Dec`, is above the eyes, in the time's colour (§4.5).
 - **Two cat eyes** sit in the centre, shaped after a black cat's eyes in the dark (§5). They blink when the minute or hour changes, and now and then at random (§6).
 - A small dim nose sits between and below the eyes.
@@ -108,7 +108,7 @@ The *Time colour* setting (§11):
 - **Eyes** (the default): the middle stop of the chosen iris's gradient (§5.5), amber `#F5B42E`, green `#A9CF3E` or blue `#8EC9E8`.
 - **Light grey**: light grey `#9A8F84`, whatever the eyes.
 
-The always-on time follows the setting too, with a lighter grey of its own for Light grey (§10).
+The always-on time follows the setting too, with a lighter grey of its own for Light grey (§10). With the time off (§4.6) the setting stays, as it colours the date (§4.5) and the always-on time.
 
 ### 4.4 Before: the hour and minute paws
 
@@ -126,6 +126,14 @@ The owner's pick (19 December 2026, issue #24), from a mock-up of six places (A 
 - **Always-on:** none; always-on stays the stacked time with the eyes (§10). On MIP, low power shows the awake face (§10), and the date with it.
 - **Clearance:** at 416 px the date's ink is 47 px clear of the eyes and 53 px inside the trail, measured in the mock-up's simulator captures. The widest date in the font is `Wed 30 May` (127 px at 416; the mock-up measured `Wed 20 May`, a pixel narrower). `make check-date` (`tools/check-date.py`) lays out every date the face can write on every resolution, in the box of their ink a pixel larger each way, and fails if it comes within 8 % of the face's side of the eyes wide open, the seconds prints or the hour ticks, or if a date has a character the font lacks. On the box, at 416 px: 42 px to the eyes, 51 to the trail, 80 to the ticks; the least, in proportion, at 218 px: 21 px to the eyes (the limit 17.4).
 - **Midnight:** `Face` writes the date once a minute, from `Gregorian.info` (`Now.today`), and draws the same text in between. The minute is counted from the epoch (`Now.seconds`), so midnight, which starts a minute, writes the new date at the first update after it, and the same time of day a day later is a new minute too. Awake that is the 0:00:00 update; on MIP in low power, the update at 0:00. The capture build answers `Now.today` from its frozen moment, so the store images show a fixed date, `Fri 18 Dec`.
+
+### 4.6 Turning the time off
+
+The owner's decision (20 December 2026, issue #66): the face can show just the eyes. In 0.2.0, after the date.
+
+- **Setting:** *Time*, on or off, on by default, on the phone and on the watch, right after *Time colour* (§11).
+- **Off:** the awake face draws no digits under the nose, and the `Digits` font is not loaded; the eyes, the nose, the ticks, the trail and the date (§4.5) are drawn as before. *Time colour* stays, for the date and the always-on time.
+- **Always-on:** on AMOLED the stacked time stays whatever the setting: it is the whole always-on face (§10), with fonts of its own. On MIP, low power is the awake face (§10), so the digits are off there too.
 
 ## 5. Night eyes
 
@@ -310,7 +318,7 @@ The time stacked, with the cat's eyes as its colon: the owner's pick X from thre
 - **The eyes, in place of the colon.** The face's eye (§5.1), mirrored as awake, filled in the eyes' colour as the awake face uses it for the time (the middle of the chosen iris's gradient, §4.3), as open as *Eye openness* has it (§5.3), with *Pupil*'s pupil (§5.4) in black over each: the awake eyes' own shapes, scaled to the pair. The pair spans the visible ink of `00`, its outer edges on the zeros', with the face's own spacing between the eyes: the gap is 0.61 of an eye's width. Its size and place are the wide-open pair's whatever the openness: only the lids and the pupils change, as awake. At 416 px each eye is 60 × 43 px wide open and the medium pupil 8 × 27 px (of coverage half or more). A pupil reaches past a narrower eye's edge, as it does under the awake lids: drawn in black on the black around the eye, that part shows nothing, and it ends at the eyes' cell, clear of the rows.
 - **The block.** The rows sit 0.2 of the digits' ink height above and below the eyes; the whole block is centred on the screen (on a rectangular one too, where it is drawn at the face's side, §2).
 - **Burn-in.** A one-pixel black checkerboard covers the block, the rows' cells and the eyes, and 2 px beyond on every side (174 × 301 px at 416), and swaps its black and clear pixels every minute, 59 to 00 included. No pixel is lit for more than a minute. The most is lit with the eyes wide open and the slit pupil: at most 8.03 % of the 416 px screen in any minute of a day (8.09 % at 390, the most of any AMOLED screen; Garmin's guideline is 10 %); with the defaults, wide open and medium, 7.96 %. `make check` simulates a day on every resolution, the MIP ones included, which never show it (up to 8.49 %, at 240) for each of the 16 pairs of openness and pupil, and fails above 10 % or on a pixel lit two minutes running (`tools/check-always-on.py`). The colours play no part: they change what colour a pixel is lit in, not whether it is.
-- No date (§4.5): always-on is the time alone (owner, 19 December 2026, issue #24).
+- No date (§4.5): always-on is the time alone (owner, 19 December 2026, issue #24). The *Time* setting (§4.6) leaves it as it is: with the time off, always-on still shows the stacked time (owner, 20 December 2026, issue #66).
 - Redrawn once a minute, as the watch asks; no seconds, no blinks. While the display is off (the watch's sleep mode), nothing is drawn.
 - **On AMOLED only.** A MIP screen cannot burn in, and shows the awake face in low power instead, updated once a minute (owner, 19 December 2026, issue #61): the eyes open, whatever the time, since the update comes at :00, where the minute's blink (§6.1) would hold the right eye shut for the whole minute, and no casual blink; the trail as it stands at that update, its newest print at the update's second. `Face` tells the screens apart by `System.getDeviceSettings().requiresBurnInProtection`, read once; `Blink.at` keeps the eyes open. The always-on fonts are drawn for the MIP screens too, as the build names them on every screen, but never loaded there.
 
@@ -336,6 +344,7 @@ Watch settings for the current direction (F, with the time as digits). Values as
 | Seconds paws | on, off | on (owner, 18 December 2026, issue #41); off, the trail's settings leave the watch's menu; the phone keeps them, inert (§3). Below 280 px always off, and not in the watch's menu, nor the trail's settings (issue #61) |
 | Trail length | 15, 30, 45, 60 s | 60 s |
 | Time colour | Eyes, Light grey | Eyes |
+| Time | on, off | on (owner, 20 December 2026, issue #66): the time under the nose, awake; off, just the eyes; always-on on AMOLED keeps its time (§4.6) |
 | Trail colour | palette | `#E9DCCB` |
 | Leader colour | palette | same as trail |
 | Iris colour | Amber, Green, Blue | Green |
@@ -364,6 +373,7 @@ Editions: Lite carries every setting, none locked, and 0.1.0 ships Lite alone. A
 | Wandering as a setting or a separate face | Decided: a setting | §7, #8 (owner, 17 December 2026) |
 | Eye placement as settings or fixed | Proposed fixed | §5.2 |
 | Date | Decided: above the eyes, `Sat 19 Dec`, Fredoka Regular, in the time's colour, a setting on by default, not in always-on | §4.5, #24 (owner, 17 and 19 December 2026); in 0.2.0 |
+| Turning the time off | Decided: a setting *Time*, on by default, after *Time colour*; off hides the awake time, MIP's low power included; always-on on AMOLED unchanged; the date independent | §4.6, #66 (owner, 20 December 2026); in 0.2.0 |
 | Always-on face | Decided: the time stacked, the eyes as its colon | §10, #44 (owner, 18 December 2026); #25 open for anything beyond it |
 | Other devices and display policy | Decided | AMOLED, round and rectangular, without the Instinct Crossover; 8-bit MIP, round, with Connect IQ 5.0 or newer, its colours as they are and the awake face in low power (§2, §10; owner, 19 December 2026, issues #22, #61) |
 | Faint trail end in daylight | Accepted for now | §3.3 |
@@ -397,6 +407,7 @@ Per the playbook (`reference/mocks.md`), the next mock should be a standalone HT
 | No digits; hours and minutes as coloured paws on the trail | keeps the face a picture rather than a clock with decoration (superseded 18 December 2026, below) |
 | Hours and minutes as digits, `H:MM`, Fredoka Light at 42 points (416 px) below the nose, in the eyes' colour or light grey | the owner found the paws too much after mock-ups of six ways to draw them; the place, the font, its size and the colours are the owner's picks from two mock-ups of digits (18 Dec 2026, issue #38; §4) |
 | The date above the eyes, `Sat 19 Dec` in English, Fredoka Regular at 22 points (416 px), in the time's colour; a setting, on by default; not in always-on | the owner's picks of place A of six and the format of four, from a mock-up built in the simulator; the forehead has the room, 47 px clear of the eyes and 53 inside the trail at 416 px (19 Dec 2026, issue #24; §4.5) |
+| A setting to turn the awake time off, on by default; always-on on AMOLED keeps its time | the owner sees value in a face of just the eyes; always-on is the time and nothing else, so it keeps it (20 Dec 2026, issue #66; §4.6) |
 | Eyes shaped after a real cat's eyes, mirrored, asymmetric | more cat-like than symmetric almonds |
 | No highlights in the eyes | owner's choice |
 | Wide pupil is round and large | a scared cat's dilated pupil |

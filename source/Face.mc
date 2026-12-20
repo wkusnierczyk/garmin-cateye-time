@@ -44,6 +44,8 @@ class Face extends WatchUi.WatchFace {
     private var _today as [Number, Number, Number]? = null;
     // The date the last update drew, null if it drew none; for the tests.
     private var _drawnDate as String? = null;
+    // The awake time the last update drew, null if it drew none; for the tests.
+    private var _drawnTime as String? = null;
     // Whether the screen needs protecting from burn-in, AMOLED's does and MIP's does not: whether
     // low power draws the always-on scene or the awake face. Read once, as the screen never changes.
     private var _burnIn as Boolean;
@@ -70,6 +72,7 @@ class Face extends WatchUi.WatchFace {
         dc.clear();
         _lids = null;
         _drawnDate = null;
+        _drawnTime = null;
         // Updates come while the display is off too, and what they draw is shown
         // (wkusnierczyk/garmin-matrix-time#212): the watch's sleep mode is to stay dark.
         if (mode == System.DISPLAY_MODE_OFF) {
@@ -120,6 +123,13 @@ class Face extends WatchUi.WatchFace {
         return _drawnDate;
     }
 
+    // The awake time the last update drew under the nose, null if it drew none (always-on's is
+    // not this), for the tests (left out of a release build).
+    (:debug)
+    function lastTime() as String? {
+        return _drawnTime;
+    }
+
     // For the tests: a date in place of today's (Now.today), as it takes them; null for today's
     // again (left out of a release build).
     (:debug)
@@ -168,12 +178,17 @@ class Face extends WatchUi.WatchFace {
         return _is24;
     }
 
-    // H:MM, centred on its point (§4).
+    // H:MM, centred on its point (§4); none with the Time setting off, whose scene has no digits.
     private function drawTime(dc as Graphics.Dc, scene as Scene, clock as System.ClockTime) as Void {
+        var font = scene.digits;
+        if (font == null) {
+            return;
+        }
         var text = Clock.text(clock.hour, clock.min, is24(clock.min));
         dc.setColor(scene.settings.timeColour, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(scene.time[0], scene.time[1], scene.digits, text,
+        dc.drawText(scene.time[0], scene.time[1], font, text,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        _drawnTime = text;
     }
 
     // The date, above the eyes, in the time's colour (§4.5), in the second `now` (Now.seconds).

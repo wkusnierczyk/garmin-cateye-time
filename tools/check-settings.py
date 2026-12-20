@@ -104,7 +104,7 @@ code = open(SETTINGS, encoding='utf-8').read()
 
 # Settings reads each setting by its place in Options.all(): each field must read the place of the
 # setting it is for, so that settings reordered or swapped in the lists cannot cross over.
-FIELDS = {'paws': 'secondsPaws', 'trail': 'trailLength', 'timeInEyesColour': 'timeColour',
+FIELDS = {'paws': 'secondsPaws', 'trail': 'trailLength', 'timeInEyesColour': 'timeColour', 'time': 'time',
           'trailColour': 'trailColour', 'leaderColour': 'leaderColour', 'iris': 'irisColour',
           'openness': 'eyeOpenness', 'pupil': 'pupil', 'lapBlink': 'lapBlink',
           'casualBlink': 'casualBlink', 'ticks': 'ticks', 'nose': 'nose', 'date': 'date'}

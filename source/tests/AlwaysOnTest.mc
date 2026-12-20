@@ -111,8 +111,8 @@ class AlwaysOnTest {
         var pupils = ["E", "F", "G", "H"];
         for (var openness = 0; openness < 4; openness++) {
             for (var pupil = 0; pupil < 4; pupil++) {
-                chosen[6] = openness;
-                chosen[7] = pupil;
+                chosen[7] = openness;
+                chosen[8] = pupil;
                 var scene = new AlwaysOnScene(canvas, new Settings(chosen));
                 Test.assertEqual(scene.fill, fills[openness]);
                 Test.assertEqual(scene.pupils, pupils[pupil]);
@@ -136,7 +136,7 @@ class AlwaysOnTest {
         var chosen = defaults();
         var middles = [0xF5B42E, 0xA9CF3E, 0x8EC9E8];
         for (var iris = 0; iris < 3; iris++) {
-            chosen[5] = iris;
+            chosen[6] = iris;
             chosen[2] = 0;
             var scene = new AlwaysOnScene(canvas, new Settings(chosen));
             Test.assertEqual(scene.digitsColour, middles[iris]);

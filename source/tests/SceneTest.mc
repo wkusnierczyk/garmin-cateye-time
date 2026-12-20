@@ -376,6 +376,82 @@ class SceneTest {
         return true;
     }
 
+    private static function timed(face as Face) as String {
+        var drawn = face.lastTime();
+        return drawn == null ? "none" : drawn;
+    }
+
+    // The Time setting (issue #66), through the face: on, the awake face draws the time under the
+    // nose; off, none, and the Digits font not loaded, while the eyes and the date (§4.5) are drawn
+    // as before; always-on on AMOLED keeps its stacked time whatever the setting (§10); on MIP, low
+    // power is the awake face, so it has no time either; on again, the time is back.
+    (:test)
+    static function theTimeOffShowsJustTheEyes(logger as Test.Logger) as Boolean {
+        var keys = ["time", "date", "casualBlink", "lapBlink"];
+        var before = remember(keys);
+        try {
+            Properties.setValue("time", true);
+            Properties.setValue("date", true);
+            Properties.setValue("casualBlink", 0);
+            Properties.setValue("lapBlink", 0);
+            var canvas = dc();
+            var mode = Face.displayMode();
+            var face = new Face();
+            face.setBurnIn(true);
+            face.setToday([7, 19, 12]);
+
+            // On, the default: the time under the nose, its font loaded.
+            face.draw(canvas, mode, at(8, 30), 1000);
+            Test.assert((face.lastScene() as Scene).digits != null);
+            Test.assertEqual(timed(face), "10:08");
+
+            // Off: no time and no font; the eyes and the date as before.
+            Properties.setValue("time", false);
+            face.settingsChanged();
+            face.draw(canvas, mode, at(8, 31), 1001);
+            Test.assert((face.lastScene() as Scene).digits == null);
+            Test.assertEqual(timed(face), "none");
+            Test.assertEqual(lids(face), "0,0");
+            Test.assertEqual(dated(face), "Sat 19 Dec");
+
+            // Always-on on AMOLED: the stacked time, its own font loaded, whatever the setting.
+            face.onEnterSleep();
+            face.draw(canvas, mode, at(9, 0), 1020);
+            var scene = face.lastScene() as Scene;
+            Test.assert(scene.madeAlwaysOn());
+            Test.assert(scene.alwaysOn(canvas).digits != null);
+            Test.assertEqual(lids(face), "none");
+
+            // MIP's low power is the awake face: no time there either, the date and the eyes drawn.
+            var mip = new Face();
+            mip.setBurnIn(false);
+            mip.setToday([7, 19, 12]);
+            mip.onEnterSleep();
+            mip.draw(canvas, mode, at(9, 0), 1020);
+            Test.assertEqual(timed(mip), "none");
+            Test.assertEqual(lids(mip), "0,0");
+            Test.assertEqual(dated(mip), "Sat 19 Dec");
+            Test.assert(!(mip.lastScene() as Scene).madeAlwaysOn());
+
+            // On again: the time is back, awake and in MIP's low power.
+            Properties.setValue("time", true);
+            face.settingsChanged();
+            face.onExitSleep();
+            face.draw(canvas, mode, at(10, 5), 1080);
+            Test.assertEqual(timed(face), "10:10");
+            mip.settingsChanged();
+            mip.draw(canvas, mode, at(10, 0), 1080);
+            Test.assertEqual(timed(mip), "10:10");
+
+            // And with the display off, nothing.
+            mip.draw(canvas, System.DISPLAY_MODE_OFF, at(11, 0), 1140);
+            Test.assertEqual(timed(mip), "none");
+        } finally {
+            restore(keys, before);
+        }
+        return true;
+    }
+
     // The screen the face runs on says whether it can burn in: AMOLED's can, MIP's cannot.
     (:test)
     static function theFaceAsksTheScreenAboutBurnIn(logger as Test.Logger) as Boolean {
