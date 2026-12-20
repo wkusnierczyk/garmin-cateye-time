@@ -26,7 +26,7 @@
 <meta name="twitter:image:alt" content="Cateye Time, a Garmin Connect IQ watch face: two green cat eyes close up, with the name under them">
 <style>
 /* The font, bundled in fonts/ (OFL, licence beside it): Fredoka, the face's own typeface (the watch
-   draws the time in Fredoka Light, always-on in Medium). The upstream variable font at normal width,
+   draws the time in Fredoka Light, the date and always-on in Medium). The upstream variable font at normal width,
    its weight axis kept (300 to 700), subset to Latin. */
 @font-face { font-family: "Fredoka"; font-weight: 300 700; font-display: swap; src: url(fonts/Fredoka-latin.woff2) format("woff2"); }
 
@@ -449,7 +449,7 @@ footer a:hover { color: var(--rain); }
   const EYE_X = 0.21875, EYE_Y = 0.46635, NOSE_Y = 0.58654, TIME_Y = 0.72115;
   const PRINT = 0.03846, UNIT = 0.0024038, EYE_SIZE = 1.05, EYE_TILT = -3, WIDE = 1.15;
   const TICK_LENGTH = 0.02163, TICK_WIDTH = 0.00841, TICK_TOP_LENGTH = 0.02885, TICK_TOP_WIDTH = 0.01322;
-  const TIME_SIZE = 42 / 416, DATE_Y = 0.28365, DATE_SIZE = 22 / 416;
+  const TIME_SIZE = 42 / 416, DATE_Y = 0.26923, DATE_SIZE = 30 / 416;
   // The date as Clock.date writes it, in English: Sat 19 Dec.
   const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -560,9 +560,9 @@ footer a:hover { color: var(--rain); }
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillStyle = IRIS[1];
     ctx.fillText(hr + ":" + String(now.getMinutes()).padStart(2, "0"), tx, ty);
-    // The date, Fredoka Regular, its capitals centred on its point, as the watch's font has them.
+    // The date, Fredoka Medium, its capitals centred on its point, as the watch's font has them.
     const [dx, dy] = at(0.5, DATE_Y);
-    ctx.font = `400 ${Math.round(side * DATE_SIZE)}px ${TIME_FONT}`;
+    ctx.font = `500 ${Math.round(side * DATE_SIZE)}px ${TIME_FONT}`;
     ctx.textBaseline = "alphabetic";
     const cap = ctx.measureText("H").actualBoundingBoxAscent || side * DATE_SIZE * 0.7;
     ctx.fillText(`${WEEKDAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`, dx, dy + cap / 2);
@@ -626,7 +626,7 @@ footer a:hover { color: var(--rain); }
     reduce.addEventListener("change", e => { if (e.matches) { userPaused = true; sync(); } });
   }
   (document.fonts && document.fonts.load
-    ? Promise.all([document.fonts.load(`300 40px ${TIME_FONT}`, "0123456789:"), document.fonts.load(`400 22px ${TIME_FONT}`, "Sat 19 Dec")])
+    ? Promise.all([document.fonts.load(`300 40px ${TIME_FONT}`, "0123456789:"), document.fonts.load(`500 30px ${TIME_FONT}`, "Sat 19 Dec")])
     : Promise.resolve())
     .catch(() => {}).then(boot);
 })();
