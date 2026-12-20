@@ -243,7 +243,7 @@ EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite check-dev-leak \
         check-store test-sideload trial \
-        artwork check-artwork check-always-on check-settings check-licence icons check-icons check-icon-sizes graphics preview \
+        artwork check-artwork check-always-on check-date check-settings check-licence icons check-icons check-icon-sizes graphics preview \
         check-release test-release \
         clean help check-help
 
@@ -473,6 +473,14 @@ check-always-on:
 	@echo "Checking always-on against the burn-in limits..."
 	@python3 tools/check-always-on.py
 
+# Every date the face can write, laid out from the Date font make artwork draws, on every resolution:
+# its ink at least 8 % of the face's side clear of the eyes, the seconds prints and the hour ticks
+# (design/DESIGN.md §4.5). Pure Python, no SDK and no Pillow.
+## Check that the widest date clears the eyes, the trail and the ticks on every resolution
+check-date:
+	@echo "Checking the date's clearance..."
+	@python3 tools/check-date.py
+
 # What release.yml checks before it builds anything, run here before the tag exists: the
 # manifests, CHANGELOG.md's dated section and the store texts. Prints the release's notes.
 ## Check that VERSION (x.y.z, no v) can be tagged: the manifests, CHANGELOG.md and the store texts [VERSION]
@@ -496,7 +504,7 @@ test-sideload:
 
 # Every check that needs no SDK, so it runs on a bare clone.
 ## Run the consistency checks: the manifests, the settings, the font's licence in the build, always-on's burn-in limits, the development build's exclusions, the release check, sideload's device log step, and the help
-check: check-manifests check-settings check-licence check-always-on check-dev-leak test-release test-sideload check-help
+check: check-manifests check-settings check-licence check-always-on check-date check-dev-leak test-release test-sideload check-help
 
 # The paws, the eyes and the rest of what the face draws, as fonts and bitmaps in
 # resources-<shape>-<W>x<H>/ (docs/graphics.md). tools/make-artwork.py draws them from the

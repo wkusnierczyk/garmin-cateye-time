@@ -11,8 +11,8 @@
 ![Cateye Time on five watches](store/lite/graphics/CateyeTimeHero-small.png)
 
 A Garmin Connect IQ watch face with a cat. The seconds are a trail of paw prints walking round the rim
-and fading behind the newest one, the time is written under the cat's nose, and two cat eyes in the
-centre blink as the time changes.
+and fading behind the newest one, the time is written under the cat's nose and the date above the eyes,
+and two cat eyes in the centre blink as the time changes.
 
 Product page: [wkusnierczyk.github.io/garmin-cateye-time](https://wkusnierczyk.github.io/garmin-cateye-time/).
 
@@ -38,10 +38,12 @@ Product page: [wkusnierczyk.github.io/garmin-cateye-time](https://wkusnierczyk.g
 
 ## The face
 
-<img src="store/lite/graphics/CateyeTime1.png" align="right" width="200" alt="Cateye Time at 10:08, as it comes: green eyes, wide open, and a cream trail of paw prints round the rim">
+<img src="store/lite/graphics/CateyeTime1.png" align="right" width="200" alt="Cateye Time at 10:08, as it comes: green eyes, wide open, the date above them, and a cream trail of paw prints round the rim">
 
 * The **time** is under the nose, hours and minutes, `H:MM`: on 24 hours or 12, as the watch is set.
   It is in the colour of the eyes unless you choose light grey.
+* The **date** is above the eyes, `Sat 19 Dec`: the weekday, the day and the month, in English whatever
+  the watch's language, in the time's colour. With *Date* off there is none. Always-on has none either.
 * The **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
   the oldest, a minute old, is gone. With *Seconds paws* off there is no trail; the rest of the face
   stays as it is. On the watches with a screen narrower than 280 px (the fēnix 7S and 7S Pro, 7 and 7 Pro, 8 Solar
@@ -85,9 +87,10 @@ On the watch, select steps a setting to its next value.
 | Casual blink | off, about every 3, 6, 10, 20 or 30 s | about every 10 s |
 | Hour ticks | on, off | on |
 | Nose | on, off | on |
+| Date | on, off | on |
 
-With *eyes*, the time takes the colour of the eyes, whichever you choose: amber, green or blue. The
-always-on time follows *Time colour*, *Eye colour*, *Eyes* and *Pupils* too.
+With *eyes*, the time and the date take the colour of the eyes, whichever you choose: amber, green or
+blue. The always-on time follows *Time colour*, *Eye colour*, *Eyes* and *Pupils* too.
 
 With *Seconds paws* off, the trail's settings (*Trail length*, *Trail colour*, *Newest print*) leave
 the watch's menu, and come back when the paws are on again. The phone's list keeps them; there they

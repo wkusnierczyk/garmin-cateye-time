@@ -43,6 +43,19 @@ class LayoutTest {
         return true;
     }
 
+    // The date's middle is 118 px down the 416 px face, centred across it (§4.5), and in proportion
+    // on the other faces, MIP's and the rectangles' among them.
+    (:test)
+    static function theDateIsCentredOnTheForehead(logger as Test.Logger) as Boolean {
+        var screens = [[416, 416], [218, 218], [280, 280], [454, 454], [320, 360], [448, 486]];
+        var centres = [[208, 118], [109, 62], [140, 79], [227, 129], [160, 113], [224, 150]];
+        for (var i = 0; i < screens.size(); i++) {
+            var c = Layout.dateCentre(screens[i][0] as Number, screens[i][1] as Number);
+            Test.assertMessage(c[0] == centres[i][0] && c[1] == centres[i][1], screens[i] + " centres the date at " + c);
+        }
+        return true;
+    }
+
     // The hour ticks run from 197.5 to 206.5 at 416 px, the one at 12 o'clock from 194.5: their
     // lengths, 9 and 12 px, are tools/make-artwork.py's (§3.1, §15). They end half a pixel short of
     // where a tip pixel's centre would leave the screen on some resolution, and start well clear of

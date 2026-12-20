@@ -329,16 +329,17 @@ footer a:hover { color: var(--rain); }
     <div>
       <p class="kicker">The face</p>
       <h2 id="face-h">Eyes, paws and the time</h2>
-      <p class="section-lede">Eyes in the middle, time under the nose, seconds round the rim.</p>
+      <p class="section-lede">Eyes in the middle, time under the nose, the date above the eyes, seconds round the rim.</p>
       <ul class="points">
         <li><b>The time</b><span>The time is shown as hours and minutes, in the colour of the eyes or in light grey.</span></li>
+        <li><b>The date</b><span>The date is above the eyes, as Sat 19 Dec, in the colour of the time.</span></li>
         <li><b>The eyes</b><span>The right eye blinks as each minute begins and both eyes as each hour begins. Now and then both half close for a second, as a sleepy cat's do, and once as you raise your wrist to look. You decide the color, eye size, and pupils.</span></li>
         <li><b>The seconds</b><span>The seconds are a trail of paw prints walking round the rim. Watch faces redraw at most once per second, so the paws step from one second to the next rather than walk smoothly.</span></li>
         <li><b>Always-on</b><span>In always-on mode the time stays on the screen, large and stacked: the hour over the minutes, and between them, the cat's two eyes. No pixel stays lit for more than a minute and the screen is protected; under 10% of the screen is lit at any time. On watches with a MIP screen, the whole face stays on instead, updated once a minute.</span></li>
       </ul>
     </div>
     <figure class="screen">
-      <img src="img/CateyeTimeCapture.png" width="416" height="416" alt="Cateye Time at 10:08, as it comes, on a round 416 by 416 screen: green eyes, wide open, and a cream trail of paw prints round the rim">
+      <img src="img/CateyeTimeCapture.png" width="416" height="416" alt="Cateye Time at 10:08, as it comes, on a round 416 by 416 screen: green eyes, wide open, the date above them, and a cream trail of paw prints round the rim">
       <figcaption>On a 416&times;416 screen</figcaption>
     </figure>
   </div>
@@ -369,6 +370,7 @@ footer a:hover { color: var(--rain); }
             <li><b>Casual blink</b><span>off, or about every 3, 6, 10, 20 or 30 seconds.</span></li>
             <li><b>Hour ticks</b><span>on or off.</span></li>
             <li><b>Nose</b><span>on or off.</span></li>
+            <li><b>Date</b><span>on or off.</span></li>
           </ul>
           <p class="note">Settings available in the face's Customize menu and in the Connect IQ app on your phone.</p>
           <a class="btn btn-primary" href="https://apps.garmin.com/apps/eb0e8421-f5c3-4ca6-82d7-1973d870cd5e">Get Cateye Time <small>Connect IQ</small></a>
@@ -386,7 +388,7 @@ footer a:hover { color: var(--rain); }
     <h2 id="wrist-h">Three looks, and always-on</h2>
     <p class="section-lede">Screenshots from the store.</p>
     <ul class="gallery">
-      <li><figure><img src="img/CateyeTime1.png" width="200" height="275" loading="lazy" alt="Cateye Time at 10:08, as it comes: green eyes, wide open, and a cream trail of paw prints round the rim"><figcaption><b>As it comes</b>Green eyes, cream paws</figcaption></figure></li>
+      <li><figure><img src="img/CateyeTime1.png" width="200" height="275" loading="lazy" alt="Cateye Time at 10:08, as it comes: green eyes, wide open, the date above them, and a cream trail of paw prints round the rim"><figcaption><b>As it comes</b>Green eyes, cream paws</figcaption></figure></li>
       <li><figure><img src="img/CateyeTime2.png" width="200" height="275" loading="lazy" alt="Amber eyes, alert, with slit pupils, and a coral trail whose newest print is amber"><figcaption><b>Amber</b>Alert, slit pupils</figcaption></figure></li>
       <li><figure><img src="img/CateyeTime3.png" width="200" height="275" loading="lazy" alt="Blue eyes and wide pupils, a sky trail, and the time in light grey"><figcaption><b>Blue</b>Wide pupils, grey time</figcaption></figure></li>
       <li><figure><img src="img/CateyeTime4.png" width="200" height="275" loading="lazy" alt="Always-on at 10:08: the hour over the minutes, the cat's eyes between them"><figcaption><b>Always-on</b>The eyes as the colon</figcaption></figure></li>
@@ -427,7 +429,8 @@ footer a:hover { color: var(--rain); }
 // the slit pupil, the paw print, the nose) at the places in source/utils/Layout.mc, as fractions of
 // the face's side. Each step moves the newest paw print one slot clockwise round the rim, and the
 // prints behind it fade until the oldest, sixty steps back, is gone. The right eye half closes as a
-// lap begins, and both half close now and then, as a sleepy cat's do. The time is the visitor's.
+// lap begins, and both half close now and then, as a sleepy cat's do. The time and the date above
+// the eyes are the visitor's.
 (() => {
   const canvas = document.getElementById("rain");
   const ctx = canvas.getContext("2d");
@@ -445,7 +448,10 @@ footer a:hover { color: var(--rain); }
   const EYE_X = 0.21875, EYE_Y = 0.46635, NOSE_Y = 0.58654, TIME_Y = 0.72115;
   const PRINT = 0.03846, UNIT = 0.0024038, EYE_SIZE = 1.05, EYE_TILT = -3, WIDE = 1.15;
   const TICK_LENGTH = 0.02163, TICK_WIDTH = 0.00841, TICK_TOP_LENGTH = 0.02885, TICK_TOP_WIDTH = 0.01322;
-  const TIME_SIZE = 42 / 416;
+  const TIME_SIZE = 42 / 416, DATE_Y = 0.28365, DATE_SIZE = 22 / 416;
+  // The date as Clock.date writes it, in English: Sat 19 Dec.
+  const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const IRIS = ["#EEF7A6", "#A9CF3E", "#4E7A12"];               // Green
   const TRAIL = "233, 220, 203", TICK_COLOUR = "#B8AEA0", NOSE_COLOUR = "#4A3A36";
   const twelve = ["h11", "h12"].includes(new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hourCycle);
@@ -553,6 +559,12 @@ footer a:hover { color: var(--rain); }
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillStyle = IRIS[1];
     ctx.fillText(hr + ":" + String(now.getMinutes()).padStart(2, "0"), tx, ty);
+    // The date, Fredoka Regular, its capitals centred on its point, as the watch's font has them.
+    const [dx, dy] = at(0.5, DATE_Y);
+    ctx.font = `400 ${Math.round(side * DATE_SIZE)}px ${TIME_FONT}`;
+    ctx.textBaseline = "alphabetic";
+    const cap = ctx.measureText("H").actualBoundingBoxAscent || side * DATE_SIZE * 0.7;
+    ctx.fillText(`${WEEKDAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`, dx, dy + cap / 2);
   }
 
   function step() {
@@ -612,7 +624,9 @@ footer a:hover { color: var(--rain); }
     // rain stays as it is until asked.
     reduce.addEventListener("change", e => { if (e.matches) { userPaused = true; sync(); } });
   }
-  (document.fonts && document.fonts.load ? document.fonts.load(`300 40px ${TIME_FONT}`, "0123456789:") : Promise.resolve())
+  (document.fonts && document.fonts.load
+    ? Promise.all([document.fonts.load(`300 40px ${TIME_FONT}`, "0123456789:"), document.fonts.load(`400 22px ${TIME_FONT}`, "Sat 19 Dec")])
+    : Promise.resolve())
     .catch(() => {}).then(boot);
 })();
 

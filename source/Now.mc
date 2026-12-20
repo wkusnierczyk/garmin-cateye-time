@@ -1,13 +1,14 @@
 using Toybox.System;
 using Toybox.Time;
+using Toybox.Time.Gregorian;
 
 import Toybox.Lang;
 
 
-// What the face reads from the watch to decide what to draw: the clock, the count of seconds the
-// casual blink keeps time by, and whether the display is in always-on. Every such read goes
-// through here, so that the capture build can stand a fixed moment in for them (#17), as Climber
-// Time's does (wkusnierczyk/garmin-climber-time#7).
+// What the face reads from the watch to decide what to draw: the clock, the date, the count of
+// seconds the casual blink keeps time by, and whether the display is in always-on. Every such read
+// goes through here, so that the capture build can stand a fixed moment in for them (#17), as
+// Climber Time's does (wkusnierczyk/garmin-climber-time#7).
 //
 // A store image needs a given second, so that the same build draws the same frame every time
 // (the trail is worked out from the clock's second), and a frame with the eyes open: the
@@ -22,6 +23,14 @@ module Now {
     (:live)
     function clockTime() as System.ClockTime {
         return System.getClockTime();
+    }
+
+    // Today, in the watch's own time: the weekday (1, Sunday, to 7), the day of the month and the
+    // month (1 to 12), as Clock.date takes them.
+    (:live)
+    function today() as [Number, Number, Number] {
+        var info = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        return [info.day_of_week as Number, info.day as Number, info.month as Number];
     }
 
     // Seconds since the epoch: what the casual blink counts in (CasualBlink.blinks).

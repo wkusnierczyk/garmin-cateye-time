@@ -91,5 +91,8 @@
     <setting propertyKey="@Properties.nose" title="@Strings.SettingNose">
         <settingConfig type="boolean"/>
     </setting>
+    <setting propertyKey="@Properties.date" title="@Strings.SettingDate">
+        <settingConfig type="boolean"/>
+    </setting>
 
 </settings>

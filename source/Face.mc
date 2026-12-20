@@ -36,6 +36,14 @@ class Face extends WatchUi.WatchFace {
     // The watch's 12 or 24 hours, read once a minute (§4).
     private var _is24 as Boolean = true;
     private var _is24ReadAt as Number = -1;
+    // The date's text, written once a minute (§4.5), and the minute it was written in, counted from
+    // the epoch as Now.seconds counts seconds.
+    private var _date as String = "";
+    private var _dateReadAt as Number = -1;
+    // The date the tests give in place of today's (setToday), or null.
+    private var _today as [Number, Number, Number]? = null;
+    // The date the last update drew, null if it drew none; for the tests.
+    private var _drawnDate as String? = null;
     // Whether the screen needs protecting from burn-in, AMOLED's does and MIP's does not: whether
     // low power draws the always-on scene or the awake face. Read once, as the screen never changes.
     private var _burnIn as Boolean;
@@ -61,6 +69,7 @@ class Face extends WatchUi.WatchFace {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
         _lids = null;
+        _drawnDate = null;
         // Updates come while the display is off too, and what they draw is shown
         // (wkusnierczyk/garmin-matrix-time#212): the watch's sleep mode is to stay dark.
         if (mode == System.DISPLAY_MODE_OFF) {
@@ -102,6 +111,20 @@ class Face extends WatchUi.WatchFace {
     (:debug)
     function lastLids() as [Blink.Lid, Blink.Lid]? {
         return _lids;
+    }
+
+    // The date the last update drew, null if it drew none, for the tests (left out of a release
+    // build).
+    (:debug)
+    function lastDate() as String? {
+        return _drawnDate;
+    }
+
+    // For the tests: a date in place of today's (Now.today), as it takes them; null for today's
+    // again (left out of a release build).
+    (:debug)
+    function setToday(today as [Number, Number, Number]?) as Void {
+        _today = today;
     }
 
     // For the tests, which run on one screen: whether it needs protecting from burn-in (left out of
@@ -153,6 +176,31 @@ class Face extends WatchUi.WatchFace {
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
+    // The date, above the eyes, in the time's colour (§4.5), in the second `now` (Now.seconds).
+    // Written once a minute: Gregorian.info makes an object, and the date changes only at midnight,
+    // which starts a minute. The minute is counted from the epoch, not read off the clock, so that
+    // the same time of day a day later is a minute of its own too. MIP's low power, drawn once a
+    // minute, writes it at every update.
+    private function drawDate(dc as Graphics.Dc, scene as Scene, now as Number) as Void {
+        var font = scene.dateFont;
+        if (font == null) {
+            return;
+        }
+        var minute = now / 60;
+        if (minute != _dateReadAt) {
+            var today = _today;
+            if (today == null) {
+                today = Now.today();
+            }
+            _date = Clock.date(today[0], today[1], today[2]);
+            _dateReadAt = minute;
+        }
+        dc.setColor(scene.settings.timeColour, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(scene.date[0], scene.date[1], font, _date,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        _drawnDate = _date;
+    }
+
     // The awake face; resting, in low power on a screen with no always-on scene, with the eyes open
     // and no casual blink counted: the next one is drawn anew on waking (CasualBlink.blinks). The
     // first awake update after a wrist raise draws the wake blink, unless the casual blink is off.
@@ -176,6 +224,7 @@ class Face extends WatchUi.WatchFace {
             scene.nose.draw(dc, 0, "A");
         }
         drawTime(dc, scene, clock);
+        drawDate(dc, scene, now);
         // At the rim, under the trail (§3.1).
         if (settings.ticks) {
             dc.setColor(TICK_COLOUR, Graphics.COLOR_TRANSPARENT);
