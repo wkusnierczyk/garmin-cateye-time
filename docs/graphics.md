@@ -24,7 +24,7 @@ smooth edge with what is behind it:
 |:--|:--|
 | `Prints` | a seconds print for each of the 60 slots, already turned, from `0` on; none on a face narrower than 280 px (218, 240, 260), which has no paws: there the id names the `Nose` font, never loaded as prints, and `screen/screen.xml` sets `SecondsPaws` false ([`devices.md`](devices.md#mip-screens)) |
 | `Digits` | the time: `0` to `9` and `:`, in Fredoka Light ([*The time*](#the-time)) |
-| `Date` | the date: the letters of the English weekdays' and months' abbreviations, `0` to `9` and the space, in Fredoka Regular, the line cut about the capitals' middle ([*The time*](#the-time)) |
+| `Date` | the date: the letters of the English weekdays' and months' abbreviations, `0` to `9` and the space, in Fredoka Medium, the line cut about the capitals' middle ([*The time*](#the-time)) |
 | `Ticks` | an hour tick, a short radial line, for each hour, already turned, from `A` at 12 o'clock on; the one at 12 is longer and wider |
 | `Nose` | the nose (`A`) |
 | `AlwaysOnDigits` | the always-on time: `0` to `9` in Fredoka Medium, each centred in a cell as wide as the widest, the line as high as their ink ([*The time*](#the-time)) |
@@ -59,16 +59,16 @@ typeface's ascent and descent. The tool checks the typeface's SHA-256 before it 
 matches the `ttf2bmp` font of the mock-up the owner picked from (issue #38) to within a level or two of
 grey on average, with the same ink boxes; the advances agree but for the `5`, a pixel narrower.
 
-The date, `Sat 19 Dec`, is Fredoka Regular (weight 400), the bitmap font `Date`, at 22 points on the
-416 px face and in proportion elsewhere (12, 13, 14 and 15 on the MIP screens' 218, 240, 260 and 280 px,
-19 at 360, 21 at 390, 24 at 454, 25 at 466, 16 and 23 on the rectangles' 308 and 430 px faces;
-design/DESIGN.md §4.5). It holds only what the date is written with: the 27 letters, capital and small, of the weekdays'
+The date, `Sat 19 Dec`, is Fredoka Medium (weight 500, as always-on's digits), the bitmap font `Date`,
+at 30 points on the 416 px face, its capitals 21 px tall, and in proportion elsewhere (16, 17, 19 and 20
+on the MIP screens' 218, 240, 260 and 280 px, 26 at 360, 28 at 390, 33 at 454, 34 at 466, 22 and 31 on
+the rectangles' 308 and 430 px faces; design/DESIGN.md §4.5). It holds only what the date is written with: the 27 letters, capital and small, of the weekdays'
 and months' English abbreviations (`DATE_WORDS`, which `source/utils/Clock.mc` repeats), the digits and
 the space. Its line is cut about the capitals' middle, as high as the ascent above and the descent
 below it need, so that the face, drawing it centred (`TEXT_JUSTIFY_VCENTER`), centres the capitals on
 the date's point, whatever the descenders of `May`, `Aug` and `Sep`. `make check-date`
 (`tools/check-date.py`) lays out every date the face can write in it, on every resolution, and fails
-if their ink would come within 8 % of the face's side of the eyes, the seconds prints or the hour
+if their ink would come within 7 % of the face's side of the eyes, the seconds prints or the hour
 ticks; it fails too if a character of a date is not in the font, which the watch would leave out.
 
 ## The launcher icon

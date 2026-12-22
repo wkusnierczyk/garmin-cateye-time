@@ -14,9 +14,9 @@ where the watch may put a glyph, is then measured against
   - the hour ticks;
 
 and each must be at least MIN_GAP of the face's side away, centre to centre of the nearest pixels:
-33 px on the 416 px face, where the owner's pick has 47 px to the eyes and 53 to the trail (issue
-#24). Every character of every date must be in the font, too: the watch draws nothing for one it
-lacks. Pure Python, no Pillow: the fonts are read as tools/check-always-on.py reads them.
+29 px on the 416 px face, where the owner's pick has 34 px to the eyes and 30 to the trail on the box
+(issue #68; the first, smaller date had 8 %, issue #24). Every character of every date must be in the
+font, too: the watch draws nothing for one it lacks. Pure Python, no Pillow: the fonts are read as tools/check-always-on.py reads them.
 
 Usage:
   tools/check-date.py
@@ -32,7 +32,7 @@ LAYOUT = os.path.join(ROOT, 'source', 'utils', 'Layout.mc')
 CLOCK = os.path.join(ROOT, 'source', 'utils', 'Clock.mc')
 SCREEN = re.compile(r'^resources-(round|rectangle)-(\d+)x(\d+)$')
 # The least gap between the date and anything else, of the face's side.
-MIN_GAP = 0.08
+MIN_GAP = 0.07
 # Pixels the box of the dates' ink is widened by, for a glyph the watch puts a pixel off.
 SLACK = 1
 SLOTS = 60

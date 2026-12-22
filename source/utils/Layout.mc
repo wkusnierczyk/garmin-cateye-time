@@ -25,8 +25,8 @@ module Layout {
     // How far down the time's middle is, below the nose; it is centred across the face (§4).
     const TIME_Y = 0.72115;
     // How far down the date's middle is, above the eyes (the forehead); it is centred across the
-    // face, like the time (§4.5).
-    const DATE_Y = 0.28365;
+    // face, like the time (§4.5): 112 px at 416, moved up from 118 for the larger date (issue #68).
+    const DATE_Y = 0.26923;
 
     // On a rectangular screen, the face's side as a fraction of the largest circle's that fits,
     // so that the ticks at the rim clear the screen's sides (§2; the owner's pick, 18 December

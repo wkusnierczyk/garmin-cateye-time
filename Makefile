@@ -474,7 +474,7 @@ check-always-on:
 	@python3 tools/check-always-on.py
 
 # Every date the face can write, laid out from the Date font make artwork draws, on every resolution:
-# its ink at least 8 % of the face's side clear of the eyes, the seconds prints and the hour ticks
+# its ink at least 7 % of the face's side clear of the eyes, the seconds prints and the hour ticks
 # (design/DESIGN.md §4.5). Pure Python, no SDK and no Pillow.
 ## Check that the widest date clears the eyes, the trail and the ticks on every resolution
 check-date:

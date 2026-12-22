@@ -15,7 +15,7 @@ For each resolution, resources-<shape>-<W>x<H>/ (Connect IQ's device family) get
   screen/screen.xml   only on a face narrower than PAWS_SIDE: SecondsPaws false, which turns the
                       paws off on that screen (§2, §11), over resources/screen/screen.xml's true
   fonts/Digits        the time's digits and colon, Fredoka Light, 42 points at 416 px (§4)
-  fonts/Date          the date's characters (§4.5), Fredoka Regular, 22 points at 416 px: only those
+  fonts/Date          the date's characters (§4.5), Fredoka Medium, 30 points at 416 px: only those
                       of the English weekdays' and months' abbreviations, the digits and the space,
                       the line cut so that its middle is the capitals' (TEXT_JUSTIFY_VCENTER
                       centres them)
@@ -162,10 +162,11 @@ TIME_GLYPHS = '0123456789:'
 
 # ------------------------------------------------------------------ the date (§4.5)
 # Above the eyes, in English whatever the watch's language: Sat 19 Dec (owner, 19 December 2026,
-# issue #24). source/utils/Clock.mc writes it from the same abbreviations, which DATE_WORDS must
+# issue #24), in Fredoka Medium at 30 points, larger than the first build's Regular at 22 (owner's
+# pick D, 20 December 2026, issue #68). source/utils/Clock.mc writes it from the same abbreviations, which DATE_WORDS must
 # repeat: the font has only their characters, and the watch draws nothing for one it lacks.
-DATE_POINTS = 22              # at TIME_REFERENCE, in proportion elsewhere
-DATE_WEIGHT = 400             # Fredoka Regular
+DATE_POINTS = 30              # at TIME_REFERENCE, in proportion elsewhere
+DATE_WEIGHT = 500             # Fredoka Medium
 DATE_WORDS = ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun',
               'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
 DATE_GLYPHS = ''.join(sorted(set(''.join(DATE_WORDS) + '0123456789 ')))
