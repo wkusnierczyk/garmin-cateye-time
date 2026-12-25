@@ -37,7 +37,8 @@ LIMIT = 0.10
 # Eyes (Eyes.Openness) from A, and the pair's pupils for each value of Pupils (Eyes.Pupil) from E.
 OPENNESS = ('Sleepy', 'Relaxed', 'Alert', 'Wide')
 PUPILS = ('Slit', 'Narrow', 'Medium', 'Wide')
-# The veil as source/AlwaysOnScene.mc draws it (VEIL): its one glyph twice, side by side.
+# The veil as source/AlwaysOnScene.mc draws it (VEIL): its one glyph twice, side by side. main
+# refuses to run if the source's VEIL says otherwise.
 VEIL = 'AA'
 SCREEN = re.compile(r'^resources-(round|rectangle)-(\d+)x(\d+)$')
 
@@ -181,12 +182,19 @@ def check(directory, shape, width, height):
     # The veil's black pixels, as it stands in an even and an odd minute.
     black = [screen.text(veil, start(veil_x, veil_y, m), veil_y, VEIL, lambda v: v == 255) for m in (0, 1)]
     under = screen.box(veil_x + 1, veil_y, veil.width(VEIL) - 1, veil.height)
+    # The two phases between them black out every pixel under the veil, so that no pixel there is
+    # lit two minutes running whatever is drawn: also when the hours, the openness or the pupil
+    # change during sleep, which the days below do not walk through, and at the seam between the
+    # veil's two pieces.
+    problems = []
+    clear = ~black[0] & ~black[1] & under
+    if clear:
+        problems.append(f"{count(clear)} pixels under the veil are clear in both minutes")
 
     # The time through a day, as AlwaysOnScene.draw draws it: the hour from time_x, the colon and
     # the minutes after one digit's cell or two (colonX). What each minute lights of it, and the
     # veil's phase then. No pixel of it is lit two minutes running, and a pair of eyes, apart from
     # it, cannot change that.
-    problems = []
     hours, rows, after = {}, [], {}
     for wide in (1, 2):
         x = time_x + wide * cell
@@ -248,6 +256,10 @@ def check(directory, shape, width, height):
 def main(arguments):
     if arguments:
         sys.exit(__doc__)
+    with open(os.path.join(ROOT, 'source', 'AlwaysOnScene.mc')) as source:
+        drawn = re.search(r'static const VEIL = "([^"]*)";', source.read())
+    if not drawn or drawn.group(1) != VEIL:
+        sys.exit(f"source/AlwaysOnScene.mc draws the veil as {drawn and drawn.group(1)!r}, this check as {VEIL!r}")
     screens = sorted((d, *SCREEN.match(d).groups()) for d in os.listdir(ROOT) if SCREEN.match(d))
     if not screens:
         sys.exit("no resources-<shape>-<W>x<H>/ directories found")

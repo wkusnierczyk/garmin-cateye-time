@@ -95,7 +95,7 @@ With *eyes*, the time and the date take the colour of the eyes, whichever you ch
 blue. The always-on time follows *Time colour*, *Eye colour*, *Eyes* and *Pupils* too.
 
 *Time* off takes the time from under the nose, awake, and on a MIP screen between glances too, which
-show the awake face. On an AMOLED screen the always-on time stays, as it is the whole always-on face.
+show the awake face. On an AMOLED screen the always-on eyes and time stay.
 *Time colour* still colours the date.
 
 With *Seconds paws* off, the trail's settings (*Trail length*, *Trail colour*, *Newest print*) leave
@@ -141,8 +141,8 @@ on an epix Pro (Gen 2) 47 mm. The list, and why other screens are left out, is i
 
 ## Performance
 
-On an epix Pro (Gen 2) 47 mm, an update takes 8 ms at the median awake and 3 ms in always-on, and the
-face does no background work. The battery is not measured yet. The figures:
+On an epix Pro (Gen 2) 47 mm, an update takes 8 ms at the median awake and 3 ms in always-on (measured on
+0.1.0's stacked always-on layout, which drew more), and the face does no background work. The battery is not measured yet. The figures:
 [`docs/performance.md`](docs/performance.md).
 
 ## Build, test, deploy
