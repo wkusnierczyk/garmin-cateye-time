@@ -52,7 +52,7 @@ shows. Outside a git checkout, name the commit: `APP_COMMIT=<seven hex digits>`.
 | `store/lite/` | the store texts, `description.txt` and `whats-new-<version>.txt`, and in `graphics/` the store and README images |
 | `capture/`, `graphics.jungle` | the capture build of `make graphics`, which freezes the clock; never shipped |
 | `monkey.jungle` | the build settings every build shares; `lite.jungle`, `premium.jungle` and `dev.jungle` add each build's |
-| `manifest.xml`, `manifest-premium.xml`, `manifest-dev.xml` | the manifests, one per build, each with its own application id; the development build shows Lite's version, read from `manifest.xml` (issue #76) |
+| `manifest.xml`, `manifest-premium.xml`, `manifest-dev.xml` | the manifests, one per build, each with its own application id; the development build shows Lite's version, read from `manifest.xml`, and `manifest-dev.xml`'s own version is not read (issue #76) |
 | `design/` | the design and its mockups |
 | `tools/` | the scripts behind the `Makefile` |
 

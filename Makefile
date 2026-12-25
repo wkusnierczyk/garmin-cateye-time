@@ -45,8 +45,9 @@ endif
 override LOGGED :=
 # The manifest an edition's version is read from (APP_VERSION): its own, but Lite's for the
 # development build, which is built from the same source as Lite and so shows the version it was
-# built from; manifest-dev.xml's own version is not read (issue #76).
-VERSION_MANIFEST = $(MANIFEST)
+# built from; manifest-dev.xml's own version is not read (issue #76). Override, like APP_VERSION,
+# so that the command line cannot stamp another edition's version.
+override VERSION_MANIFEST = $(MANIFEST)
 ifeq ($(EDITION),lite)
   MANIFEST := manifest.xml
   APP := CateyeTime
@@ -55,7 +56,7 @@ else ifeq ($(EDITION),premium)
   APP := CateyeTimePremium
 else ifeq ($(EDITION),dev)
   MANIFEST := manifest-dev.xml
-  VERSION_MANIFEST := manifest.xml
+  override VERSION_MANIFEST := manifest.xml
   APP := CateyeTimeDev
   # The development build keeps a device log (DEVICE_LOG, below); the store editions none.
   override LOGGED := 1
@@ -147,8 +148,8 @@ EXPORT = $(EXPORT_DIR)/$(APP)-$(APP_VERSION).iq
 # edition first writes both into a string resource, STAMP, which the edition's jungle puts last
 # on its resource path, so that its AppVersion and AppCommit replace the Unknown fallbacks
 # committed in resources/strings. The version is APP_VERSION, read from VERSION_MANIFEST (the
-# edition's own manifest; Lite's for the development and trial builds) as export reads it, so the manifest stays the one record of it; a manifest with none fails the
-# build. Each edition has its own directory, <edition>/resources-stamp, which no other edition's
+# edition's own manifest; Lite's for the development and trial builds) as export reads it, so the
+# manifest stays the one record of it; a manifest with none fails the build. Each edition has its own directory, <edition>/resources-stamp, which no other edition's
 # jungle names; all three are gitignored, and make clean removes them. As Heartrate Time's
 # (wkusnierczyk/garmin-heartrate-time#66) and Matrix Time's (wkusnierczyk/garmin-matrix-time#181).
 #
