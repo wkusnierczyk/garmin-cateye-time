@@ -1,0 +1,4 @@
+- Now on 72 watches, MIP screens included: in low power the whole face stays on.
+- The date above the eyes, with a setting to turn it off.
+- The eyes blink as you raise your wrist.
+- A setting to turn the time off and show just the eyes.
