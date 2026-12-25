@@ -27,19 +27,19 @@ class ClockTest {
         return true;
     }
 
-    // Always-on's hour, two digits on 24 hours and on 12 (§10).
+    // The hour as the watch shows it, which always-on draws (§10): as it is on 24 hours; on 12,
+    // 1 to 12, midnight and noon 12.
     (:test)
-    static function theStackedHourIsTwoDigits(logger as Test.Logger) as Boolean {
-        Test.assertEqual(Clock.stackedHour(0, true), "00");
-        Test.assertEqual(Clock.stackedHour(9, true), "09");
-        Test.assertEqual(Clock.stackedHour(12, true), "12");
-        Test.assertEqual(Clock.stackedHour(23, true), "23");
-        Test.assertEqual(Clock.stackedHour(0, false), "12");
-        Test.assertEqual(Clock.stackedHour(1, false), "01");
-        Test.assertEqual(Clock.stackedHour(9, false), "09");
-        Test.assertEqual(Clock.stackedHour(12, false), "12");
-        Test.assertEqual(Clock.stackedHour(13, false), "01");
-        Test.assertEqual(Clock.stackedHour(23, false), "11");
+    static function theShownHourFollowsTheWatch(logger as Test.Logger) as Boolean {
+        Test.assertEqual(Clock.shownHour(0, true), 0);
+        Test.assertEqual(Clock.shownHour(9, true), 9);
+        Test.assertEqual(Clock.shownHour(12, true), 12);
+        Test.assertEqual(Clock.shownHour(23, true), 23);
+        Test.assertEqual(Clock.shownHour(0, false), 12);
+        Test.assertEqual(Clock.shownHour(1, false), 1);
+        Test.assertEqual(Clock.shownHour(12, false), 12);
+        Test.assertEqual(Clock.shownHour(13, false), 1);
+        Test.assertEqual(Clock.shownHour(23, false), 11);
         return true;
     }
 

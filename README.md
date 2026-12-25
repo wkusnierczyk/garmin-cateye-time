@@ -58,14 +58,14 @@ begins, and both half close for a second now and then, as a sleepy cat's do, and
 your wrist to look. With *Casual blink* off they do neither, and only the minute's and the hour's
 blinks remain.
 
-<img src="store/lite/graphics/CateyeTime4.png" align="right" width="200" alt="Cateye Time in always-on at 10:08: the hour over the minutes, the cat's eyes between them">
+<img src="store/lite/graphics/CateyeTime4.png" align="right" width="200" alt="Cateye Time in always-on at 10:08: the cat's two eyes on the left, the time beside them">
 
-With the watch's always-on display set, the time stays on the screen between glances, large and
-stacked: the hour over the minutes, always two digits (`09`, and `01` to `12` on 12 hours), and between
-them, in place of a colon, the cat's two eyes in their colour, as open and with the pupils you choose
-for them awake. The digits follow *Time colour* too: the colour of the eyes, or a light grey. A
-fine mesh over it all moves every minute, so that no pixel stays lit for more than a minute and the
-screen is not marked; under 10 % of the screen is lit at any time. That is on an AMOLED screen; a MIP
+With the watch's always-on display set, the cat's two eyes stay on the screen between glances, in
+their colour, as open and with the pupils you choose for them awake, and the time beside them, as the
+awake face writes it (`9:41`, on 12 or 24 hours as the watch is set). The digits follow *Time colour*
+too: the colour of the eyes, or a light grey. A fine mesh over it all moves every minute, so that no
+pixel stays lit for more than a minute and the screen is not marked; under 4 % of the screen is lit at
+any time. That is on an AMOLED screen; a MIP
 screen, which cannot be marked, keeps the whole face between glances, updated once a minute, with the
 eyes open.
 
@@ -95,7 +95,7 @@ With *eyes*, the time and the date take the colour of the eyes, whichever you ch
 blue. The always-on time follows *Time colour*, *Eye colour*, *Eyes* and *Pupils* too.
 
 *Time* off takes the time from under the nose, awake, and on a MIP screen between glances too, which
-show the awake face. On an AMOLED screen the always-on time stays, as it is the whole always-on face.
+show the awake face. On an AMOLED screen the always-on eyes and time stay.
 *Time colour* still colours the date.
 
 With *Seconds paws* off, the trail's settings (*Trail length*, *Trail colour*, *Newest print*) leave
@@ -141,8 +141,8 @@ on an epix Pro (Gen 2) 47 mm. The list, and why other screens are left out, is i
 
 ## Performance
 
-On an epix Pro (Gen 2) 47 mm, an update takes 8 ms at the median awake and 3 ms in always-on, and the
-face does no background work. The battery is not measured yet. The figures:
+On an epix Pro (Gen 2) 47 mm, an update takes 8 ms at the median awake and 3 ms in always-on (measured on
+0.1.0's stacked always-on layout, which drew more), and the face does no background work. The battery is not measured yet. The figures:
 [`docs/performance.md`](docs/performance.md).
 
 ## Build, test, deploy

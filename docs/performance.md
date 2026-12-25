@@ -9,7 +9,9 @@ the largest is exact, the mean truncated to whole milliseconds.
 
 ## The current build
 
-`94d1b1f`, with the time stacked in always-on: 3.0 hours from 19 December 2026, 11:36.
+`94d1b1f`, with the time stacked in always-on: 3.0 hours from 19 December 2026, 11:36. The always-on
+screen has since become the eyes and the time on one row (issue #69), which draws less; it has not
+been measured on the watch yet.
 
 | Update | Count | An hour | Median | 95th pct. | Largest | Mean |
 |:--|--:|--:|--:|--:|--:|--:|
