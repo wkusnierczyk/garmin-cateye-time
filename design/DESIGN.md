@@ -1,8 +1,8 @@
 # Cateye Time. Design
 
-Status: The first build, variant F, is under way towards 0.1.0  
+Status: 0.1.0 released 19 December 2026; 0.2.0 (MIP, the date, the wake blink, the *Time* setting) being released  
 Version: 0.3  
-Date: 2026-12-18  
+Date: 2026-12-25  
 Owner: Wacek  
 Platform: Garmin Connect IQ watch face, Monkey C  
 Repository: https://github.com/wkusnierczyk/garmin-cateye-time

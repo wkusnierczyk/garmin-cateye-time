@@ -41,8 +41,8 @@ Product page: [wkusnierczyk.github.io/garmin-cateye-time](https://wkusnierczyk.g
 <img src="store/lite/graphics/CateyeTime1.png" align="right" width="200" alt="Cateye Time at 10:08, as it comes: green eyes, wide open, the date above them, and a cream trail of paw prints round the rim">
 
 * The **time** is under the nose, hours and minutes, `H:MM`: on 24 hours or 12, as the watch is set.
-  It is in the colour of the eyes unless you choose light grey. With *Time* off there is none: just
-  the eyes, and the date above them.
+  It is in the colour of the eyes unless you choose light grey. With *Time* off there is none; the
+  eyes, the date and the rest stay.
 * The **date** is above the eyes, `Sat 19 Dec`: the weekday, the day and the month, in English whatever
   the watch's language, in the time's colour. With *Date* off there is none. Always-on has none either.
 * The **seconds** are the trail: the newest print is the brightest, and the prints behind it fade until
@@ -116,7 +116,7 @@ The store and README images are generated: [`docs/graphics.md`](docs/graphics.md
 
 ## Status
 
-0.1.0 is the first release, of Lite alone ([Editions](#editions)), in the Connect IQ store as
+0.2.0 is the latest release, of Lite alone ([Editions](#editions)), in the Connect IQ store as
 [Cateye Time](https://apps.garmin.com/apps/eb0e8421-f5c3-4ca6-82d7-1973d870cd5e).
 What changes between releases is in [`CHANGELOG.md`](CHANGELOG.md).
 
