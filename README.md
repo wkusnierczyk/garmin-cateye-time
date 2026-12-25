@@ -105,11 +105,12 @@ yellow, Thursday green, Friday blue, Saturday violet, Sunday pink.
 bands; *Intensity* does nothing there and is not in the watch's menu.
 
 **Location.** The face asks for the *Positioning* permission. A watch face cannot ask for it while
-it runs: the Connect IQ store lists it when you install the face, and installing accepts it. *Adaptive*
-uses the watch's last known position (or, with none, the weather's location) to work out the day's
-sunrise and sunset on the watch; it never starts the GPS, and the position goes nowhere. Until the
-watch has a position, *Adaptive* takes sunrise at 06:00 and sunset at 18:00, and works as well
-otherwise. No other setting uses it.
+it runs: the Connect IQ store lists it when you install the face, and installing accepts it; updating
+from a version without it (0.2.0 or older) asks you to accept it too. *Adaptive* uses the watch's last
+known position (from its GPS, else the current activity's, else the weather's location) to work out
+the day's sunrise and sunset on the watch; it never starts the GPS, and the position goes nowhere.
+Until the watch has a position, *Adaptive* takes sunrise at 06:00 and sunset at 18:00, and looks
+again every five minutes; with one, every hour. No other setting uses it.
 
 With *eyes*, the time and the date take the colour of the eyes: amber, green or blue as chosen,
 yellow for the rainbows, *Split*'s amber, and *Adaptive*'s and *Changing*'s colour of the moment. The

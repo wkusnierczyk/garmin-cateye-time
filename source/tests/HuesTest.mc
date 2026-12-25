@@ -205,8 +205,7 @@ class HuesTest {
                 // The mirror of the right eye's is the left eye's, its size kept.
                 var left = Eyes.mirrored(Toybox.WatchUi.loadResource(Eyes.irisesOf(colour, Eyes.MEDIUM)[0])
                     as Graphics.BitmapReference);
-                var buffer = (left as Graphics.BufferedBitmapReference).get() as Graphics.BufferedBitmap;
-                Test.assertEqual(buffer.getWidth(), width);
+                Test.assertEqual(left.getWidth(), width);
             }
         }
         return true;
@@ -240,13 +239,37 @@ class HuesTest {
             face.draw(dc, null, clock, 1001 * 60);
             Test.assertEqual(settings.colour.hue, Hues.RED);
             Test.assertEqual(settings.timeColour, settings.colour.colourOf(Hues.RED));
+            // The eyes draw the new hue's irises, not the old ones.
+            Test.assertMessage(irisesAre(face, Hues.RED), "red irises after the change");
             clock.hour = 23;
             face.draw(dc, null, clock, 1002 * 60);
             Test.assertEqual(settings.colour.hue, Hues.VIOLET);
+            Test.assertMessage(irisesAre(face, Hues.VIOLET), "violet irises after the change");
+            // In always-on the hue follows for the time and always-on's eyes, but the awake irises,
+            // hidden, load again only at the next awake update.
+            face.setBurnIn(true);
+            face.onEnterSleep();
+            clock.hour = 5;
+            face.draw(dc, null, clock, 1003 * 60);
+            Test.assertEqual(settings.colour.hue, Hues.RED);
+            Test.assertMessage(irisesAre(face, Hues.VIOLET), "no reload while always-on shows");
+            face.onExitSleep();
+            face.draw(dc, null, clock, 1003 * 60 + 1);
+            Test.assertMessage(irisesAre(face, Hues.RED), "red irises on waking");
         } finally {
             Properties.setValue("irisColour", before as Number);
         }
         return true;
+    }
+
+    // Whether the face's eyes have the irises of a hue loaded, at its settings' intensity.
+    private static function irisesAre(face as Face, hue as Hues.Hue) as Boolean {
+        var settings = (face.lastScene() as Scene).settings;
+        var colour = new EyeColour(settings.iris, settings.saturated, settings.colour.flat);
+        colour.hue = hue;
+        var want = Eyes.irisesOf(colour, settings.pupil);
+        var got = (face.lastScene() as Scene).eyes.loadedIrises();
+        return got != null && got[0] == want[0] && got[1] == want[1];
     }
 
     // Changing's hue is the day's: Friday 18 December 2026 blue, Sunday pink.

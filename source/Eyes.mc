@@ -47,8 +47,9 @@ class Eyes {
     private var _pupils as Graphics.FontType;
     private var _pupil as Pupil;
     private var _colour as EyeColour;
-    // The hue the irises loaded are of (EyeColour.hue), for follow.
+    // The hue the irises loaded are of (EyeColour.hue), for follow, and their bitmaps' ids.
     private var _hue as Hues.Hue;
+    private var _loaded as [ResourceId, ResourceId] or Null = null;
 
     function initialize(colour as EyeColour, openness as Openness, pupil as Pupil) {
         var lids = [Rez.Fonts.LidsSleepy, Rez.Fonts.LidsRelaxed, Rez.Fonts.LidsAlert, Rez.Fonts.LidsWide];
@@ -70,8 +71,16 @@ class Eyes {
         }
     }
 
+    // The ids of the irises loaded, left then right (irisesOf), for the tests (left out of a release
+    // build).
+    (:debug)
+    function loadedIrises() as [ResourceId, ResourceId] or Null {
+        return _loaded;
+    }
+
     private function load() as Void {
         var ids = irisesOf(_colour, _pupil);
+        _loaded = ids;
         var right = WatchUi.loadResource(ids[1]) as WatchUi.BitmapResource or Graphics.BitmapReference;
         var left = mirrored(ids[0] == ids[1] ? right
             : WatchUi.loadResource(ids[0]) as WatchUi.BitmapResource or Graphics.BitmapReference);
@@ -86,14 +95,18 @@ class Eyes {
     // MIP), which the right eye's colours are rounded to on the screen anyway: the two eyes are the
     // same on the watch. (The simulator's window, of 24 bits, shows the left eye's rounding, up to two
     // levels of 8 in a channel. A copy made from the bitmap itself, :bitmapResource, drew the eyes
-    // wrong in the simulator.)
+    // wrong in the simulator.) The bitmap itself is kept, not its reference: the graphics pool may
+    // purge a buffered bitmap it holds by reference alone, and never restores one (the SDK's Core
+    // Topics, Graphics, "Buffered Bitmaps and the Graphics Pool"); an object got from the reference is
+    // locked in the pool while it is held.
     static function mirrored(
         right as WatchUi.BitmapResource or Graphics.BitmapReference
-    ) as Graphics.BufferedBitmapReference or Graphics.BufferedBitmap {
+    ) as Graphics.BufferedBitmap {
         var width = right.getWidth();
         var height = right.getHeight();
-        var made = Graphics.createBufferedBitmap({ :width => width, :height => height });
-        var dc = (made.get() as Graphics.BufferedBitmap).getDc();
+        var made = Graphics.createBufferedBitmap({ :width => width, :height => height }).get()
+            as Graphics.BufferedBitmap;
+        var dc = made.getDc();
         for (var x = 0; x < width; x++) {
             // The right eye's column x goes to the left eye's width - 1 - x.
             dc.setClip(width - 1 - x, 0, 1, height);

@@ -98,8 +98,10 @@ class Face extends WatchUi.WatchFace {
             follow(settings, clock, now);
             scene = new Scene(settings, dc);
             _scene = scene;
-        } else if (follow(scene.settings, clock, now)) {
-            scene.eyes.follow();
+        } else {
+            // The awake irises load again at the next awake update (drawWoken), not while always-on
+            // shows: always-on draws no iris.
+            follow(scene.settings, clock, now);
         }
         var lowPower = Now.alwaysOn(_asleep, mode);
         if (lowPower && _burnIn) {
@@ -111,7 +113,8 @@ class Face extends WatchUi.WatchFace {
 
     // Adaptive's or Changing's hue (§5.5), worked out once a minute, in the second `now`: by the time
     // of day and the day's sunrise and sunset (Daylight), or by the day of the week. Whether it
-    // changed, so that the eyes load their irises again; always-on reads it at its update.
+    // changed. The awake eyes load their irises again at their next draw (Eyes.follow); always-on
+    // reads it at its update.
     private function follow(settings as Settings, clock as System.ClockTime, now as Number) as Boolean {
         if (!settings.colour.follows()) {
             return false;
@@ -264,6 +267,9 @@ class Face extends WatchUi.WatchFace {
     private function drawWoken(
         dc as Graphics.Dc, scene as Scene, clock as System.ClockTime, now as Number, resting as Boolean
     ) as Void {
+        // Adaptive's or Changing's hue, if it changed since the eyes were last drawn: a compare and
+        // nothing more otherwise.
+        scene.eyes.follow();
         var settings = scene.settings;
 
         var blinking = false;
