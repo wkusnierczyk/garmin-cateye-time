@@ -3,16 +3,18 @@ using Toybox.Graphics;
 import Toybox.Lang;
 
 
-// What always-on draws (design/DESIGN.md §10): the hour over the minutes, two digits each, in the
-// Time colour setting's colour, and between them, in place of a colon, the face's two eyes in the
-// iris's colour, as open as the Eyes setting has them, with the Pupils setting's pupils in black;
-// over all of it the veil, the checkerboard that swaps every minute (AlwaysOn).
+// What always-on draws (design/DESIGN.md §10): on one row, the face's two eyes in the iris's
+// colour, as open as the Eyes setting has them, with the Pupils setting's pupils in black, and the
+// time trailing them, H:MM as the awake face writes it, in the Time colour setting's colour; over
+// all of it the veil, the checkerboard that swaps every minute (AlwaysOn).
 //
 // The layout is read off the fonts, which tools/make-artwork.py draws per resolution for it: the
-// digits' line is as high as their ink and every digit as wide as the widest, centred in it; the
-// eyes' line holds the gaps between them and the rows; the veil is a little larger than the
-// block. So the block is centred on the screen and stands still whatever the time, and nothing of
-// its size is written here. tools/check-always-on.py lays a day of it out the same way.
+// eyes' cell holds the pair and the space to the time on its right; the digits' line is as high
+// as their ink and every digit as wide as the widest, centred in it; the veil is a little larger
+// than the block. The block, the eyes' cell and the widest time, HH:MM, is centred on the screen,
+// and the time starts at the eyes' cell's right edge, so the eyes never move: an H:MM time leaves
+// the block a little left of centre. Nothing of its size is written here.
+// tools/check-always-on.py lays a day of it out the same way.
 //
 // Made once for a scene, at its first always-on update (Scene.alwaysOn), and kept with it: made
 // again, with the scene, when a setting changes.
@@ -21,20 +23,24 @@ class AlwaysOnScene {
     // The digits' light grey, with Time colour Light grey: always-on's own, lighter than the
     // awake face's Settings.TIME_GREY.
     static const GREY = 0xA8A8A8;
+    // The veil: two copies of its one glyph side by side, which tools/make-artwork.py draws as half
+    // the mask, since a glyph cannot be wider than 255 px (VEIL_PIECES there).
+    static const VEIL = "AA";
 
     var digits as Graphics.FontType;
     var eyes as Graphics.FontType;
     var veil as Graphics.FontType;
-    // The top left corners of the cells: both rows start at rowX, the hour at hourY, the minutes
-    // at minuteY; the eyes at (eyesX, eyesY); the veil at (veilX, veilY), before AlwaysOn.start
-    // moves it for the minute.
-    var rowX as Number;
-    var hourY as Number;
-    var minuteY as Number;
+    // The top left corners of the cells: the eyes at (eyesX, eyesY); the time from (timeX, timeY);
+    // the veil at (veilX, veilY), before AlwaysOn.start moves it for the minute.
     var eyesX as Number;
     var eyesY as Number;
+    var timeX as Number;
+    var timeY as Number;
     var veilX as Number;
     var veilY as Number;
+    // A digit's cell and the colon's, wide: where the colon and the minutes go after the hour.
+    var cell as Number;
+    var colon as Number;
     // The digits' colour and the eyes'; the eyes' glyphs, the pair filled and their pupils.
     var digitsColour as Number;
     var eyesColour as Number;
@@ -47,14 +53,14 @@ class AlwaysOnScene {
         veil = Glyphs.load(Rez.Fonts.Veil);
         var middle = dc.getWidth() / 2;
         var centre = dc.getHeight() / 2;
-        var ink = dc.getFontHeight(digits);
-        var block = 2 * ink + dc.getFontHeight(eyes);
-        hourY = centre - block / 2;
-        eyesY = hourY + ink;
-        minuteY = hourY + block - ink;
-        rowX = middle - dc.getTextWidthInPixels("00", digits) / 2;
-        eyesX = middle - dc.getTextWidthInPixels("A", eyes) / 2;
-        veilX = middle - dc.getTextWidthInPixels("A", veil) / 2;
+        cell = dc.getTextWidthInPixels("0", digits);
+        colon = dc.getTextWidthInPixels(":", digits);
+        var pair = dc.getTextWidthInPixels("A", eyes);
+        eyesX = middle - (pair + 4 * cell + colon) / 2;
+        eyesY = centre - dc.getFontHeight(eyes) / 2;
+        timeX = eyesX + pair;
+        timeY = centre - dc.getFontHeight(digits) / 2;
+        veilX = middle - dc.getTextWidthInPixels(VEIL, veil) / 2;
         veilY = centre - dc.getFontHeight(veil) / 2;
         digitsColour = settings.timeColourOr(GREY);
         eyesColour = Settings.IRIS_MIDDLES[settings.iris];
@@ -65,7 +71,7 @@ class AlwaysOnScene {
     // The eyes' font holds the pair filled for each openness from A, Sleepy to Wide, and the pair's
     // pupils for each pupil from E, Slit to Wide, all in the one cell, at the same place: only the
     // lids and the pupils change, as on the face. A pupil reaching past a narrower eye's edge is
-    // drawn in black on black there, and ends at the cell, clear of the rows.
+    // drawn in black on black there.
     static function fillGlyph(openness as Eyes.Openness) as String {
         return ('A'.toNumber() + openness).toChar().toString();
     }
@@ -74,16 +80,26 @@ class AlwaysOnScene {
         return ('E'.toNumber() + pupil).toChar().toString();
     }
 
-    // hour: two digits (Clock.stackedHour).
-    function draw(dc as Graphics.Dc, hour as String, minute as Number) as Void {
+    // Where the colon goes for an hour as the watch shows it (Clock.shownHour): after one digit's
+    // cell, or two.
+    function colonX(hour as Number) as Number {
+        return timeX + (hour < 10 ? cell : 2 * cell);
+    }
+
+    // hour: as the watch shows it, 0 to 23 or 1 to 12 (Clock.shownHour). The time is Clock.text's
+    // H:MM, drawn in three pieces where its one text would put them, so that only the hour's and
+    // the minutes' texts are made at each update, as before (the colon is a constant).
+    function draw(dc as Graphics.Dc, hour as Number, minute as Number) as Void {
+        var x = colonX(hour);
         dc.setColor(digitsColour, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(rowX, hourY, digits, hour, Graphics.TEXT_JUSTIFY_LEFT);
-        dc.drawText(rowX, minuteY, digits, minute.format("%02d"), Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(timeX, timeY, digits, hour.format("%d"), Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(x, timeY, digits, ":", Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(x + colon, timeY, digits, minute.format("%02d"), Graphics.TEXT_JUSTIFY_LEFT);
         dc.setColor(eyesColour, Graphics.COLOR_TRANSPARENT);
         dc.drawText(eyesX, eyesY, eyes, fill, Graphics.TEXT_JUSTIFY_LEFT);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.drawText(eyesX, eyesY, eyes, pupils, Graphics.TEXT_JUSTIFY_LEFT);
-        dc.drawText(AlwaysOn.start(veilX, veilY, minute), veilY, veil, "A", Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(AlwaysOn.start(veilX, veilY, minute), veilY, veil, VEIL, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
 }

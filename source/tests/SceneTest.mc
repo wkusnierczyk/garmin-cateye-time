@@ -383,7 +383,7 @@ class SceneTest {
 
     // The Time setting (issue #66), through the face: on, the awake face draws the time under the
     // nose; off, none, and the Digits font not loaded, while the eyes and the date (§4.5) are drawn
-    // as before; always-on on AMOLED keeps its stacked time whatever the setting (§10); on MIP, low
+    // as before; always-on on AMOLED keeps its eyes and time whatever the setting (§10); on MIP, low
     // power is the awake face, so it has no time either; on again, the time is back.
     (:test)
     static function theTimeOffShowsJustTheEyes(logger as Test.Logger) as Boolean {
@@ -414,7 +414,7 @@ class SceneTest {
             Test.assertEqual(lids(face), "0,0");
             Test.assertEqual(dated(face), "Sat 19 Dec");
 
-            // Always-on on AMOLED: the stacked time, its own font loaded, whatever the setting.
+            // Always-on on AMOLED: the eyes and the time, its own font loaded, whatever the setting.
             face.onEnterSleep();
             face.draw(canvas, mode, at(9, 0), 1020);
             var scene = face.lastScene() as Scene;

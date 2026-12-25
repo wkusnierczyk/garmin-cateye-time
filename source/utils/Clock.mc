@@ -1,7 +1,7 @@
 import Toybox.Lang;
 
 
-// The time as the face writes it (design/DESIGN.md §4, and §10 for always-on), and the date (§4.5).
+// The time as the face writes it, awake and in always-on (design/DESIGN.md §4, §10), and the date (§4.5).
 module Clock {
 
     // The date's words, in English whatever the watch's language (owner, 19 December 2026, issue
@@ -23,11 +23,6 @@ module Clock {
     // System.getDeviceSettings().is24Hour says.
     function text(hour as Number, minute as Number, is24Hour as Boolean) as String {
         return shownHour(hour, is24Hour).format("%d") + ":" + minute.format("%02d");
-    }
-
-    // The always-on hour, always two digits: 00 to 23, or on 12 hours 01 to 12.
-    function stackedHour(hour as Number, is24Hour as Boolean) as String {
-        return shownHour(hour, is24Hour).format("%02d");
     }
 
     // The hour of the day, 0 to 23, as the watch shows it: as it is on 24 hours; on 12, 1 to 12,

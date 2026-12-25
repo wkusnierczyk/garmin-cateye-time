@@ -27,9 +27,9 @@ smooth edge with what is behind it:
 | `Date` | the date: the letters of the English weekdays' and months' abbreviations, `0` to `9` and the space, in Fredoka Medium, the line cut about the capitals' middle ([*The time*](#the-time)) |
 | `Ticks` | an hour tick, a short radial line, for each hour, already turned, from `A` at 12 o'clock on; the one at 12 is longer and wider |
 | `Nose` | the nose (`A`) |
-| `AlwaysOnDigits` | the always-on time: `0` to `9` in Fredoka Medium, each centred in a cell as wide as the widest, the line as high as their ink ([*The time*](#the-time)) |
-| `AlwaysOnEyes` | the always-on colon: the two eyes filled, for each openness from `A` (Sleepy) to `D` (Wide), and their pupils, for each pupil from `E` (Slit) to `H` (Wide), all in one cell as wide as the ink of `00`, with the gaps to the rows above and below |
-| `Veil` | the mesh over the always-on block (`A`), a little larger than it |
+| `AlwaysOnDigits` | the always-on time: `0` to `9` in Fredoka Medium, each centred in a cell as wide as the widest, and `:`, the line as high as the digits' ink ([*The time*](#the-time)) |
+| `AlwaysOnEyes` | the always-on eyes, left of the time: the two eyes filled, for each openness from `A` (Sleepy) to `D` (Wide), and their pupils, for each pupil from `E` (Slit) to `H` (Wide), all in one cell, the wide-open pair's ink with the space to the time on its right |
+| `Veil` | the mesh over the always-on block, a little larger than it, as two copies of `A` side by side: a glyph is at most 255 px wide, which `make artwork` checks |
 | `Pupils` | the four pupils, each for the left and the right eye, from `A` on |
 | `LidsSleepy`, `LidsRelaxed`, `LidsAlert`, `LidsWide` | what the eyelids cover when open, half shut and shut, each for the left and the right eye |
 
@@ -49,7 +49,7 @@ Open Font License 1.1, which declares no Reserved Font Name:
 | [`fonts/OFL-Fredoka.txt`](../fonts/OFL-Fredoka.txt) | its licence, `ofl/fredoka/OFL.txt` at the same commit |
 
 It is a variable font; Light (weight 300, normal width) is its default instance, which `make artwork`
-draws for the awake time, and Medium (weight 500) for the always-on one, `AlwaysOnDigits`, at 145 points
+draws for the awake time, and Medium (weight 500) for the always-on one, `AlwaysOnDigits`, at 68 points
 on the 416 px face and in proportion elsewhere (design/DESIGN.md §10). The bitmap font `Digits` holds `0` to `9` and the colon alone, at 42 points on the 416 px face
 and in proportion to the face's side elsewhere (22, 24, 26 and 28 on the MIP screens' 218, 240, 260 and 280 px, 46 at 454, 31 and 43 on the rectangles'
 308 and 430 px faces). Each glyph is drawn at 8 times its size by the FreeType in Pillow's wheels and

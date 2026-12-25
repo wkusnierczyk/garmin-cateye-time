@@ -162,10 +162,10 @@ class Face extends WatchUi.WatchFace {
         WatchUi.requestUpdate();
     }
 
-    // The time stacked, the hour over the minutes, the eyes between them, behind the
+    // The eyes and the time trailing them, H:MM on 12 or 24 hours as awake, behind the
     // checkerboard (§10).
     private function drawAlwaysOn(dc as Graphics.Dc, scene as Scene, clock as System.ClockTime) as Void {
-        scene.alwaysOn(dc).draw(dc, Clock.stackedHour(clock.hour, is24(clock.min)), clock.min);
+        scene.alwaysOn(dc).draw(dc, Clock.shownHour(clock.hour, is24(clock.min)), clock.min);
     }
 
     // The watch's own 12 or 24 hours, read once a minute rather than every second

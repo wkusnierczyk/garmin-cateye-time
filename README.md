@@ -58,14 +58,14 @@ begins, and both half close for a second now and then, as a sleepy cat's do, and
 your wrist to look. With *Casual blink* off they do neither, and only the minute's and the hour's
 blinks remain.
 
-<img src="store/lite/graphics/CateyeTime4.png" align="right" width="200" alt="Cateye Time in always-on at 10:08: the hour over the minutes, the cat's eyes between them">
+<img src="store/lite/graphics/CateyeTime4.png" align="right" width="200" alt="Cateye Time in always-on at 10:08: the cat's two eyes on the left, the time beside them">
 
-With the watch's always-on display set, the time stays on the screen between glances, large and
-stacked: the hour over the minutes, always two digits (`09`, and `01` to `12` on 12 hours), and between
-them, in place of a colon, the cat's two eyes in their colour, as open and with the pupils you choose
-for them awake. The digits follow *Time colour* too: the colour of the eyes, or a light grey. A
-fine mesh over it all moves every minute, so that no pixel stays lit for more than a minute and the
-screen is not marked; under 10 % of the screen is lit at any time. That is on an AMOLED screen; a MIP
+With the watch's always-on display set, the cat's two eyes stay on the screen between glances, in
+their colour, as open and with the pupils you choose for them awake, and the time beside them, as the
+awake face writes it (`9:41`, on 12 or 24 hours as the watch is set). The digits follow *Time colour*
+too: the colour of the eyes, or a light grey. A fine mesh over it all moves every minute, so that no
+pixel stays lit for more than a minute and the screen is not marked; under 4 % of the screen is lit at
+any time. That is on an AMOLED screen; a MIP
 screen, which cannot be marked, keeps the whole face between glances, updated once a minute, with the
 eyes open.
 

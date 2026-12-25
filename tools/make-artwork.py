@@ -24,14 +24,15 @@ For each resolution, resources-<shape>-<W>x<H>/ (Connect IQ's device family) get
   fonts/Nose          the nose (§5.6)
   fonts/Lids<How>     per openness (§5.3): everything outside the eye, to be drawn in black
                       over the iris, for the left and the right eye, open, half shut and shut
-  fonts/AlwaysOnDigits  the always-on time's digits (§10): Fredoka Medium, 145 points at 416 px,
-                      each centred in a cell as wide as the widest digit, the line cropped to
-                      the digits' ink
-  fonts/AlwaysOnEyes  the always-on colon (§10): the pair of eyes, filled, per openness (A to D,
-                      §5.3), and their pupils, per pupil (E to H, §5.4), all in one cell as wide
-                      as the ink of "00", with the rows' gap above and below
+  fonts/AlwaysOnDigits  the always-on time's digits and colon (§10): Fredoka Medium, 68 points at
+                      416 px, each digit centred in a cell as wide as the widest, the colon at its
+                      own advance, the line cropped to the digits' ink
+  fonts/AlwaysOnEyes  the always-on eyes (§10), left of the time: the pair filled, per openness
+                      (A to D, §5.3), and their pupils, per pupil (E to H, §5.4), all in one cell,
+                      the wide-open pair's ink with the space to the time on its right
   fonts/Veil          the always-on mask: every other pixel, as a checkerboard, over a little
-                      more than the always-on block, its two rows and the eyes (§10)
+                      more than the always-on block, the eyes and the time (§10), when drawn
+                      VEIL_PIECES times side by side
   fonts/Pupils        the four pupils (§5.4), for the left and the right eye
   fonts/fonts.xml
   drawables/Iris<Colour><Side>.png, irises.xml    the irises (§5.5)
@@ -45,7 +46,7 @@ A shape's own outline stays in the box the design draws it in.
 Every cell of a font is as wide and as high as the next, with the shape's centre at the cell's
 centre, so the face reads the cell's size from the font and centres it where it wants it. Digits,
 Date and AlwaysOnDigits are a typeface's: in Digits and Date each glyph as wide as its own advance,
-on the typeface's baseline; in AlwaysOnDigits each as wide as the widest, and the line its ink alone.
+on the typeface's baseline; in AlwaysOnDigits each digit as wide as the widest, and the line their ink alone.
 
 Usage:
   tools/make-artwork.py            write the artwork
@@ -102,6 +103,11 @@ TICK_WIDTH = 0.00841       # ... and across it (3.5 px)
 TICK_TOP_LENGTH = 0.02885  # the one at 12 o'clock, along (12 px)
 TICK_TOP = 0.01322         # ... and across (5.5 px)
 VEIL_MARGIN = 2       # pixels the always-on mask reaches past the always-on block
+# The always-on mask is wider than a glyph can be, so it is drawn as VEIL_PIECES copies of one
+# glyph side by side (source/AlwaysOnScene.mc's VEIL): monkeyc keeps a glyph's width and advance in
+# a byte, so a wider one wraps (a 360 px veil measured 104 in the simulator). typeset refuses any.
+VEIL_PIECES = 2
+GLYPH_LIMIT = 255
 UNIT = 0.0024038      # one unit of the boxes the eyes and the nose are drawn in (1 px)
 
 # ------------------------------------------------------------------ the paw, in a 24 x 24 box
@@ -172,15 +178,15 @@ DATE_WORDS = ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun',
 DATE_GLYPHS = ''.join(sorted(set(''.join(DATE_WORDS) + '0123456789 ')))
 
 # ------------------------------------------------------------------ the always-on time (§10)
-# The hour over the minutes, two digits each, and between them, in place of a colon, the face's
-# two eyes, mirrored as awake (the owner's pick X, 18 December 2026, issue #44), open and with the
-# pupils the settings choose, as awake (issue #46).
-ALWAYS_ON_POINTS = 145        # at TIME_REFERENCE, in proportion elsewhere: 105 px of ink at 416
+# The face's two eyes on the left, mirrored as awake, open and with the pupils the settings choose,
+# as awake (issue #46), and the time trailing them on one row, H:MM as awake: the owner's pick A,
+# 25 December 2026, issue #69 (before, the hour over the minutes with the eyes as the colon, #44).
+ALWAYS_ON_POINTS = 68         # at TIME_REFERENCE, in proportion elsewhere: 50 px of ink at 416
 ALWAYS_ON_WEIGHT = 500        # Fredoka Medium
-ALWAYS_ON_DIGITS = '0123456789'
-ALWAYS_ON_ROW_GAP = 0.2       # between a row's ink and the eyes', of the digits' ink height
-ALWAYS_ON_EYE_GAP = 0.61      # between the two eyes, of an eye's width, as on the face
-INK = 128                     # the coverage from which a pixel counts as the glyph's visible edge
+ALWAYS_ON_GLYPHS = '0123456789:'
+ALWAYS_ON_EYE = 0.17308       # one eye's width, of the face's side (72 px of 416)
+ALWAYS_ON_EYE_GAP = 0.30      # between the two eyes, of an eye's width
+ALWAYS_ON_SPACE = 0.26        # from the eyes' ink to the time's first cell, of the digits' ink (13 px)
 
 
 # ------------------------------------------------------------------ outlines
@@ -352,8 +358,11 @@ def date(side):
 
 
 def veil(width, height):
-    """Every other pixel, the top left one among them, over a box and VEIL_MARGIN about it."""
+    """Every other pixel, the top left one among them, over a box and VEIL_MARGIN about it: one of
+    VEIL_PIECES equal pieces, an even number of pixels wide, so that the copies side by side are one
+    checkerboard, together as wide as the box and its margins or a pixel or few wider."""
     width, height = width + 2 * VEIL_MARGIN, height + 2 * VEIL_MARGIN
+    width = 2 * math.ceil(width / (2 * VEIL_PIECES))
     cell = Image.new('L', (width, height), 0)
     cell.putdata([255 if (x + y) % 2 == 0 else 0 for y in range(height) for x in range(width)])
     return cell
@@ -364,61 +373,62 @@ def always_on_points(side):
 
 
 def always_on(side):
-    """The always-on block (§10): the digits' glyphs (coverage, xoffset, xadvance), their line's
+    """The always-on block (§10): the time's glyphs (coverage, xoffset, xadvance), their line's
     baseline, the eyes' cells, the pair filled per openness and then the pair's pupils per pupil,
     and the veil's cell.
 
-    The block is laid out about the screen's middle, x = 0 here: a row of two digits from -cell to
-    cell, each digit centred in its cell by its xoffset, and the eyes' cell from -half to half. The
-    digits' line is cropped to their ink, so it is as high as the ink; the eyes' cell is the ink of
-    the widest open pair, with the rows' gap above and below it, and holds every other openness and
-    every pupil at the same place: only the lids and the pupils change, as on the face. A pupil may
-    reach past a narrower eye's edge, as it does under the face's lids: drawn in black over the
-    black around the eye, that part shows nothing, and it ends at the cell, so it never reaches
-    the rows. The watch reads the whole layout off the fonts' sizes."""
-    glyphs, _, ascent = lettering(always_on_points(side), ALWAYS_ON_WEIGHT, ALWAYS_ON_DIGITS)
-    cell = max(advance for _, _, advance in glyphs)
-    boxes = [image.getbbox() for image, _, _ in glyphs]
+    One row: the eyes' cell, then the time, H:MM or HH:MM, from the cell's right edge. The digits
+    are each centred in a cell as wide as the widest, the colon at its own advance, so every HH:MM
+    is as wide as every other; the line is cropped to the digits' ink, so it is as high as the ink.
+    The eyes' cell is the ink of the widest open pair, with ALWAYS_ON_SPACE on its right, and holds
+    every other openness and every pupil at the same place: only the lids and the pupils change, as
+    on the face. A pupil may reach past a narrower eye's edge, as it does under the face's lids:
+    drawn in black over the black around the eye, that part shows nothing. The watch lays the block
+    out for the widest time, the eyes' cell and HH:MM, centred on the screen, so the eyes never
+    move; it reads the whole layout off the fonts' sizes."""
+    glyphs, _, ascent = lettering(always_on_points(side), ALWAYS_ON_WEIGHT, ALWAYS_ON_GLYPHS)
+    digits = glyphs[:-1]
+    cell = max(advance for _, _, advance in digits)
+    boxes = [image.getbbox() for image, _, _ in digits]
     top, bottom = min(b[1] for b in boxes), max(b[3] for b in boxes)
+    colon = glyphs[-1]
     glyphs = [(image.crop((0, top, image.width, bottom)), xoffset + (cell - advance) // 2, cell)
-              for image, xoffset, advance in glyphs]
+              for image, xoffset, advance in digits]
+    glyphs.append((colon[0].crop((0, top, colon[0].width, bottom)), colon[1], colon[2]))
     ink = bottom - top
-    gap = math.floor(ink * ALWAYS_ON_ROW_GAP + 0.5)
+    space = math.floor(ink * ALWAYS_ON_SPACE + 0.5)
 
-    # The pair's outer edges on the visible edges of "00", and the face's gap between the eyes.
-    zero, xoffset, _ = glyphs[ALWAYS_ON_DIGITS.index('0')]
-    edge = zero.point(lambda v: 255 if v >= INK else 0).getbbox()
-    left, right = -cell + xoffset + edge[0], xoffset + edge[2]
-    width = (right - left) / (2 + ALWAYS_ON_EYE_GAP)
+    width = side * ALWAYS_ON_EYE
     across = [x for x, _ in outline(EYE)]
     scale = width / ((max(across) - min(across)) * UNIT * EYE_SIZE)
-    middle, apart = (left + right) / 2, width * (1 + ALWAYS_ON_EYE_GAP) / 2
-    reach = 2 * math.ceil(right - left)
+    apart = width * (1 + ALWAYS_ON_EYE_GAP) / 2
+    reach = 2 * math.ceil(width * (2 + ALWAYS_ON_EYE_GAP))
     eyes = []
     for shape in ([eye_points(scale, [(x, y * opening) for x, y in outline(EYE)]) for _, opening in OPENNESS]
                   + [eye_points(scale, shape) for shape in pupil_shapes()]):
         pair = Cell(reach, reach)
         # The right eye as the face has it, and the left its mirror.
-        pair.fill([(middle + apart + x, y) for x, y in shape])
-        pair.fill([(middle - apart - x, y) for x, y in shape])
+        pair.fill([(apart + x, y) for x, y in shape])
+        pair.fill([(-apart - x, y) for x, y in shape])
         eyes.append(pair.coverage())
     # The widest open pair's ink, which every other openness is inside of.
     widest = max(range(len(OPENNESS)), key=lambda k: OPENNESS[k][1])
     box = eyes[widest].getbbox()
-    half = max(reach // 2 - box[0], box[2] - reach // 2)
-    box = (reach // 2 - half, box[1], reach // 2 + half, box[3])
     cells = []
     for image in eyes:
-        padded = Image.new('L', (2 * half, box[3] - box[1] + 2 * gap), 0)
-        padded.paste(image.crop(box), (0, gap))
+        padded = Image.new('L', (box[2] - box[0] + space, box[3] - box[1]), 0)
+        padded.paste(image.crop(box), (0, 0))
         cells.append(padded)
 
-    # The veil, centred on the block as the eyes' cell is: over the rows' cells and their ink,
-    # wherever it reaches, and the eyes'.
-    lefts = [xoffset + image.getbbox()[0] for image, xoffset, _ in glyphs]
-    rights = [xoffset + image.getbbox()[2] for image, xoffset, _ in glyphs]
-    wide = max(cell, cell - min(lefts), max(rights), half)
-    return glyphs, ascent - top, cells, veil(2 * wide, 2 * ink + cells[0].height)
+    # The veil, over the block as the watch centres it, the eyes' cell and the widest time, and
+    # over any ink of the time's glyphs beyond their cells.
+    first = cells[0].width
+    row = 4 * cell + colon[2]
+    block = first + row
+    lo = min(0, first + min(xoffset for _, xoffset, _ in glyphs[:-1]))
+    hi = max(block, first + 3 * cell + colon[2] + max(xoffset + image.width for image, xoffset, _ in glyphs[:-1]))
+    wide = max(block // 2 - lo, hi - block // 2)
+    return glyphs, ascent - top, cells, veil(2 * wide, max(ink, cells[0].height))
 
 
 def nose(side):
@@ -542,6 +552,10 @@ def font(name, first, cells):
 def typeset(name, glyphs, size, height, base):
     """A font of glyphs (code, coverage, xoffset, xadvance), each `height` high: {file: content}.
     Equal cells go in rows of up to 1000 pixels, others in one row."""
+    for code, cell, _, xadvance in glyphs:
+        if max(cell.width, xadvance) > GLYPH_LIMIT:
+            sys.exit(f"{name}: the glyph {code} is {cell.width} px wide, advancing {xadvance}: more than"
+                     f" {GLYPH_LIMIT}, which monkeyc cannot keep")
     widths = {cell.width for _, cell, _, _ in glyphs}
     gap = 1
     columns = min(len(glyphs), max(1, 1000 // (widths.pop() + gap))) if len(widths) == 1 else len(glyphs)
@@ -586,7 +600,7 @@ def artwork(side):
     glyphs, height, base = date(side)
     files.update(typeset('Date', [(ord(c), *g) for c, g in zip(DATE_GLYPHS, glyphs)], date_points(side), height, base))
     numbers, base, eyes, mask = always_on(side)
-    files.update(typeset('AlwaysOnDigits', [(ord(c), *g) for c, g in zip(ALWAYS_ON_DIGITS, numbers)],
+    files.update(typeset('AlwaysOnDigits', [(ord(c), *g) for c, g in zip(ALWAYS_ON_GLYPHS, numbers)],
                          always_on_points(side), numbers[0][0].height, base))
     files.update(font('AlwaysOnEyes', ord('A'), eyes))
     files.update(font('Veil', ord('A'), [mask]))

@@ -18,8 +18,8 @@ what colour a lit pixel is, never whether it is lit, so one check covers every c
 Python, no Pillow: the font sheets are read with the small PNG reader below, which takes the 8-bit
 greys tools/make-artwork.py writes.
 
-The eyes lie between the rows, apart from every digit (checked), so a frame's lit pixels are the
-rows' and the eyes', counted apart: the day is laid out once for the rows, and each pair of eyes
+The eyes lie left of the time, apart from every digit (checked), so a frame's lit pixels are the
+time's and the eyes', counted apart: the day is laid out once for the time, and each pair of eyes
 added to it, lit by the veil's phase of the minute.
 
 Usage:
@@ -37,6 +37,8 @@ LIMIT = 0.10
 # Eyes (Eyes.Openness) from A, and the pair's pupils for each value of Pupils (Eyes.Pupil) from E.
 OPENNESS = ('Sleepy', 'Relaxed', 'Alert', 'Wide')
 PUPILS = ('Slit', 'Narrow', 'Medium', 'Wide')
+# The veil as source/AlwaysOnScene.mc draws it (VEIL): its one glyph twice, side by side.
+VEIL = 'AA'
 SCREEN = re.compile(r'^resources-(round|rectangle)-(\d+)x(\d+)$')
 
 
@@ -154,11 +156,11 @@ def start(x, y, minute):
     return x + ((x + y + minute) & 1)
 
 
-def stacked_hour(hour, is24):
-    """source/utils/Clock.mc's stackedHour."""
+def shown_hour(hour, is24):
+    """source/utils/Clock.mc's shownHour."""
     if not is24:
         hour = hour % 12 or 12
-    return f'{hour:02d}'
+    return hour
 
 
 def check(directory, shape, width, height):
@@ -168,37 +170,41 @@ def check(directory, shape, width, height):
     screen = Screen(shape, width, height)
     # AlwaysOnScene.initialize; every number here is positive, so // is Monkey C's /.
     middle, centre = width // 2, height // 2
-    block = 2 * digits.height + eyes.height
-    hour_y = centre - block // 2
-    eyes_y = hour_y + digits.height
-    minute_y = hour_y + block - digits.height
-    row_x = middle - digits.width('00') // 2
-    eyes_x = middle - eyes.width('A') // 2
-    veil_x = middle - veil.width('A') // 2
+    cell, colon, pair = digits.width('0'), digits.width(':'), eyes.width('A')
+    eyes_x = middle - (pair + 4 * cell + colon) // 2
+    eyes_y = centre - eyes.height // 2
+    time_x = eyes_x + pair
+    time_y = centre - digits.height // 2
+    veil_x = middle - veil.width(VEIL) // 2
     veil_y = centre - veil.height // 2
 
     # The veil's black pixels, as it stands in an even and an odd minute.
-    black = [screen.text(veil, start(veil_x, veil_y, m), veil_y, 'A', lambda v: v == 255) for m in (0, 1)]
-    under = screen.box(veil_x + 1, veil_y, veil.width('A') - 1, veil.height)
+    black = [screen.text(veil, start(veil_x, veil_y, m), veil_y, VEIL, lambda v: v == 255) for m in (0, 1)]
+    under = screen.box(veil_x + 1, veil_y, veil.width(VEIL) - 1, veil.height)
 
-    # The rows through a day: what each minute lights of them, and the veil's phase then. No pixel
-    # of them is lit two minutes running, and a pair of eyes, apart from them, cannot change that.
+    # The time through a day, as AlwaysOnScene.draw draws it: the hour from time_x, the colon and
+    # the minutes after one digit's cell or two (colonX). What each minute lights of it, and the
+    # veil's phase then. No pixel of it is lit two minutes running, and a pair of eyes, apart from
+    # it, cannot change that.
     problems = []
-    hours, rows = {}, []
-    minutes = [screen.text(digits, row_x, minute_y, f'{m:02d}') for m in range(60)]
+    hours, rows, after = {}, [], {}
+    for wide in (1, 2):
+        x = time_x + wide * cell
+        after[wide] = [screen.text(digits, x, time_y, ':') | screen.text(digits, x + colon, time_y, f'{m:02d}')
+                       for m in range(60)]
     everything = 0
     for is24 in (True, False):
         previous = None
         # A day and the minute after it, so that 23:59 to 0:00 is checked too.
         for k in range(1441):
             hour, minute = (k // 60) % 24, k % 60
-            label = stacked_hour(hour, is24)
-            if label not in hours:
-                hours[label] = screen.text(digits, row_x, hour_y, label)
-            frame = hours[label] | minutes[minute]
+            shown = shown_hour(hour, is24)
+            if shown not in hours:
+                hours[shown] = screen.text(digits, time_x, time_y, f'{shown}')
+            frame = hours[shown] | after[1 if shown < 10 else 2][minute]
             everything |= frame
             lit = frame & ~black[minute & 1]
-            name = f"{label}:{minute:02d} on {'24' if is24 else '12'} hours"
+            name = f"{shown}:{minute:02d} on {'24' if is24 else '12'} hours"
             rows.append((name, minute & 1, count(lit & screen.area)))
             if previous is not None and previous & lit:
                 problems.append(f"{count(previous & lit)} pixels are lit at {name} and the minute before")
@@ -215,7 +221,7 @@ def check(directory, shape, width, height):
     for pair in pairs.values():
         every_pair |= pair
     if every_pair & everything:
-        return [f"{count(every_pair & everything)} pixels of the eyes are the rows' too"], 0, None
+        return [f"{count(every_pair & everything)} pixels of the eyes are the time's too"], 0, None
     everything |= every_pair
 
     # Each pair through the day, lit through the veil as the minute has it: one minute's pixels of
@@ -226,8 +232,8 @@ def check(directory, shape, width, height):
         if lit[0] & lit[1]:
             problems.append(f"{which}: {count(lit[0] & lit[1])} pixels of the eyes are lit two minutes running")
         shown = [count(lit[phase] & screen.area) for phase in (0, 1)]
-        for name, phase, rows_shown in rows:
-            total = rows_shown + shown[phase]
+        for name, phase, time_shown in rows:
+            total = time_shown + shown[phase]
             if total > most:
                 most, when = total, f"{which}, {name}"
             if total >= LIMIT * screen.pixels:
