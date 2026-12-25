@@ -22,12 +22,13 @@ MIP watches, a date, a blink on wrist raise and a setting to turn the time off. 
 * MIP watches: the 19 on Connect IQ 5.0 or newer, 72 watches in all. In low power the whole face
   stays on, updated once a minute, with the eyes open. The paw prints need a screen of 280 px or more:
   on the fēnix 7S, 7S Pro, 7, 7 Pro, 8 Solar 47 mm and 9 Pro Solar 47 mm and the Forerunner 255, 255S
-  and 955 the face has no trail, and *Seconds paws* leaves the watch's menu. (#61)
+  and 955 the face has no trail, and *Seconds paws* and the trail's settings leave the watch's menu.
+  (#61)
 * The eyes blink as you raise your wrist, when *Casual blink* is on. (#23)
 * The date above the eyes, as `Sat 19 Dec`, in English, in the time's colour; a *Date* setting, on by
-  default. Not on the always-on screen. (#24, #68)
-* A *Time* setting, on by default. Off, the face shows just the eyes and the date; on an AMOLED
-  screen the always-on time stays. (#66)
+  default. Not on the AMOLED always-on screen. (#24, #68)
+* A *Time* setting, on by default. Off, the face has no time under the nose and keeps the rest; on an
+  AMOLED screen the always-on time stays. (#66)
 
 ## 0.1.0 -- 2026-12-19
 

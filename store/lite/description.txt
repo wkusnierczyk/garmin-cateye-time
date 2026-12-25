@@ -1,7 +1,7 @@
 Cateye Time is a watch face for cat lovers.
 Two customizable cat eyes stare at you as you check the time.
 
-The time is shown as hours and minutes, in the colour of the eyes or in light grey, and the date above the eyes, as Sat 19 Dec. Short ticks at the rim mark the hours. The right eye blinks as each minute begins and both eyes as each hour begins. Now and then both half close for a second, as a sleepy cat's do, and once as you raise your wrist to look.
+The time is shown as hours and minutes, in the colour of the eyes or in light grey, and the date above the eyes, as Sat 19 Dec. Short ticks at the rim mark the hours. The right eye blinks as each minute begins and both eyes as each hour begins. Now and then both half close for a second, as a sleepy cat's do, and, with casual blinks on, once as you raise your wrist to look.
 The seconds are a trail of paw prints walking round the rim.
 
 In always-on mode the time stays on the screen, large and stacked: the hour over the minutes, and between them, the cat's two eyes. No pixel stays lit for more than a minute and the screen is protected; under 10% of the screen is lit at any time. On watches with a MIP screen, the whole face stays on instead, updated once a minute.
@@ -11,7 +11,7 @@ The watch face is customizable:
 * Seconds paws: on or off. With the paws off, the face has no trail. Not on the watches with the smallest screens (below).
 * Trail length: 15, 30, 45 or 60 seconds.
 * Time colour: the colour of the eyes, or light grey.
-* Time: on or off. With the time off, the face shows just the eyes and the date; on an AMOLED screen the always-on time stays.
+* Time: on or off. With the time off, the time under the nose is gone; the eyes, the date and the rest stay. On an AMOLED screen the always-on time stays.
 * Trail colour: cream, red, coral, amber, rose, pink, mint or sky.
 * Newest print: as the trail, or any of the trail's colours.
 * Eye colour: amber, green or blue.
