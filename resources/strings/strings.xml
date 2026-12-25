@@ -11,6 +11,7 @@
     <string id="SettingTrailColour">Trail colour</string>
     <string id="SettingLeaderColour">Newest print</string>
     <string id="SettingIrisColour">Eye colour</string>
+    <string id="SettingIntensity">Intensity</string>
     <string id="SettingEyeOpenness">Eyes</string>
     <string id="SettingPupil">Pupils</string>
     <string id="SettingLapBlink">Minute and hour blink</string>
@@ -36,6 +37,13 @@
     <string id="IrisAmber">Amber</string>
     <string id="IrisGreen">Green</string>
     <string id="IrisBlue">Blue</string>
+    <string id="IrisRedRainbow">Red pupil rainbow</string>
+    <string id="IrisVioletRainbow">Violet pupil rainbow</string>
+    <string id="IrisSplit">Split</string>
+    <string id="IrisAdaptive">Adaptive</string>
+    <string id="IrisChanging">Changing</string>
+    <string id="IntensitySoft">Soft</string>
+    <string id="IntensitySaturated">Saturated</string>
     <string id="EyesSleepy">Sleepy</string>
     <string id="EyesRelaxed">Relaxed</string>
     <string id="EyesAlert">Alert</string>
@@ -68,6 +76,10 @@
     <string id="AboutBuild">Build</string>
     <string id="AboutContact">Contact</string>
     <string id="AboutContactAddress">wacus@pm.me</string>
+    <!-- Why the face asks for the Positioning permission (issue #71), which a watch face cannot ask
+         for itself: the store lists it at install. -->
+    <string id="AboutLocation">Location</string>
+    <string id="AboutLocationNote">Adaptive eyes follow sunrise and sunset from the watch's last known position (the Positioning permission, accepted at install or with the update that adds it). Until it has one, 06:00 and 18:00.</string>
     <string id="AboutFont">Font</string>
     <string id="AboutFontName">Fredoka</string>
     <string id="AboutCopyright">Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)</string>

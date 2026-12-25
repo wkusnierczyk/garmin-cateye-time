@@ -118,8 +118,8 @@ class AlwaysOnTest {
         var pupils = ["E", "F", "G", "H"];
         for (var openness = 0; openness < 4; openness++) {
             for (var pupil = 0; pupil < 4; pupil++) {
-                chosen[7] = openness;
-                chosen[8] = pupil;
+                chosen[8] = openness;
+                chosen[9] = pupil;
                 var scene = new AlwaysOnScene(canvas, new Settings(chosen));
                 Test.assertEqual(scene.fill, fills[openness]);
                 Test.assertEqual(scene.pupils, pupils[pupil]);
@@ -141,21 +141,65 @@ class AlwaysOnTest {
     static function theDigitsFollowTheTimeColour(logger as Test.Logger) as Boolean {
         var canvas = dc();
         var chosen = defaults();
-        var middles = [0xF5B42E, 0xA9CF3E, 0x8EC9E8];
+        var flat = Settings.flatIrises();
+        var middles = flat ? [0xFFAA00, 0x55FF00, 0x00AAFF] : [0xF5B42E, 0xA9CF3E, 0x8EC9E8];
         for (var iris = 0; iris < 3; iris++) {
             chosen[6] = iris;
             chosen[2] = 0;
             var scene = new AlwaysOnScene(canvas, new Settings(chosen));
             Test.assertEqual(scene.digitsColour, middles[iris]);
-            Test.assertEqual(scene.eyesColour, middles[iris]);
+            Test.assertEqual(scene.eyesColours[0], middles[iris]);
+            Test.assertEqual(scene.eyesColours[1], middles[iris]);
             chosen[2] = 1;
             var settings = new Settings(chosen);
             scene = new AlwaysOnScene(canvas, settings);
             Test.assertEqual(scene.digitsColour, 0xA8A8A8);
-            Test.assertEqual(scene.eyesColour, middles[iris]);
+            Test.assertEqual(scene.eyesColours[0], middles[iris]);
             // The awake time keeps its own grey.
             Test.assertEqual(settings.timeColour, 0x9A8F84);
         }
+        return true;
+    }
+
+    // Split's eyes each their own colour, Blue on the left and Amber on the right, the time Amber; a
+    // rainbow's both yellow, as its time (§10). Saturated's middles where the screen has Intensity.
+    (:test)
+    static function splitsEyesAreEachTheirOwnAndARainbowsYellow(logger as Test.Logger) as Boolean {
+        var canvas = dc();
+        var chosen = defaults();
+        var flat = Settings.flatIrises();
+        chosen[7] = 1;
+        chosen[6] = Eyes.SPLIT;
+        var scene = new AlwaysOnScene(canvas, new Settings(chosen));
+        Test.assertEqual(scene.eyesColours[0], flat ? 0x00AAFF : 0x1FA8FF);
+        Test.assertEqual(scene.eyesColours[1], flat ? 0xFFAA00 : 0xFF9A00);
+        Test.assertEqual(scene.digitsColour, flat ? 0xFFAA00 : 0xFF9A00);
+        // The gap between the eyes, inside the eyes' cell.
+        var pair = canvas.getTextWidthInPixels("A", scene.eyes);
+        Test.assert(scene.split > scene.eyesX + pair / 4 && scene.split < scene.eyesX + pair / 2);
+        for (var iris = Eyes.RED_RAINBOW; iris <= Eyes.VIOLET_RAINBOW; iris++) {
+            chosen[6] = iris;
+            chosen[7] = 0;
+            scene = new AlwaysOnScene(canvas, new Settings(chosen));
+            Test.assertEqual(scene.eyesColours[0], flat ? 0xFFFF00 : 0xEED64E);
+            Test.assertEqual(scene.eyesColours[1], scene.eyesColours[0]);
+            Test.assertEqual(scene.digitsColour, scene.eyesColours[0]);
+        }
+        return true;
+    }
+
+    // Adaptive's colours follow its hue as the face sets it, at always-on's next update.
+    (:test)
+    static function adaptivesColoursFollowItsHue(logger as Test.Logger) as Boolean {
+        var canvas = dc();
+        var chosen = defaults();
+        chosen[6] = Eyes.ADAPTIVE;
+        var settings = new Settings(chosen);
+        var scene = new AlwaysOnScene(canvas, settings);
+        settings.setHue(Hues.VIOLET);
+        scene.draw(canvas, 10, 8);
+        Test.assertEqual(scene.eyesColours[0], settings.colour.colourOf(Hues.VIOLET));
+        Test.assertEqual(scene.digitsColour, settings.colour.colourOf(Hues.VIOLET));
         return true;
     }
 

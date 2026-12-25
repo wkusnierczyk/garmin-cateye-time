@@ -355,7 +355,7 @@ class AboutTest {
     }
 
     // The page's first blocks are Version, Build and Contact, each a label over its value, then,
-    // after a gap, the font: a label grey in FONT_XTINY, a value white in FONT_SMALL, each value
+    // after a gap, Location (issue #71): a label grey in FONT_XTINY, a value white in FONT_SMALL, each value
     // right under its label. A value may take two lines on a watch with large fonts (the address
     // breaks after its @). The draw at the top draws the first lines in that order.
     (:test)
@@ -368,7 +368,7 @@ class AboutTest {
         var layout = new AboutLayout(dc, settings.screenWidth, settings.screenHeight,
             settings.screenShape == System.SCREEN_SHAPE_ROUND, null, false);
         var lines = new PageLines(dc, layout);
-        var want = ["Version", version(), "Build", commit(), "Contact", "wacus@pm.me", null, "Font", "Fredoka"]
+        var want = ["Version", version(), "Build", commit(), "Contact", "wacus@pm.me", null, "Location"]
             as Array<String?>;
         for (var i = 0; i < want.size(); i++) {
             var text = want[i];
@@ -390,7 +390,7 @@ class AboutTest {
             var h = (i % 2 == 1) ? value : layout.line;
             Test.assertEqualMessage(layout.ys[i + 1], layout.ys[i] + layout.counts[i] * h, "block " + (i + 1) + " right under the one before");
         }
-        Test.assertMessage(layout.ys[7] > layout.ys[5] + layout.counts[5] * value, "a gap before the font");
+        Test.assertMessage(layout.ys[7] > layout.ys[5] + layout.counts[5] * value, "a gap before Location");
         var page = new AboutRecorder(dc);
         About.draw(page as Graphics.Dc, layout, 0, false);
         Test.assertMessage(page.texts.size() >= 6, "the draw at the top reaches the contact");
@@ -400,6 +400,20 @@ class AboutTest {
             Test.assertEqual(page.colours[i], About.colourOf(lines.kinds[i], false));
         }
         Test.assertEqual(page.texts[0], "Version");
+        return true;
+    }
+
+    // What the Positioning permission is for (issue #71), after the contact: a label and a note, then
+    // a gap before the font.
+    (:test)
+    static function thePageSaysWhatThePositionIsFor(logger as Test.Logger) as Boolean {
+        var ids = About.texts();
+        var kinds = About.kinds();
+        Test.assert(ids[7] == Rez.Strings.AboutLocation && kinds[7] == About.LABEL);
+        Test.assert(ids[8] == Rez.Strings.AboutLocationNote && kinds[8] == About.NOTE);
+        Test.assert(ids[9] == null && kinds[9] == About.SPACE);
+        var note = WatchUi.loadResource(Rez.Strings.AboutLocationNote) as String;
+        Test.assert(note.find("06:00") != null && note.find("18:00") != null && note.find("Positioning") != null);
         return true;
     }
 
@@ -414,8 +428,8 @@ class AboutTest {
         var wantKinds = [About.LABEL, About.VALUE, About.NOTE, About.NOTE, About.SPACE, About.LABEL, About.VALUE, About.NOTE]
             as Array<Number>;
         for (var i = 0; i < want.size(); i++) {
-            Test.assertMessage(ids[7 + i] == want[i], "block " + (7 + i) + " of the credit");
-            Test.assertEqualMessage(kinds[7 + i], wantKinds[i], "block " + (7 + i) + "'s kind");
+            Test.assertMessage(ids[10 + i] == want[i], "block " + (10 + i) + " of the credit");
+            Test.assertEqualMessage(kinds[10 + i], wantKinds[i], "block " + (10 + i) + "'s kind");
         }
         Test.assertEqual(WatchUi.loadResource(Rez.Strings.AboutCopyright) as String,
             "Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)");

@@ -53,6 +53,8 @@
   --c-amber: #f5b42e;
   --c-green: #a9cf3e;
   --c-blue: #8ec9e8;
+  --c-rainbow: conic-gradient(#ee8672, #f5b42e, #eed64e, #a9cf3e, #8ec9e8, #b093dc, #ee8672);
+  --c-split: linear-gradient(90deg, #8ec9e8 50%, #f5b42e 50%);
   --c-cream: #e9dccb;
   --c-red: #fe0101;
   --c-coral: #ff8f5f;
@@ -364,7 +366,8 @@ footer a:hover { color: var(--rain); }
             <li><b>Time</b><span>on or off. With the time off, the time under the nose is gone; the eyes, the date and the rest stay. On an AMOLED screen the always-on time stays.</span></li>
             <li><b>Trail colour</b><span><i class="sw" style="background:var(--c-cream)"></i> <i class="sw" style="background:var(--c-red)"></i> <i class="sw" style="background:var(--c-coral)"></i> <i class="sw" style="background:var(--c-amber)"></i> <i class="sw" style="background:var(--c-rose)"></i> <i class="sw" style="background:var(--c-pink)"></i> <i class="sw" style="background:var(--c-mint)"></i> <i class="sw" style="background:var(--c-sky)"></i> cream, red, coral, amber, rose, pink, mint or sky.</span></li>
             <li><b>Newest print</b><span>as the trail, or any of the trail's colours.</span></li>
-            <li><b>Eye colour</b><span><i class="sw" style="background:var(--c-amber)"></i> <i class="sw" style="background:var(--c-green)"></i> <i class="sw" style="background:var(--c-blue)"></i> amber, green or blue.</span></li>
+            <li><b>Eye colour</b><span><i class="sw" style="background:var(--c-amber)"></i> <i class="sw" style="background:var(--c-green)"></i> <i class="sw" style="background:var(--c-blue)"></i> <i class="sw" style="background:var(--c-rainbow)"></i> <i class="sw" style="background:var(--c-split)"></i> amber, green, blue, red pupil rainbow, violet pupil rainbow, split (blue and amber), adaptive or changing. Adaptive follows the sun: violet at night, red about sunrise and sunset, blue at midday. Changing has a colour a day, Monday red to Sunday pink.</span></li>
+            <li><b>Intensity</b><span>soft or saturated, for every eye colour. Not on MIP screens, where the eyes are flat colours.</span></li>
             <li><b>Eyes</b><span>sleepy, relaxed, alert or wide open.</span></li>
             <li><b>Pupils</b><span>slit, narrow, medium or wide.</span></li>
             <li><b>Minute and hour blink</b><span>half, full or off.</span></li>
@@ -374,6 +377,7 @@ footer a:hover { color: var(--rain); }
             <li><b>Date</b><span>on or off.</span></li>
           </ul>
           <p class="note">Settings available in the face's Customize menu and in the Connect IQ app on your phone.</p>
+          <p class="note">The face asks for the Positioning permission, which you accept when you install the face or update it from a version without it, so that adaptive eyes follow the actual sunrise and sunset where you are. It reads the watch's last known position (from its GPS, else the current activity's, else the weather's location), never starts the GPS, and sends it nowhere. Until the watch has a position, adaptive eyes take sunrise at 06:00 and sunset at 18:00.</p>
           <a class="btn btn-primary" href="https://apps.garmin.com/apps/eb0e8421-f5c3-4ca6-82d7-1973d870cd5e">Get Cateye Time <small>Connect IQ</small></a>
         </div>
       </article>
@@ -402,7 +406,7 @@ footer a:hover { color: var(--rain); }
     <p class="kicker">Devices</p>
     <h2 id="devices-h">72 products, AMOLED and MIP</h2>
     <div class="devices">
-      <p><strong>Watches with Connect IQ 5.0 or newer: round and rectangular ones with an AMOLED screen, but the Instinct Crossover AMOLED, and round ones with a 64-colour MIP screen.</strong> On a MIP screen the trail and the eyes have fewer colours, and the whole face stays on between glances, updated once a minute. The fēnix 7S, 7S Pro, 7, 7 Pro, 8 Solar 47mm and 9 Pro Solar 47mm and the Forerunner 255, 255S and 955 have smaller screens, where the paw prints would be too small: on them the face has no trail. On the rectangular Venu Sq 2 and Venu X1 the face is a circle, with the corners black. <a href="https://github.com/wkusnierczyk/garmin-cateye-time/blob/main/docs/devices.md">The list</a></p>
+      <p><strong>Watches with Connect IQ 5.0 or newer: round and rectangular ones with an AMOLED screen, but the Instinct Crossover AMOLED, and round ones with a 64-colour MIP screen.</strong> On a MIP screen the trail has fewer colours, the eyes are flat colours of the screen's own, and the whole face stays on between glances, updated once a minute. The fēnix 7S, 7S Pro, 7, 7 Pro, 8 Solar 47mm and 9 Pro Solar 47mm and the Forerunner 255, 255S and 955 have smaller screens, where the paw prints would be too small: on them the face has no trail. On the rectangular Venu Sq 2 and Venu X1 the face is a circle, with the corners black. <a href="https://github.com/wkusnierczyk/garmin-cateye-time/blob/main/docs/devices.md">The list</a></p>
       <span class="badge">AMOLED and MIP</span>
     </div>
   </div>

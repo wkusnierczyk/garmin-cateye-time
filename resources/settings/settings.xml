@@ -53,6 +53,19 @@
             <listEntry value="0">@Strings.IrisAmber</listEntry>
             <listEntry value="1">@Strings.IrisGreen</listEntry>
             <listEntry value="2">@Strings.IrisBlue</listEntry>
+            <listEntry value="3">@Strings.IrisRedRainbow</listEntry>
+            <listEntry value="4">@Strings.IrisVioletRainbow</listEntry>
+            <listEntry value="5">@Strings.IrisSplit</listEntry>
+            <listEntry value="6">@Strings.IrisAdaptive</listEntry>
+            <listEntry value="7">@Strings.IrisChanging</listEntry>
+        </settingConfig>
+    </setting>
+    <!-- On a MIP screen the irises are flat, and this does nothing there (Settings.flatIrises); the
+         watch's menu has no row for it there. -->
+    <setting propertyKey="@Properties.intensity" title="@Strings.SettingIntensity">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.IntensitySoft</listEntry>
+            <listEntry value="1">@Strings.IntensitySaturated</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.eyeOpenness" title="@Strings.SettingEyeOpenness">

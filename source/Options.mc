@@ -66,8 +66,13 @@ module Options {
             new Option("leaderColour", Rez.Strings.SettingLeaderColour,
                 ([Rez.Strings.LeaderTrail] as Array<ResourceId>).addAll(colours()), 0),
             new Option("irisColour", Rez.Strings.SettingIrisColour, [
-                Rez.Strings.IrisAmber, Rez.Strings.IrisGreen, Rez.Strings.IrisBlue
+                Rez.Strings.IrisAmber, Rez.Strings.IrisGreen, Rez.Strings.IrisBlue,
+                Rez.Strings.IrisRedRainbow, Rez.Strings.IrisVioletRainbow, Rez.Strings.IrisSplit,
+                Rez.Strings.IrisAdaptive, Rez.Strings.IrisChanging
             ] as Array<ResourceId>, 1),
+            new Option("intensity", Rez.Strings.SettingIntensity, [
+                Rez.Strings.IntensitySoft, Rez.Strings.IntensitySaturated
+            ] as Array<ResourceId>, 0),
             new Option("eyeOpenness", Rez.Strings.SettingEyeOpenness, [
                 Rez.Strings.EyesSleepy, Rez.Strings.EyesRelaxed, Rez.Strings.EyesAlert,
                 Rez.Strings.EyesWide

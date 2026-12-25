@@ -1,9 +1,33 @@
 <drawables>
     <!-- Written by tools/make-artwork.py (make artwork): do not edit. -->
-    <bitmap id="IrisAmberLeft" filename="IrisAmberLeft.png"/>
-    <bitmap id="IrisAmberRight" filename="IrisAmberRight.png"/>
-    <bitmap id="IrisGreenLeft" filename="IrisGreenLeft.png"/>
-    <bitmap id="IrisGreenRight" filename="IrisGreenRight.png"/>
-    <bitmap id="IrisBlueLeft" filename="IrisBlueLeft.png"/>
-    <bitmap id="IrisBlueRight" filename="IrisBlueRight.png"/>
+    <bitmap id="IrisRedSoft" filename="IrisRedSoft.png" dithering="none"/>
+    <bitmap id="IrisAmberSoft" filename="IrisAmberSoft.png" dithering="none"/>
+    <bitmap id="IrisYellowSoft" filename="IrisYellowSoft.png" dithering="none"/>
+    <bitmap id="IrisGreenSoft" filename="IrisGreenSoft.png" dithering="none"/>
+    <bitmap id="IrisBlueSoft" filename="IrisBlueSoft.png" dithering="none"/>
+    <bitmap id="IrisVioletSoft" filename="IrisVioletSoft.png" dithering="none"/>
+    <bitmap id="IrisPinkSoft" filename="IrisPinkSoft.png" dithering="none"/>
+    <bitmap id="RainbowRedSlitSoft" filename="RainbowRedSlitSoft.png" dithering="none"/>
+    <bitmap id="RainbowVioletSlitSoft" filename="RainbowVioletSlitSoft.png" dithering="none"/>
+    <bitmap id="RainbowRedNarrowSoft" filename="RainbowRedNarrowSoft.png" dithering="none"/>
+    <bitmap id="RainbowVioletNarrowSoft" filename="RainbowVioletNarrowSoft.png" dithering="none"/>
+    <bitmap id="RainbowRedMediumSoft" filename="RainbowRedMediumSoft.png" dithering="none"/>
+    <bitmap id="RainbowVioletMediumSoft" filename="RainbowVioletMediumSoft.png" dithering="none"/>
+    <bitmap id="RainbowRedWideSoft" filename="RainbowRedWideSoft.png" dithering="none"/>
+    <bitmap id="RainbowVioletWideSoft" filename="RainbowVioletWideSoft.png" dithering="none"/>
+    <bitmap id="IrisRedSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="IrisAmberSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="IrisYellowSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="IrisGreenSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="IrisBlueSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="IrisVioletSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="IrisPinkSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="RainbowRedSlitSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="RainbowVioletSlitSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="RainbowRedNarrowSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="RainbowVioletNarrowSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="RainbowRedMediumSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="RainbowVioletMediumSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="RainbowRedWideSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="RainbowVioletWideSaturated" filename="None.png" dithering="none"/>
 </drawables>

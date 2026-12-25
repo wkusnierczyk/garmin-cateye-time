@@ -55,17 +55,17 @@ module About {
     const ARROW = 0.03;
 
     // The page's blocks, in order: what each is, and its text (null for a gap): Version, Build and
-    // Contact, each a label over its value; the font, its copyright line and that the face draws a
+    // Contact, each a label over its value; what the Positioning permission is for (issue #71); the font, its copyright line and that the face draws a
     // modified version; the licence and its address; the way to its full text.
     function kinds() as Array<Number> {
-        return [LABEL, VALUE, LABEL, VALUE, LABEL, VALUE, SPACE, LABEL, VALUE, NOTE, NOTE, SPACE, LABEL, VALUE, NOTE, SPACE,
-            TITLE] as Array<Number>;
+        return [LABEL, VALUE, LABEL, VALUE, LABEL, VALUE, SPACE, LABEL, NOTE, SPACE, LABEL, VALUE, NOTE, NOTE, SPACE, LABEL,
+            VALUE, NOTE, SPACE, TITLE] as Array<Number>;
     }
 
     function texts() as Array<ResourceId?> {
         var r = Rez.Strings;
         return [r.AboutVersion, r.AppVersion, r.AboutBuild, r.AppCommit, r.AboutContact, r.AboutContactAddress, null,
-            r.AboutFont, r.AboutFontName, r.AboutCopyright, r.AboutModified, null, r.AboutLicence, r.AboutLicenceName,
+            r.AboutLocation, r.AboutLocationNote, null, r.AboutFont, r.AboutFontName, r.AboutCopyright, r.AboutModified, null, r.AboutLicence, r.AboutLicenceName,
             r.AboutLicenceLink, null, r.AboutFullText] as Array<ResourceId?>;
     }
 

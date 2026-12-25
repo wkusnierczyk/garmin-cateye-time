@@ -31,7 +31,7 @@ class EyesTest {
             Test.assertEqual(dc.getTextWidthInPixels("F", font), width);
             Test.assertEqual(dc.getFontHeight(font), height);
         }
-        var iris = Toybox.WatchUi.loadResource(Rez.Drawables.IrisGreenLeft) as Graphics.BitmapReference;
+        var iris = Toybox.WatchUi.loadResource(Rez.Drawables.IrisGreenSoft) as Graphics.BitmapReference;
         Test.assertEqual(iris.getWidth(), width);
         Test.assertEqual(iris.getHeight(), height);
         return true;

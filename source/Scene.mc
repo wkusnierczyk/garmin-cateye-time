@@ -76,7 +76,7 @@ class Scene {
 
     function initialize(from as Settings, dc as Graphics.Dc) {
         settings = from;
-        eyes = new Eyes(from.iris, from.openness, from.pupil);
+        eyes = new Eyes(from.colour, from.openness, from.pupil);
 
         slots = [] as Array<String>;
         shades = [] as Array<Number>;

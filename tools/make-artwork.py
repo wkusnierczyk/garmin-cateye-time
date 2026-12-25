@@ -12,8 +12,9 @@ For each resolution, resources-<shape>-<W>x<H>/ (Connect IQ's device family) get
   fonts/Prints        a seconds print for each of the 60 slots, turned as the gait has it (§3.1);
                       on a face narrower than PAWS_SIDE, no prints: the id names the Nose's font,
                       which the build needs for the name and the face never loads as prints there
-  screen/screen.xml   only on a face narrower than PAWS_SIDE: SecondsPaws false, which turns the
-                      paws off on that screen (§2, §11), over resources/screen/screen.xml's true
+  screen/screen.xml   on a face narrower than PAWS_SIDE, SecondsPaws false, which turns the paws
+                      off on that screen (§2, §11), over resources/screen/screen.xml's true; on a
+                      MIP face, FlatIrises true, below
   fonts/Digits        the time's digits and colon, Fredoka Light, 42 points at 416 px (§4)
   fonts/Date          the date's characters (§4.5), Fredoka Medium, 30 points at 416 px: only those
                       of the English weekdays' and months' abbreviations, the digits and the space,
@@ -35,7 +36,14 @@ For each resolution, resources-<shape>-<W>x<H>/ (Connect IQ's device family) get
                       VEIL_PIECES times side by side
   fonts/Pupils        the four pupils (§5.4), for the left and the right eye
   fonts/fonts.xml
-  drawables/Iris<Colour><Side>.png, irises.xml    the irises (§5.5)
+  drawables/Iris<Hue><Intensity>.png   the one-hue irises (§5.5), the right eye's (the watch
+                      mirrors it for the left, Eyes): each of HUES, Soft and Saturated; on a MIP
+                      face (FLAT_SIDE) its one flat colour, Soft's id, and Saturated's the stand-in
+                      None.png, which the face never loads there
+  drawables/Rainbow<Band><Pupil><Intensity>.png   the rainbows (§5.5), the right eye's, named by
+                      the band against the pupil, one per pupil, the bands from the pupil's edge
+  drawables/irises.xml
+  screen/screen.xml   on a MIP face, FlatIrises true (and SecondsPaws false narrower than PAWS_SIDE)
 
 with the sections those of design/DESIGN.md. Its reference arithmetic, design/canvas/Glow.dc.html,
 is what the shapes below are taken from. Sizes are fractions of the face's side (§15 there): the
@@ -53,7 +61,8 @@ Usage:
   tools/make-artwork.py --check    compare it with what would be written, pixel by pixel
 
 Needs Pillow, the version the Makefile names (GRAPHICS_PILLOW_VERSION): another may draw an
-edge differently, and --check compares pixels. The irises may differ by IRIS_ROUNDING: their
+edge differently, and --check compares pixels; and numpy (GRAPHICS_NUMPY_VERSION) for the rainbows,
+imported only there, so that tools/launcher_icon.py, which takes the shapes from here, needs none. The irises may differ by IRIS_ROUNDING: their
 shading is rounded from fractions, which another processor can work out a hair apart. The
 digits are drawn by the FreeType that Pillow's wheels bundle, from the outlines at SUPERSAMPLE
 times their size and averaged down, as the shapes are, so that no hinting decides a pixel; the
@@ -138,9 +147,36 @@ PUPIL_ROUND = (-2, -3, 28)    # centre and radius of the widest
 
 IRIS_CENTRE = (-2, -8)
 IRIS_RADIUS = 62
-IRISES = (('Amber', ('#FFE27A', '#F5B42E', '#B8650F')),
-          ('Green', ('#EEF7A6', '#A9CF3E', '#4E7A12')),
-          ('Blue', ('#DDF3FF', '#8EC9E8', '#2F6E96')))
+# The one-hue irises (§5.5; issue #71), in the order of source/utils/Hues.mc: each hue's three stops
+# (inner, middle, rim) Soft and Saturated, and its flat colour on MIP, one of the 64. Soft Amber,
+# Green and Blue are the first build's irises, unchanged; Saturated's are the owner's round 3 stops
+# (25 December 2026); Amber is the orange of Adaptive's day. The other hues' stops are their middle
+# with 55 % white inside and 50 % black at the rim, as mocked. The middle stop is the Time colour.
+HUES = (('Red', ('#F7C9C0', '#EE8672', '#774339'), ('#FF9B9B', '#FF2020', '#801010'), '#FF0000'),
+        ('Amber', ('#FFE27A', '#F5B42E', '#B8650F'), ('#FFE03A', '#FF9A00', '#8C3800'), '#FFAA00'),
+        ('Yellow', ('#F7EDAF', '#EED64E', '#776B27'), ('#FFF38C', '#FFE500', '#807300'), '#FFFF00'),
+        ('Green', ('#EEF7A6', '#A9CF3E', '#4E7A12'), ('#EAFF4A', '#7ED600', '#2B5E00'), '#55FF00'),
+        ('Blue', ('#DDF3FF', '#8EC9E8', '#2F6E96'), ('#B5F0FF', '#1FA8FF', '#00427F'), '#00AAFF'),
+        ('Violet', ('#DBCEEF', '#B093DC', '#584A6E'), ('#D2A1FF', '#9A2EFF', '#4D1780'), '#AA00FF'),
+        ('Pink', ('#F5D2E4', '#E99AC2', '#754D61'), ('#FFA8D3', '#FF3D9E', '#801F4F'), '#FF55AA'))
+INTENSITIES = ('Soft', 'Saturated')
+# The rainbows' six bands, red to violet (§5.5): Soft, Saturated, and MIP's flat ones. A rainbow is
+# named by the band against the pupil: Red runs red to violet outward, Violet the other way, violet to
+# red (the owner's name for it, 25 December 2026, issue #71; tools/check-irises.py holds the pixels
+# against the pupil to the name).
+BANDS = {'Soft': ('#EE8672', '#F5B42E', '#EED64E', '#A9CF3E', '#8EC9E8', '#B093DC'),
+         'Saturated': ('#FF2020', '#FF8C00', '#FFE500', '#22C83A', '#1E6CFF', '#9A2EFF'),
+         'Flat': ('#FF0000', '#FFAA00', '#FFFF00', '#55FF00', '#00AAFF', '#AA00FF')}
+RAINBOWS = (('Red', False), ('Violet', True))     # name, the bands reversed
+PUPILS = ('Slit', 'Narrow', 'Medium', 'Wide')   # the pupil setting's values, for the rainbows' names
+# Samples each way per pixel of a rainbow's colour on AMOLED; on MIP one, for crisp bands.
+RAINBOW_SAMPLES = 3
+# The rainbow's depth: lighter by the pupil, darker at the rim, as mocked.
+RAINBOW_LIGHT, RAINBOW_DARK = 0.18, 0.30
+# The widest face with a MIP screen (§2, issue #61: 218, 240, 260 and 280 px are MIP alone, the
+# others AMOLED alone). Its irises are flat, of the 64 colours, with no fibres and no shadow, and drawn
+# with no dithering; it has no Intensity (owner, 25 December 2026, issue #71).
+FLAT_SIDE = 280
 FIBRES = 36
 FIBRE_FROM, FIBRE_TO, FIBRE_WIDTH, FIBRE_TURN = 9, 66, 0.9, 0.05
 FIBRE_LIGHT = ('#FFF6C4', 0.22)
@@ -541,6 +577,168 @@ def iris(side, stops):
     return image
 
 
+def iris_mask(side):
+    """The pixels an iris colours: the widest-open eye and IRIS_MARGIN about it (iris)."""
+    width, height = eye_cell(side)
+    widest = eye_points(side, [(x, y * max(o for _, o in OPENNESS)) for x, y in outline(EYE)])
+    shown = Cell(width, height)
+    shown.fill(widest)
+    shown.stroke(widest, 2 * IRIS_MARGIN)
+    return shown.coverage()
+
+
+def flat_iris(side, colour):
+    """A MIP iris (§5.5): one flat colour over the iris's pixels, black beyond."""
+    image = Image.new('RGB', eye_cell(side))
+    image.paste(Image.new('RGB', image.size, rgb(colour)), (0, 0), iris_mask(side).point(lambda v: 255 if v else 0))
+    return image
+
+
+def eye_grid(side, samples):
+    """The cell's sample points, `samples` each way per pixel, in the eye's own box: (x, y) arrays."""
+    import numpy as np
+    width, height = eye_cell(side)
+    unit = side * UNIT * EYE_SIZE
+    a = math.radians(-EYE_TILT)
+    xs = (np.arange(width * samples) + 0.5) / samples - width / 2
+    ys = (np.arange(height * samples) + 0.5) / samples - height / 2
+    x, y = np.meshgrid(xs / unit, ys / unit)
+    return x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
+
+
+def edge_distance(x, y, points):
+    """Each point's distance to a closed outline, and whether it is inside."""
+    import numpy as np
+    p = np.asarray(points, dtype=float)
+    q = np.roll(p, -1, axis=0)
+    near = np.full(x.shape, np.inf)
+    inside = np.zeros(x.shape, dtype=bool)
+    for (x0, y0), (x1, y1) in zip(p, q):
+        dx, dy = x1 - x0, y1 - y0
+        t = np.clip(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy or 1e-12), 0, 1)
+        near = np.minimum(near, np.hypot(x - x0 - t * dx, y - y0 - t * dy))
+        inside ^= ((y0 > y) != (y1 > y)) & (x < dx * (y - y0) / (dy or 1e-12) + x0)
+    return near, inside
+
+
+def ring(side, samples, pupil):
+    """How far out each sample is, from the pupil's edge, 0, to the widest-open eye's rim, 1, in
+    proportion between (§5.5): so the first band is against the pupil, whatever the pupil and the
+    openness. A pupil per bitmap, then: 4 a side where a one-hue iris has one."""
+    import numpy as np
+    x, y = eye_grid(side, samples)
+    rim = [(px, py * max(o for _, o in OPENNESS)) for px, py in outline(EYE)]
+    to_pupil, in_pupil = edge_distance(x, y, pupil_shapes()[pupil])
+    to_rim, in_eye = edge_distance(x, y, rim)
+    out = np.where(in_pupil, 0.0, to_pupil)
+    inward = np.where(in_eye, to_rim, 0.0)
+    return np.clip(out / np.maximum(out + inward, 1e-6), 0, 1)
+
+
+def oklab(colour):
+    def linear(c):
+        c /= 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (linear(c) for c in rgb(colour))
+    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
+
+
+def bands(stops, t):
+    """The colour along the bands at t: each band's colour pure at its middle, blended in OKLab
+    between, the first band's pure at the pupil's edge."""
+    import numpy as np
+    labs = np.array([oklab(s) for s in stops])
+    n = len(stops)
+    at = np.clip(t * n - 0.5, 0, n - 1)
+    i = np.minimum(at.astype(int), n - 2)
+    f = (at - i)[..., None]
+    lab = labs[i] * (1 - f) + labs[i + 1] * f
+    big_l, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+    l = (big_l + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m = (big_l - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s = (big_l - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    lin = np.clip(np.stack([4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+                            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+                            -0.0041960863 * l - 0.7034186147 * m + 1.7076926715 * s], -1), 0, 1)
+    return 255 * np.where(lin <= 0.0031308, 12.92 * lin, 1.055 * lin ** (1 / 2.4) - 0.055)
+
+
+def rainbow(side, stops, t):
+    """The right eye's rainbow iris on AMOLED (§5.5): the bands along t (ring, at RAINBOW_SAMPLES),
+    lighter by the pupil and darker at the rim, then iris()'s fibres and lid shadow."""
+    import numpy as np
+    width, height = eye_cell(side)
+    n = RAINBOW_SAMPLES
+    colour = bands(stops, t)
+    colour = colour + (255 - colour) * np.clip(RAINBOW_LIGHT * (0.5 - t), 0, None)[..., None]
+    colour = colour * (1 - np.clip(RAINBOW_DARK * (t - 0.5), 0, None)[..., None])
+    colour = colour.reshape(height, n, width, n, 3).mean(axis=(1, 3))
+    cx, cy = IRIS_CENTRE
+    for parity, (tone, strength) in zip((0, 1), (FIBRE_LIGHT, FIBRE_DARK)):
+        cell = Cell(width, height)
+        for k in range(parity, FIBRES, 2):
+            turn = FIBRE_TURN + 2 * math.pi * k / FIBRES
+            across = (-math.sin(turn) * FIBRE_WIDTH / 2, math.cos(turn) * FIBRE_WIDTH / 2)
+            ends = [(cx + r * math.cos(turn), cy + r * math.sin(turn)) for r in (FIBRE_FROM, FIBRE_TO)]
+            cell.fill(eye_points(side, [
+                (ends[0][0] + across[0], ends[0][1] + across[1]), (ends[1][0] + across[0], ends[1][1] + across[1]),
+                (ends[1][0] - across[0], ends[1][1] - across[1]), (ends[0][0] - across[0], ends[0][1] - across[1])]))
+        cover = np.array(cell.coverage(), dtype=float)[..., None] / 255 * strength
+        colour = colour + (np.array(rgb(tone), dtype=float) - colour) * cover
+    _, y = eye_grid(side, 1)
+    down = np.clip((y - SHADOW_TOP) / (SHADOW_END - SHADOW_TOP), 0, 1)[..., None]
+    colour = colour * (1 - SHADOW * (1 - down))
+    colour = np.where((np.array(iris_mask(side)) > 0)[..., None], colour, 0)
+    return Image.fromarray(np.uint8(np.clip(colour + 0.5, 0, 255)))
+
+
+def flat_rainbow(side, stops, t):
+    """The right eye's rainbow on MIP: six solid bands of flat colours along t (ring, one sample a
+    pixel), crisp edges, no fibres and no shadow."""
+    import numpy as np
+    colour = np.array([rgb(s) for s in stops], dtype=float)[np.clip((t * len(stops)).astype(int), 0, len(stops) - 1)]
+    colour = np.where((np.array(iris_mask(side)) > 0)[..., None], colour, 0)
+    return Image.fromarray(np.uint8(colour))
+
+
+def irises(side):
+    """Every iris of a face, {id: image}, the right eye's: the watch draws the left one as its mirror
+    (Eyes.mirrored), which halves the build; and the ids that stand in, on MIP, for Saturated's,
+    which the face never loads there (Settings: no Intensity)."""
+    flat = side <= FLAT_SIDE
+    images, stand_ins = {}, []
+
+    def right(name, image):
+        images[name] = image
+
+    for name, soft, saturated, mip in HUES:
+        for intensity, stops in zip(INTENSITIES, (soft, saturated)):
+            if not flat:
+                right(f'Iris{name}{intensity}', iris(side, stops))
+            elif intensity == 'Soft':
+                right(f'Iris{name}{intensity}', flat_iris(side, mip))
+            else:
+                stand_ins.append(f'Iris{name}{intensity}')
+    for pupil, pupil_name in enumerate(PUPILS):
+        t = ring(side, 1 if flat else RAINBOW_SAMPLES, pupil)
+        for name, reverse in RAINBOWS:
+            for intensity in INTENSITIES:
+                stops = BANDS['Flat' if flat else intensity]
+                stops = stops[::-1] if reverse else stops
+                if not flat:
+                    right(f'Rainbow{name}{pupil_name}{intensity}', rainbow(side, stops, t))
+                elif intensity == 'Soft':
+                    right(f'Rainbow{name}{pupil_name}{intensity}', flat_rainbow(side, stops, t))
+                else:
+                    stand_ins.append(f'Rainbow{name}{pupil_name}{intensity}')
+    return images, stand_ins
+
+
 # ------------------------------------------------------------------ the files
 
 def font(name, first, cells):
@@ -617,17 +815,23 @@ def artwork(side):
         fonts.insert(0, ('Prints', 'Nose'))
     files['fonts/fonts.xml'] = ('<fonts>\n' + NOTE + ''.join(
         f'    <font id="{n}" filename="{f}.fnt" antialias="true"/>\n' for n, f in fonts) + '</fonts>\n')
-    if not paws:
+    flat = side <= FLAT_SIDE
+    if not paws or flat:
         files['screen/screen.xml'] = ('<resources>\n' + NOTE
-                                      + '    <jsonData id="SecondsPaws">false</jsonData>\n</resources>\n')
+                                      + ('    <jsonData id="SecondsPaws">false</jsonData>\n' if not paws else '')
+                                      + ('    <jsonData id="FlatIrises">true</jsonData>\n' if flat else '')
+                                      + '</resources>\n')
 
-    ids = []
-    for name, stops in IRISES:
-        for which, image in zip(('Left', 'Right'), both_eyes(iris(side, stops))):
-            ids.append(f'Iris{name}{which}')
-            files[f'drawables/{ids[-1]}.png'] = image
-    files['drawables/irises.xml'] = ('<drawables>\n' + NOTE + ''.join(
-        f'    <bitmap id="{i}" filename="{i}.png"/>\n' for i in ids) + '</drawables>\n')
+    images, stand_ins = irises(side)
+    for i, image in images.items():
+        files[f'drawables/{i}.png'] = image
+    # On MIP no dithering: the flat colours are the screen's own, and the bands' edges crisp.
+    dither = ' dithering="none"' if flat else ''
+    lines = [f'    <bitmap id="{i}" filename="{i}.png"{dither}/>\n' for i in images]
+    if stand_ins:
+        files['drawables/None.png'] = Image.new('RGB', (1, 1))
+        lines += [f'    <bitmap id="{i}" filename="None.png"{dither}/>\n' for i in stand_ins]
+    files['drawables/irises.xml'] = '<drawables>\n' + NOTE + ''.join(lines) + '</drawables>\n'
     return files
 
 

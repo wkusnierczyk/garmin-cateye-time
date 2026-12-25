@@ -33,7 +33,13 @@ smooth edge with what is behind it:
 | `Pupils` | the four pupils, each for the left and the right eye, from `A` on |
 | `LidsSleepy`, `LidsRelaxed`, `LidsAlert`, `LidsWide` | what the eyelids cover when open, half shut and shut, each for the left and the right eye |
 
-The irises are the only shaded parts and are ordinary bitmaps, `Iris<Colour><Side>.png`.
+The irises are the only shaded parts and are ordinary bitmaps, the right eye's alone (the watch
+mirrors it for the left, `Eyes.mirrored`): `Iris<Hue><Intensity>.png` for the seven hues (red, amber,
+yellow, green, blue, violet, pink), Soft and Saturated, and `Rainbow<Band><Pupil><Intensity>.png` for the
+two rainbows, one per pupil so that the named band is against the pupil (`design/DESIGN.md` §5.5). On
+a MIP screen (280 px and narrower) they are flat colours of its 64, Soft's ids alone, with
+`dithering="none"`; Saturated's ids name a 1-pixel stand-in, `None.png`, which the face never loads
+there, and `screen/screen.xml` sets `FlatIrises`.
 
 The font sheets are grey, not white with an alpha channel: `monkeyc` takes a pixel's coverage from its
 brightness and ignores the alpha, so a white sheet compiles without smooth edges and without a warning.

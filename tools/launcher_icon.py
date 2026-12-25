@@ -32,7 +32,7 @@ _spec.loader.exec_module(artwork)
 # icon's sides (option C of the owner's pick, issue #37).
 EYE_WIDTH = 1.04
 
-IRIS = dict(artwork.IRISES)['Green']
+IRIS = {name: soft for name, soft, _, _ in artwork.HUES}['Green']
 OPENNESS = dict(artwork.OPENNESS)['Wide']
 PUPIL = artwork.PUPIL_WIDTHS[-1]
 

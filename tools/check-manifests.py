@@ -16,7 +16,10 @@ Matrix Time's (wkusnierczyk/garmin-matrix-time#135).
     which extends the store builds' App. The name is @Strings.AppName in all three, and
     Premium's own comes from premium/resources-base/strings/strings.xml, the development
     build's from dev/resources-base/strings/strings.xml;
-  - none may ask for a permission: the face reads the clock and its own settings alone.
+  - each asks for Positioning, and for nothing else: the face reads the clock, its own settings,
+    and for Adaptive's sunrise and sunset the watch's last known position (issue #71), accepted at
+    install; with no position yet, Adaptive takes 06:00 and 18:00. The weather's location gives none
+    without it (simulator, 25 December 2026).
 
 manifest.xml is the one to edit first; copy the change across. Pure Python, no SDK.
 """
@@ -40,6 +43,9 @@ IDS = {
 
 # Each manifest's entry point: the development build's application extends the store builds'.
 ENTRIES = {LITE: 'App', PREMIUM: 'App', DEV: 'DevApp'}
+
+# The permissions every manifest asks for: Positioning, for Adaptive's sunrise and sunset (Daylight).
+PERMISSIONS = ['Positioning']
 
 # The attributes of <iq:application> that are allowed to differ (the entry as ENTRIES pins it),
 # replaced by a placeholder before the files are compared as text.
@@ -75,7 +81,9 @@ for path, expected in IDS.items():
     found = application_id(texts[path])
     ok(found == expected, f"{path} must carry its own application id, {expected}"
        + ("" if found == expected else f", not {found}"))
-    ok('uses-permission' not in texts[path], f"{path} must ask for no permission")
+    asked = re.findall(r'<iq:uses-permission\s+id="(\w+)"\s*/>', texts[path])
+    ok(asked == PERMISSIONS and texts[path].count('uses-permission') == len(PERMISSIONS),
+       f"{path} must ask for {', '.join(PERMISSIONS)} alone" + ("" if asked == PERMISSIONS else f", not {asked}"))
     entry = [a or b for a, b in ENTRY_RE.findall(APPLICATION_RE.search(texts[path]).group(0))]
     ok(entry == [ENTRIES[path]], f"{path} must enter at {ENTRIES[path]}" + ("" if entry == [ENTRIES[path]] else f", not {entry}"))
 

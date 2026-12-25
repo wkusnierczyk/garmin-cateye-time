@@ -11,9 +11,7 @@ class Settings {
         0xE9DCCB, 0xFE0101, 0xFF8F5F, 0xF5B42E, 0xF47FA0, 0xF4B6C2, 0x7FD6C2, 0x9FD3E6
     ] as Array<Number>;
 
-    // The time's colours (§4): the middle of each iris's gradient, in the order of Eyes.Iris
-    // (§5.5), and the light grey.
-    static const IRIS_MIDDLES = [0xF5B42E, 0xA9CF3E, 0x8EC9E8] as Array<Number>;
+    // The time's light grey (§4.3), with Time colour Light grey; with Eyes, EyeColour's.
     static const TIME_GREY = 0x9A8F84;
 
     // Each in the order of its setting's values.
@@ -27,10 +25,11 @@ class Settings {
     var paws as Boolean;
     // The trail's length in seconds.
     var trail as Number;
-    // Whether the time is in the eyes' colour, the middle of the iris's gradient (§4.3), rather
-    // than a grey (Light grey): the awake face's TIME_GREY, or always-on's own (timeColourOr).
+    // Whether the time is in the eyes' colour (§4.3, EyeColour.timeColour) rather than a grey
+    // (Light grey): the awake face's TIME_GREY, or always-on's own (timeColourOr).
     var timeInEyesColour as Boolean;
-    // The colour of the awake time's digits: the eyes', or the light grey.
+    // The colour of the awake time's digits and the date: the eyes', or the light grey. Adaptive's
+    // and Changing's changes with their hue (setHue).
     var timeColour as Number;
     // Whether the time is drawn under the nose, awake (§4); always-on draws it whatever this says
     // (§10).
@@ -38,6 +37,11 @@ class Settings {
     var trailColour as Number;
     var leaderColour as Number;
     var iris as Eyes.Iris;
+    // Intensity Saturated (§5.5), on a screen that has it: never on MIP (flatIrises), where the
+    // setting is kept but does nothing.
+    var saturated as Boolean;
+    // What the eye colour and the intensity make of the eyes, the time's colour and always-on's.
+    var colour as EyeColour;
     var openness as Eyes.Openness;
     var pupil as Eyes.Pupil;
     // How far the blink of a new minute or hour goes; OPEN is no blink.
@@ -58,22 +62,44 @@ class Settings {
         // The first value is the trail's own colour, whatever that is.
         leaderColour = chosen[5] == 0 ? trailColour : PALETTE[chosen[5] - 1];
         iris = chosen[6] as Eyes.Iris;
+        var flat = flatIrises();
+        saturated = chosen[7] == 1 && !flat;
+        colour = new EyeColour(iris, saturated, flat);
         // The first value is the eyes' colour, whichever iris is chosen.
         timeInEyesColour = chosen[2] == 0;
         timeColour = timeColourOr(TIME_GREY);
-        openness = chosen[7] as Eyes.Openness;
-        pupil = chosen[8] as Eyes.Pupil;
-        lapBlink = LAPS[chosen[9]];
-        casualBlink = CASUALS[chosen[10]];
-        ticks = chosen[11] == 1;
-        nose = chosen[12] == 1;
-        date = chosen[13] == 1;
+        openness = chosen[8] as Eyes.Openness;
+        pupil = chosen[9] as Eyes.Pupil;
+        lapBlink = LAPS[chosen[10]];
+        casualBlink = CASUALS[chosen[11]];
+        ticks = chosen[12] == 1;
+        nose = chosen[13] == 1;
+        date = chosen[14] == 1;
     }
 
     // The time's colour as the Time colour setting has it: the eyes', or else the grey given, which
     // the awake face and always-on each have their own of.
     function timeColourOr(grey as Number) as Number {
-        return timeInEyesColour ? IRIS_MIDDLES[iris] : grey;
+        return timeInEyesColour ? colour.timeColour() : grey;
+    }
+
+    // Adaptive's or Changing's hue of the moment (Face.follow), and the time's colour with it.
+    // Whether it changed, so that the eyes load their irises again (Eyes.follow).
+    function setHue(hue as Hues.Hue) as Boolean {
+        if (hue == colour.hue) {
+            return false;
+        }
+        colour.hue = hue;
+        timeColour = timeColourOr(TIME_GREY);
+        return true;
+    }
+
+    // Whether this screen's irises are flat colours, a MIP screen's of 64 (owner, 25 December 2026,
+    // issue #71): no gradients, no fibres, no shadow, and no Intensity, which leaves the watch's menu
+    // there (SettingsMenu.shown). A resource, FlatIrises, that the artwork of those screens sets true
+    // (tools/make-artwork.py, FLAT_SIDE).
+    static function flatIrises() as Boolean {
+        return WatchUi.loadResource(Rez.JsonData.FlatIrises) as Boolean;
     }
 
     // Whether this screen draws the seconds paws at all: not on a face narrower than 280 px, where

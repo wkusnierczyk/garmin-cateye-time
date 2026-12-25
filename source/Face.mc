@@ -51,6 +51,11 @@ class Face extends WatchUi.WatchFace {
     private var _burnIn as Boolean;
     // The lids the last update drew the eyes with, null if it drew no awake face; for the tests.
     private var _lids as [Blink.Lid, Blink.Lid]? = null;
+    // Adaptive's sunrise and sunset (§5.5), kept through changes of the settings.
+    private var _daylight as Daylight = new Daylight();
+    // The minute Adaptive's or Changing's hue was last worked out in, counted from the epoch as
+    // _dateReadAt is; -1 for a scene that has none yet.
+    private var _hueAt as Number = -1;
 
     function initialize() {
         WatchFace.initialize();
@@ -78,21 +83,64 @@ class Face extends WatchUi.WatchFace {
         if (mode == System.DISPLAY_MODE_OFF) {
             return;
         }
-        var scene = _scene;
-        if (scene == null) {
-            scene = new Scene(Settings.read(), dc);
-            _scene = scene;
-        }
         // Through Now, which the capture build answers from a frozen moment (#17).
         if (clock == null) {
             clock = Now.clockTime();
+        }
+        if (now == null) {
+            now = Now.seconds();
+        }
+        var scene = _scene;
+        if (scene == null) {
+            // The hue first, so that the eyes load the irises of the moment, once.
+            var settings = Settings.read();
+            _hueAt = -1;
+            follow(settings, clock, now);
+            scene = new Scene(settings, dc);
+            _scene = scene;
+        } else {
+            // The awake irises load again at the next awake update (drawWoken), not while always-on
+            // shows: always-on draws no iris.
+            follow(scene.settings, clock, now);
         }
         var lowPower = Now.alwaysOn(_asleep, mode);
         if (lowPower && _burnIn) {
             drawAlwaysOn(dc, scene, clock);
         } else {
-            drawWoken(dc, scene, clock, now != null ? now : Now.seconds(), lowPower);
+            drawWoken(dc, scene, clock, now, lowPower);
         }
+    }
+
+    // Adaptive's or Changing's hue (§5.5), worked out once a minute, in the second `now`: by the time
+    // of day and the day's sunrise and sunset (Daylight), or by the day of the week. Whether it
+    // changed. The awake eyes load their irises again at their next draw (Eyes.follow); always-on
+    // reads it at its update.
+    private function follow(settings as Settings, clock as System.ClockTime, now as Number) as Boolean {
+        if (!settings.colour.follows()) {
+            return false;
+        }
+        var minute = now / 60;
+        if (minute == _hueAt) {
+            return false;
+        }
+        _hueAt = minute;
+        var hue = settings.iris == Eyes.CHANGING
+            ? Hues.weekday(today()[0])
+            : _daylight.hueAt(clock, now);
+        return settings.setHue(hue);
+    }
+
+    // Today as Now.today has it, or the tests' date (setToday).
+    private function today() as [Number, Number, Number] {
+        var today = _today;
+        return today != null ? today : Now.today();
+    }
+
+    // For the tests: Adaptive's sunrise and daylight in minutes, the position never read (left out of
+    // a release build).
+    (:debug)
+    function pinDaylight(sunrise as Number, daylight as Number) as Void {
+        _daylight.pin(sunrise, daylight);
     }
 
     // The display's mode, or null where the watch cannot tell it. Not every watch has
@@ -203,11 +251,8 @@ class Face extends WatchUi.WatchFace {
         }
         var minute = now / 60;
         if (minute != _dateReadAt) {
-            var today = _today;
-            if (today == null) {
-                today = Now.today();
-            }
-            _date = Clock.date(today[0], today[1], today[2]);
+            var day = today();
+            _date = Clock.date(day[0], day[1], day[2]);
             _dateReadAt = minute;
         }
         dc.setColor(scene.settings.timeColour, Graphics.COLOR_TRANSPARENT);
@@ -222,6 +267,9 @@ class Face extends WatchUi.WatchFace {
     private function drawWoken(
         dc as Graphics.Dc, scene as Scene, clock as System.ClockTime, now as Number, resting as Boolean
     ) as Void {
+        // Adaptive's or Changing's hue, if it changed since the eyes were last drawn: a compare and
+        // nothing more otherwise.
+        scene.eyes.follow();
         var settings = scene.settings;
 
         var blinking = false;

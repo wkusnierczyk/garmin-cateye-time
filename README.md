@@ -82,7 +82,8 @@ On the watch, select steps a setting to its next value.
 | Time | on, off | on |
 | Trail colour | cream, red, coral, amber, rose, pink, mint, sky | cream |
 | Newest print | as the trail, or any of the same | as the trail |
-| Eye colour | amber, green, blue | green |
+| Eye colour | amber, green, blue, red pupil rainbow, violet pupil rainbow, split, adaptive, changing | green |
+| Intensity | soft, saturated | soft |
 | Eyes | sleepy, relaxed, alert, wide open | wide open |
 | Pupils | slit, narrow, medium, wide | medium |
 | Minute and hour blink | half, full, off | half |
@@ -91,8 +92,30 @@ On the watch, select steps a setting to its next value.
 | Nose | on, off | on |
 | Date | on, off | on |
 
-With *eyes*, the time and the date take the colour of the eyes, whichever you choose: amber, green or
-blue. The always-on time follows *Time colour*, *Eye colour*, *Eyes* and *Pupils* too.
+*Eye colour*: amber, green and blue are one colour each. The two rainbows have six bands, red,
+orange, yellow, green, blue and violet, each named by the band against the pupil: *red pupil rainbow*
+runs red to violet from the pupil out, *violet pupil rainbow* violet to red.
+*Split* is odd eyes, blue on the left and amber on the right. *Adaptive* changes with the sun: violet
+at night, red for the hour either side of sunrise and of sunset, and through the day orange, yellow,
+green, blue at midday, and back. *Changing* has a colour a day: Monday red, Tuesday orange, Wednesday
+yellow, Thursday green, Friday blue, Saturday violet, Sunday pink.
+
+*Intensity* is how vivid the eyes are, for every eye colour: *soft*, as the face always had them, or
+*saturated*. On a MIP screen the eyes are flat colours of the screen's own 64, the rainbows six crisp
+bands; *Intensity* does nothing there and is not in the watch's menu.
+
+**Location.** The face asks for the *Positioning* permission. A watch face cannot ask for it while
+it runs: the Connect IQ store lists it when you install the face, and installing accepts it; updating
+from a version without it (0.2.0 or older) asks you to accept it too. *Adaptive* uses the watch's last
+known position (from its GPS, else the current activity's, else the weather's location) to work out
+the day's sunrise and sunset on the watch; it never starts the GPS, and the position goes nowhere.
+Until the watch has a position, *Adaptive* takes sunrise at 06:00 and sunset at 18:00, and looks
+again every five minutes; with one, every hour. No other setting uses it.
+
+With *eyes*, the time and the date take the colour of the eyes: amber, green or blue as chosen,
+yellow for the rainbows, *Split*'s amber, and *Adaptive*'s and *Changing*'s colour of the moment. The
+always-on time follows *Time colour*, *Eye colour*, *Intensity*, *Eyes* and *Pupils* too; the
+always-on eyes are the eye colour's middle shade (the rainbows' yellow, *Split*'s each eye its own).
 
 *Time* off takes the time from under the nose, awake, and on a MIP screen between glances too, which
 show the awake face. On an AMOLED screen the always-on eyes and time stay.
@@ -104,7 +127,7 @@ do nothing until the paws are on. On a watch with no paws (below 280 px, above),
 and the phone's paws and trail settings do nothing.
 
 Last in the watch's menu, *About* shows the version on the watch, the build (the commit it was made
-from) and a contact address, then the font's credit and licence; select there, or a tap, shows the
+from) and a contact address, what the location permission is for, then the font's credit and licence; select there, or a tap, shows the
 licence's full text. Up and down, or a swipe, scroll.
 
 <p>

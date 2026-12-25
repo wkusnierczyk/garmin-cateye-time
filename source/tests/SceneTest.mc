@@ -490,7 +490,7 @@ class SceneTest {
                 Test.assertEqual(alwaysOn.fill, cases[k][3]);
                 Test.assertEqual(alwaysOn.pupils, cases[k][4]);
                 Test.assertEqual(alwaysOn.digitsColour,
-                    cases[k][2] == 1 ? AlwaysOnScene.GREY : Settings.IRIS_MIDDLES[scene.settings.iris]);
+                    cases[k][2] == 1 ? AlwaysOnScene.GREY : scene.settings.colour.timeColour());
             }
         } finally {
             for (var i = 0; i < keys.size(); i++) {

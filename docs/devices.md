@@ -43,8 +43,10 @@ fēnix 7X Solar, [issue #22](https://github.com/wkusnierczyk/garmin-cateye-time/
 
 * **The colours are as on AMOLED.** The screen has 64 colours, and snaps each to the nearest: the trail's
   fade becomes a few flat bands, and its oldest prints, the darkest, turn black, so a 60 s trail shows
-  about 48 s; the irises' gradients become a coarse speckle; Coral and Amber become the same orange.
-  Accepted as they are; there is no palette of the face's own for MIP.
+  about 48 s; Coral and Amber become the same orange. Accepted as they are. The irises alone have MIP
+  colours of their own (issue #71): flat, exact 64-colour values, the rainbows six crisp bands, with
+  no fibres or shadow, where the gradients became a coarse speckle; and no *Intensity*, which leaves the
+  watch's menu there.
 * **No always-on scene.** A MIP screen cannot burn in, and is on all the time: when the watch leaves high
   power, a few seconds after a glance, the face stays as it is awake, updated once a minute, with the
   eyes open and the trail as it stands at that update. No blink is drawn then: the update comes at the
