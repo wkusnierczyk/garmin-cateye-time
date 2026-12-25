@@ -43,6 +43,11 @@ endif
 # Set here alone, below for the development build: override, so that a LOGGED or DEVICE_LOG in
 # the environment or on the command line cannot give a store edition a log.
 override LOGGED :=
+# The manifest an edition's version is read from (APP_VERSION): its own, but Lite's for the
+# development build, which is built from the same source as Lite and so shows the version it was
+# built from; manifest-dev.xml's own version is not read (issue #76). Override, like APP_VERSION,
+# so that the command line cannot stamp another edition's version.
+override VERSION_MANIFEST = $(MANIFEST)
 ifeq ($(EDITION),lite)
   MANIFEST := manifest.xml
   APP := CateyeTime
@@ -51,6 +56,7 @@ else ifeq ($(EDITION),premium)
   APP := CateyeTimePremium
 else ifeq ($(EDITION),dev)
   MANIFEST := manifest-dev.xml
+  override VERSION_MANIFEST := manifest.xml
   APP := CateyeTimeDev
   # The development build keeps a device log (DEVICE_LOG, below); the store editions none.
   override LOGGED := 1
@@ -118,7 +124,7 @@ RELEASE ?=
 # MAJOR.MINOR.PATCH from exactly one <iq:application> start tag is taken, so the name never
 # splits in the shell; anything else reads as no version, which export refuses. Recursive,
 # so the manifest is read only when export asks for the name.
-override APP_VERSION = $(shell tr '\n\r\t' '   ' < "$(MANIFEST)" \
+override APP_VERSION = $(shell tr '\n\r\t' '   ' < "$(VERSION_MANIFEST)" \
   | grep -oE '<iq:application[[:space:]][^>]*>' \
   | awk '{ tag = $$0 } END { if (NR == 1) print tag }' \
   | sed -nE 's/.*[[:space:]]version="((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))".*/\1/p')
@@ -141,10 +147,11 @@ EXPORT = $(EXPORT_DIR)/$(APP)-$(APP_VERSION).iq
 # version, and the manifest's version attribute never reaches the .prg. So every build of every
 # edition first writes both into a string resource, STAMP, which the edition's jungle puts last
 # on its resource path, so that its AppVersion and AppCommit replace the Unknown fallbacks
-# committed in resources/strings. The version is APP_VERSION, the edition's manifest's, read as
-# export reads it, so the manifest stays the one record of it; a manifest with none fails the
-# build. Each edition has its own directory, <edition>/resources-stamp, which no other edition's
-# jungle names; all three are gitignored, and make clean removes them. As Heartrate Time's
+# committed in resources/strings. The version is APP_VERSION, read from VERSION_MANIFEST (the
+# edition's own manifest; Lite's for the development and trial builds) as export reads it, so the
+# manifest stays the one record of it; a manifest with none fails the build. Each edition has its
+# own directory, <edition>/resources-stamp, which no other edition's jungle names; all three are
+# gitignored, and make clean removes them. As Heartrate Time's
 # (wkusnierczyk/garmin-heartrate-time#66) and Matrix Time's (wkusnierczyk/garmin-matrix-time#181).
 #
 # The commit rather than the day of the build, so that a build is a function of its commit: the
@@ -176,7 +183,7 @@ export APP_COMMIT
 HEXDIGIT := [0123456789abcdef]
 HEX := $(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)
 define stamp
-@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
+@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(VERSION_MANIFEST)."; exit 1; }
 @test -n "$$APP_COMMIT" || { echo "No git commit to stamp into the About page: build from a git checkout,"; \
   echo "or name it:  make $@ APP_COMMIT=<seven hex digits>"; exit 1; }
 @case "$$APP_COMMIT" in $(HEX) | $(HEX)-dirty) ;; *) \
@@ -380,7 +387,7 @@ ifeq ($(EDITION),dev)
 	@echo "Name a store edition:  make export EDITION=lite  or  make export EDITION=premium"
 	@exit 1
 else
-	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
+	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(VERSION_MANIFEST)."; exit 1; }
 	@python3 tools/check-manifests.py >/dev/null || { \
 	  echo "The manifests fail make check-manifests (an id, a drift): run it for the details."; exit 1; }
 	$(require_sdk)
