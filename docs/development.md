@@ -35,7 +35,8 @@ macOS and Linux are supported. On Linux, pass `SDK_BIN=/path/to/sdk/bin`.
 `TRIAL=<product>` makes the development build for a product no manifest lists, to try the face on it
 ([below](#a-trial-on-another-watch)).
 
-Every build, test and export first stamps the manifest's version and the commit, with `-dirty` for
+Every build, test and export first stamps the version (the edition's manifest's; Lite's
+`manifest.xml` for the development and trial builds) and the commit, with `-dirty` for
 uncommitted work, into `<edition>/resources-stamp/` (gitignored), which the watch's *About* page
 shows. Outside a git checkout, name the commit: `APP_COMMIT=<seven hex digits>`.
 

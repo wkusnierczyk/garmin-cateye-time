@@ -146,8 +146,8 @@ EXPORT = $(EXPORT_DIR)/$(APP)-$(APP_VERSION).iq
 # version, and the manifest's version attribute never reaches the .prg. So every build of every
 # edition first writes both into a string resource, STAMP, which the edition's jungle puts last
 # on its resource path, so that its AppVersion and AppCommit replace the Unknown fallbacks
-# committed in resources/strings. The version is APP_VERSION, the edition's manifest's, read as
-# export reads it, so the manifest stays the one record of it; a manifest with none fails the
+# committed in resources/strings. The version is APP_VERSION, read from VERSION_MANIFEST (the
+# edition's own manifest; Lite's for the development and trial builds) as export reads it, so the manifest stays the one record of it; a manifest with none fails the
 # build. Each edition has its own directory, <edition>/resources-stamp, which no other edition's
 # jungle names; all three are gitignored, and make clean removes them. As Heartrate Time's
 # (wkusnierczyk/garmin-heartrate-time#66) and Matrix Time's (wkusnierczyk/garmin-matrix-time#181).
