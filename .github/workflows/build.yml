@@ -42,6 +42,12 @@ jobs:
       - name: Make help
         run: make help
 
+      # A Python that numpy 2.0.2 has a wheel for: on a newer one pip builds it from source, and that
+      # build draws the rainbow irises a few levels off the committed ones (issue #71).
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
+        with:
+          python-version: "3.12"
+
       # The release the Makefile names (GRAPHICS_TOOL_VERSION), by commit, its Pillow, and numpy for
       # the rainbow irises (GRAPHICS_NUMPY_VERSION):
       # the artwork and the icons are compared with what this draws. --no-deps leaves out what only
