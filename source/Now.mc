@@ -1,3 +1,5 @@
+using Toybox.Activity;
+using Toybox.Position;
 using Toybox.System;
 using Toybox.Time;
 using Toybox.Time.Gregorian;
@@ -31,6 +33,34 @@ module Now {
     function today() as [Number, Number, Number] {
         var info = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         return [info.day_of_week as Number, info.day as Number, info.month as Number];
+    }
+
+    // The watch's last known position, latitude and longitude in degrees, or null for none: for
+    // Adaptive's sunrise and sunset (Daylight). Position.getInfo's, which a watch face may read but not
+    // ask for (it starts no GPS), else the activity's; either needs the Positioning permission, and
+    // without it, or with no fix yet, null. A watch with no fix gives 180 degrees, or 0 and 0: none.
+    (:live)
+    function location() as [Float, Float]? {
+        try {
+            var info = Position.getInfo();
+            var where = info.accuracy != Position.QUALITY_NOT_AVAILABLE ? info.position : null;
+            if (where == null) {
+                var activity = Activity.getActivityInfo();
+                where = activity != null ? activity.currentLocation : null;
+            }
+            if (where == null) {
+                return null;
+            }
+            var degrees = where.toDegrees();
+            var latitude = degrees[0].toFloat();
+            var longitude = degrees[1].toFloat();
+            if (latitude.abs() > 90 || longitude.abs() > 180 || (latitude == 0.0 && longitude == 0.0)) {
+                return null;
+            }
+            return [latitude, longitude];
+        } catch (e) {
+            return null;
+        }
     }
 
     // Seconds since the epoch: what the casual blink counts in (CasualBlink.blinks).

@@ -29,6 +29,7 @@
     <property id="trailColour" type="number">0</property>
     <property id="leaderColour" type="number">0</property>
     <property id="irisColour" type="number">1</property>
+    <property id="intensity" type="number">0</property>
     <property id="eyeOpenness" type="number">3</property>
     <property id="pupil" type="number">2</property>
     <property id="lapBlink" type="number">0</property>

@@ -25,12 +25,13 @@ class SettingsTest {
         // On, but on a screen with no paws (issue #61).
         Test.assertEqual(settings.paws, Settings.pawsOnScreen());
         Test.assertEqual(settings.trail, 60);
-        // The eyes' colour, and they are green.
-        Test.assertEqual(settings.timeColour, 0xA9CF3E);
+        // The eyes' colour, and they are green; on MIP the flat green (issue #71).
+        Test.assertEqual(settings.timeColour, Settings.flatIrises() ? 0x55FF00 : 0xA9CF3E);
         Test.assertEqual(settings.time, true);
         Test.assertEqual(settings.trailColour, 0xE9DCCB);
         Test.assertEqual(settings.leaderColour, 0xE9DCCB);
         Test.assertEqual(settings.iris, Eyes.GREEN);
+        Test.assertEqual(settings.saturated, false);
         Test.assertEqual(settings.openness, Eyes.WIDE_OPEN);
         Test.assertEqual(settings.pupil, Eyes.MEDIUM);
         Test.assertEqual(settings.lapBlink, Blink.HALF);
@@ -66,18 +67,46 @@ class SettingsTest {
         return true;
     }
 
-    // The middle of the chosen iris's gradient (§5.5), or the light grey whatever the eyes.
+    // The middle of the chosen iris's gradient (§5.5), at the intensity, or the light grey whatever
+    // the eyes: Amber, Green, Blue their own; the rainbows yellow; Split the right eye's Amber;
+    // Adaptive and Changing their hue of the moment, Green until the face sets one. On MIP the flat
+    // colours, whatever Intensity says (issue #71).
     (:test)
     static function theTimeTakesTheEyesColourUnlessLightGrey(logger as Test.Logger) as Boolean {
         var chosen = defaults();
-        var middles = [0xF5B42E, 0xA9CF3E, 0x8EC9E8];
-        for (var iris = 0; iris < 3; iris++) {
-            chosen[6] = iris;
-            chosen[2] = 0;
-            Test.assertEqual(new Settings(chosen).timeColour, middles[iris]);
-            chosen[2] = 1;
-            Test.assertEqual(new Settings(chosen).timeColour, 0x9A8F84);
+        var flat = Settings.flatIrises();
+        var middles = [
+            [0xF5B42E, 0xA9CF3E, 0x8EC9E8, 0xEED64E, 0xEED64E, 0xF5B42E, 0xA9CF3E, 0xA9CF3E],
+            [0xFF9A00, 0x7ED600, 0x1FA8FF, 0xFFE500, 0xFFE500, 0xFF9A00, 0x7ED600, 0x7ED600]
+        ];
+        var flats = [0xFFAA00, 0x55FF00, 0x00AAFF, 0xFFFF00, 0xFFFF00, 0xFFAA00, 0x55FF00, 0x55FF00];
+        for (var intensity = 0; intensity < 2; intensity++) {
+            for (var iris = 0; iris < 8; iris++) {
+                chosen[6] = iris;
+                chosen[7] = intensity;
+                chosen[2] = 0;
+                var settings = new Settings(chosen);
+                Test.assertEqual(settings.timeColour, flat ? flats[iris] : middles[intensity][iris]);
+                Test.assertEqual(settings.saturated, !flat && intensity == 1);
+                chosen[2] = 1;
+                Test.assertEqual(new Settings(chosen).timeColour, 0x9A8F84);
+            }
         }
+        return true;
+    }
+
+    // Adaptive's and Changing's hue, set by the face, colours the time; a hue already set is no change.
+    (:test)
+    static function aNewHueColoursTheTime(logger as Test.Logger) as Boolean {
+        var chosen = defaults();
+        chosen[6] = Eyes.CHANGING;
+        var settings = new Settings(chosen);
+        Test.assert(settings.colour.follows());
+        Test.assert(settings.setHue(Hues.PINK));
+        Test.assertEqual(settings.timeColour, Settings.flatIrises() ? 0xFF55AA : 0xE99AC2);
+        Test.assert(!settings.setHue(Hues.PINK));
+        chosen[6] = Eyes.SPLIT;
+        Test.assert(!new Settings(chosen).colour.follows());
         return true;
     }
 
@@ -120,16 +149,18 @@ class SettingsTest {
     }
 
     // The keys of the settings, without the trail's when the paws are off; on a screen with no paws
-    // (issue #61), without Seconds paws either, and without the trail's whatever paws says.
+    // (issue #61), without Seconds paws either, and without the trail's whatever paws says; on a MIP
+    // screen, without Intensity (issue #71).
     static function expectedKeys(paws as Boolean) as Array<String> {
         var screen = Settings.pawsOnScreen();
+        var flat = Settings.flatIrises();
         var options = Options.all();
         var keys = [] as Array<String>;
         for (var i = 0; i < options.size(); i++) {
             var key = options[i].key;
             // The trail's settings, named here rather than taken from SettingsMenu.TRAIL.
             if (((paws && screen) || ["trailLength", "trailColour", "leaderColour"].indexOf(key) < 0)
-                && (screen || !key.equals("secondsPaws"))) {
+                && (screen || !key.equals("secondsPaws")) && !(flat && key.equals("intensity"))) {
                 keys.add(key);
             }
         }
@@ -161,7 +192,8 @@ class SettingsTest {
         Properties.setValue("secondsPaws", false);
         try {
             var menu = new SettingsMenu();
-            Test.assertEqual(expectedKeys(false).size(), Options.all().size() - (Settings.pawsOnScreen() ? 3 : 4));
+            Test.assertEqual(expectedKeys(false).size(),
+                Options.all().size() - (Settings.pawsOnScreen() ? 3 : 4) - (Settings.flatIrises() ? 1 : 0));
             Test.assertMessage(sameKeys(rowKeys(menu), expectedRows(false)), "no trail rows with the paws off");
             var first = menu.getItem(0);
             Test.assertMessage(!Settings.pawsOnScreen() || first != null && (first.getSubLabel() as String).equals(
@@ -206,7 +238,8 @@ class SettingsTest {
                     var now = (before + n) % option.values.size();
                     Test.assertEqualMessage(option.read(), now, option.key + " after " + n + " steps");
                     var at = menu.findItemById(option.key);
-                    // On a screen with no paws (issue #61), the paws and the trail's have no row.
+                    // On a screen with no paws (issue #61), the paws and the trail's have no row; on
+                    // MIP, Intensity (issue #71).
                     if (expectedKeys(true).indexOf(option.key) < 0) {
                         Test.assertMessage(at < 0, option.key + " has no row on this screen");
                         continue;

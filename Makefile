@@ -510,8 +510,11 @@ check: check-manifests check-settings check-licence check-always-on check-date c
 # resources-<shape>-<W>x<H>/ (docs/graphics.md). tools/make-artwork.py draws them from the
 # design's outlines. It needs Pillow, and check-artwork the version the artwork was drawn
 # with, since it compares pixels: the family's pin, which garmin-graphics-generator's
-# environment has.
+# environment has; and numpy for the rainbows.
 GRAPHICS_PILLOW_VERSION := 11.3.0
+# And numpy, for the rainbow irises (issue #71), which tools/make-artwork.py imports for them alone:
+# the version garmin-graphics-generator's environment has, and CI installs.
+GRAPHICS_NUMPY_VERSION := 2.0.2
 ## garmin-graphics-generator's virtual environment, whose Pillow draws the artwork
 GRAPHICS_VENV ?= $(HOME)/.local/share/venvs/garmin-graphics-generator
 ## The Python the artwork is drawn with: GRAPHICS_VENV's, else python3
@@ -524,15 +527,24 @@ define require_pillow
   echo "Install it there, or name another Python with GRAPHICS_PYTHON."; exit 1; }
 endef
 
+define require_numpy
+@have=$$("$(GRAPHICS_PYTHON)" -c 'import numpy; print(numpy.__version__)' 2>/dev/null); \
+  test "$$have" = "$(GRAPHICS_NUMPY_VERSION)" || { \
+  echo "make $@ needs numpy $(GRAPHICS_NUMPY_VERSION); $(GRAPHICS_PYTHON) has $${have:-none}."; \
+  echo "Install it there, or name another Python with GRAPHICS_PYTHON."; exit 1; }
+endef
+
 ## Draw the face's artwork for every resolution [GRAPHICS_PYTHON]
 artwork:
 	$(require_pillow)
+	$(require_numpy)
 	@echo "Drawing the artwork..."
 	@"$(GRAPHICS_PYTHON)" tools/make-artwork.py
 
 ## Check that the artwork is what tools/make-artwork.py draws [GRAPHICS_PYTHON]
 check-artwork:
 	$(require_pillow)
+	$(require_numpy)
 	@echo "Checking the artwork..."
 	@"$(GRAPHICS_PYTHON)" tools/make-artwork.py --check
 

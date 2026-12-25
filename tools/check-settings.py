@@ -105,7 +105,7 @@ code = open(SETTINGS, encoding='utf-8').read()
 # Settings reads each setting by its place in Options.all(): each field must read the place of the
 # setting it is for, so that settings reordered or swapped in the lists cannot cross over.
 FIELDS = {'paws': 'secondsPaws', 'trail': 'trailLength', 'timeInEyesColour': 'timeColour', 'time': 'time',
-          'trailColour': 'trailColour', 'leaderColour': 'leaderColour', 'iris': 'irisColour',
+          'trailColour': 'trailColour', 'leaderColour': 'leaderColour', 'iris': 'irisColour', 'saturated': 'intensity',
           'openness': 'eyeOpenness', 'pupil': 'pupil', 'lapBlink': 'lapBlink',
           'casualBlink': 'casualBlink', 'ticks': 'ticks', 'nose': 'nose', 'date': 'date'}
 body = re.search(r'function initialize\(chosen as Array<Number>\) \{(.*?)\n    \}', code, re.S).group(1)
@@ -164,26 +164,60 @@ palette.pop('', None)
 ok([c.replace('0x', '#') for c in table('PALETTE')] == [palette.get(t) for t in shown(values['trailColour'])],
    f"PALETTE must be the colours the values say, as {DESIGN} has them")
 
-# The irises: Eyes loads one pair of bitmaps per value, which make-artwork.py draws from IRISES in
-# the colours of DESIGN.md §5.5.
-pairs = re.findall(r'\[Rez\.Drawables\.Iris(\w+)Left,\s*Rez\.Drawables\.Iris(\w+)Right\]', eyes)
-ok([left for left, _ in pairs] == shown(values['irisColour']), f"{EYES} must load the irises irisColour's values say")
-ok(all(left == right for left, right in pairs), f"{EYES} must load each iris colour for both eyes")
-drawn = dict(re.findall(r"\('(\w+)', \(('#\w+', '#\w+', '#\w+')\)\)", artwork))
-designed = {n: ', '.join(f"'{c}'" for c in re.findall(r'`(#\w+)`', rest))
-            for n, rest in re.findall(r'\n  - (\w+)[^`]*(.*)', section('5.5 Iris'))}
-ok(drawn == designed and set(drawn) >= {left for left, _ in pairs},
-   f"{ARTWORK}'s IRISES must be {DESIGN} §5.5's colours")
+# The irises (§5.5, issue #71): Eye colour's values are Eyes.Iris's, in order; each one-hue iris is a
+# bitmap per hue and intensity, Eyes loading them in Hues.Hue's order, which is make-artwork.py's
+# HUES's, in the colours of DESIGN.md §5.5's table; the hues' middles in Hues.mc (the Time colour)
+# are HUES's middle stops, and its flat ones HUES's MIP colours.
+HUES_MC = 'source/utils/Hues.mc'
+COLOUR_MC = 'source/EyeColour.mc'
+hues_mc, colour_mc = (open(f, encoding='utf-8').read() for f in (HUES_MC, COLOUR_MC))
+irises = shown(values['irisColour'])
+iris_names = re.findall(r'(\w+) = (\d+)', re.search(r'enum Iris \{(.*?)\}', eyes, re.S).group(1))
+ok([n for n, _ in iris_names] == [t.upper().replace(' PUPIL RAINBOW', '_RAINBOW') for t in irises]
+   and [int(i) for _, i in iris_names] == list(range(len(irises))),
+   f"{EYES}'s Iris must follow irisColour's values, numbered from 0: " + ', '.join(irises))
+hue_rows = re.findall(r"\('(\w+)', \(('#\w+', '#\w+', '#\w+')\), \(('#\w+', '#\w+', '#\w+')\), '(#\w+)'\)", artwork)
+hue_names = [n for n, *_ in hue_rows]
+enum_hues = re.findall(r'(\w+) = (\d+)', re.search(r'enum Hue \{(.*?)\}', hues_mc, re.S).group(1))
+ok([n for n, _ in enum_hues] == [n.upper() for n in hue_names] and [int(i) for _, i in enum_hues] == list(range(len(hue_names))),
+   f"{HUES_MC}'s Hue must be {ARTWORK}'s HUES, in order, numbered from 0")
+for intensity in ('Soft', 'Saturated'):
+    loaded = re.findall(rf'r\.Iris(\w+){intensity}\b', re.search(rf'function {intensity.lower()}Hues\(\).*?\n    \}}', eyes, re.S).group(0))
+    ok(loaded == hue_names, f"{EYES} must load the {intensity} irises in the order of {ARTWORK}'s HUES")
+pupil_names = re.findall(r"'(\w+)'", re.search(r'\nPUPILS = \((.*?)\)', artwork).group(1))
+for intensity in ('Saturated', 'Soft'):
+    body = re.search(r'function rainbows\(saturated as Boolean\)(.*?)\n    \}', eyes, re.S).group(1)
+    loaded = re.findall(rf'r\.Rainbow(Red|Blue)(\w+?){intensity}\b', body)
+    ok(loaded == [(band, pupil) for band in ('Red', 'Blue') for pupil in pupil_names]
+       and pupil_names == shown(values['pupil']),
+       f"{EYES} must load the {intensity} rainbows, Red pupil's then Blue pupil's, in the pupil setting's order")
+ok(shown(values['intensity']) == ['Soft', 'Saturated'], "intensity's values must be Soft, then Saturated")
+table_rows = re.findall(r'\n\| (\w+) \| `(#\w+)` `(#\w+)` `(#\w+)` \| `(#\w+)` `(#\w+)` `(#\w+)` \| `(#\w+)` \|',
+                        section('5.5 Iris'))
+ok([(n, f"'{a}', '{b}', '{c}'", f"'{d}', '{e}', '{f}'", g) for n, a, b, c, d, e, f, g in table_rows] == hue_rows,
+   f"{ARTWORK}'s HUES must be {DESIGN} §5.5's table of hues")
 
-# The time's colour: the first value is the eyes', the middle of the chosen iris's gradient, which
-# IRIS_MIDDLES holds in the irises' order; the second the light grey of DESIGN.md §4.
-middles = [stops.split(', ')[1].strip("'") for _, stops in
-           re.findall(r"\('(\w+)', \(('#\w+', '#\w+', '#\w+')\)\)", artwork)]
+
+def hues_table(name):
+    body = re.search(rf'const {name} = \[(.*?)\]', hues_mc, re.S).group(1)
+    return [c.strip().replace('0x', '#') for c in body.split(',')]
+
+
+ok(hues_table('SOFT') == [soft.split(', ')[1].strip("'") for _, soft, _, _ in hue_rows],
+   f"{HUES_MC}'s SOFT must be the middle stops of {ARTWORK}'s HUES, Soft")
+ok(hues_table('SATURATED') == [sat.split(', ')[1].strip("'") for _, _, sat, _ in hue_rows],
+   f"{HUES_MC}'s SATURATED must be the middle stops of {ARTWORK}'s HUES, Saturated")
+ok(hues_table('FLAT') == [flat for *_, flat in hue_rows], f"{HUES_MC}'s FLAT must be {ARTWORK}'s HUES's MIP colours")
+ok(all(re.fullmatch(r'#(?:00|55|AA|FF){3}', c) for c in hues_table('FLAT')), f"{HUES_MC}'s FLAT must be MIP's 64 colours")
+# Amber, Green and Blue are their hues, as EyeColour starts them.
+starts = re.findall(r'Hues\.(\w+)', re.search(r'hue = \(\[(.*?)\]', colour_mc, re.S).group(1))
+ok(starts[:3] == ['AMBER', 'GREEN', 'BLUE'] and len(starts) == len(irises),
+   f"{COLOUR_MC} must give Amber, Green and Blue their hues, and every colour one")
+
+# The time's colour: the first value is the eyes', the second the light grey of DESIGN.md §4.
 grey = re.search(r'const TIME_GREY = (0x\w+);', code)
 designed_grey = re.search(r'light grey `(#\w+)`', section('4.3 Colour'))
 ok(shown(values['timeColour']) == ['Eyes', 'Light grey'], "timeColour's values must be Eyes, then Light grey")
-ok([c.replace('0x', '#') for c in table('IRIS_MIDDLES')] == middles and len(middles) == len(pairs),
-   f"IRIS_MIDDLES must be the middle colours of {ARTWORK}'s IRISES, in the irises' order")
 ok(grey is not None and designed_grey is not None and grey.group(1).replace('0x', '#') == designed_grey.group(1),
    f"TIME_GREY must be {DESIGN} §4.3's light grey")
 
@@ -225,6 +259,10 @@ ok(list(opened) == fonts, f"{ARTWORK}'s OPENNESS must be in the order of eyeOpen
 # AlwaysOnScene and in the burn-in check; and the check tries every openness and every pupil.
 SCENE, BURN = 'source/AlwaysOnScene.mc', 'tools/check-always-on.py'
 scene, burn = (open(f, encoding='utf-8').read() for f in (SCENE, BURN))
+# Split's always-on eyes part where the artwork leaves the space to the time (issue #71).
+space = re.search(r'const SPACE = ([\d.]+);', scene)
+ok(space is not None and re.search(rf'\nALWAYS_ON_SPACE = {re.escape(space.group(1))}\b', artwork) is not None,
+   f"{SCENE}'s SPACE must be {ARTWORK}'s ALWAYS_ON_SPACE")
 first = re.findall(r"'([A-Z])'\.toNumber\(\) \+ (openness|pupil)\)", scene)
 ok(first == [('A', 'openness'), (chr(ord('A') + len(opened)), 'pupil')],
    f"{SCENE} must pick the fills from A and the pupils from the letter after the last of OPENNESS's fills")

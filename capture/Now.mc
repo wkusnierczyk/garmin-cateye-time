@@ -31,6 +31,11 @@ module Now {
         return [info.day_of_week as Number, info.day as Number, info.month as Number];
     }
 
+    // No position: Adaptive takes 06:00 and 18:00 in every capture, wherever the simulator says it is.
+    function location() as [Float, Float]? {
+        return null;
+    }
+
     // The same second at every update: the casual blink's first one is always at least a second
     // ahead (Blink.first), so it never comes, and every frame has the eyes open. This also relies on
     // the simulator never calling onExitSleep in the capture build: a wake blink drawn at a second

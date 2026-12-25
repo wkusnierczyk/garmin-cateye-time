@@ -54,8 +54,9 @@ Wakes 239 (9 an hour), settings changed 67, starts 88. Least free memory 83 KB o
 
 ## Background work
 
-None: no background service, no timer, no permissions in the manifest. The face keeps nothing in
-storage and writes a setting only when it is changed on the watch. The development build's saves,
+None: no background service, no timer. The one permission, *Positioning* (0.3.0, issue #71), reads
+the watch's last known position once an hour for *Adaptive*'s sunrise and sunset, and only with that
+eye colour; it starts no GPS. The face keeps nothing in storage and writes a setting only when it is changed on the watch. The development build's saves,
 every ten minutes, are its cost of measuring, not the face's.
 
 ## Battery

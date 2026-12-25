@@ -10,13 +10,15 @@ import Toybox.Lang;
 // next value. The phone and the watch read and write the same properties. With the seconds paws
 // off, the trail's own settings leave the menu, and come back when the paws are on again (the
 // phone's list keeps them, inactive; owner, 18 December 2026, issue #41). On a screen with no paws
-// (Settings.pawsOnScreen), Seconds paws leaves it too, with the trail's. After the settings, About
+// (Settings.pawsOnScreen), Seconds paws leaves it too, with the trail's; on a MIP screen, whose
+// irises are flat (Settings.flatIrises), Intensity (issue #71). After the settings, About
 // (issue #51), which is no setting: Credits as its sub-label, saying that it leads to a page rather
 // than holding a value; select opens the About page (About.mc), which loads its texts only while it
 // is open. The development build's rows follow it.
 class SettingsMenu extends WatchUi.Menu2 {
 
     static const PAWS = "secondsPaws";
+    static const INTENSITY = "intensity";
     // The settings of the trail, which the menu shows only with the paws on.
     static const TRAIL = ["trailLength", "trailColour", "leaderColour"] as Array<String>;
 
@@ -30,10 +32,11 @@ class SettingsMenu extends WatchUi.Menu2 {
         fill();
     }
 
-    // The settings shown: every one, but the trail's while the paws are off, and on a screen with no
-    // paws neither the trail's nor Seconds paws.
+    // The settings shown: every one, but the trail's while the paws are off, on a screen with no
+    // paws neither the trail's nor Seconds paws, and on a MIP screen not Intensity.
     static function shown(options as Array<Option>) as Array<Option> {
         var screen = Settings.pawsOnScreen();
+        var flat = Settings.flatIrises();
         var paws = screen;
         for (var i = 0; i < options.size(); i++) {
             if (options[i].key.equals(PAWS)) {
@@ -43,7 +46,8 @@ class SettingsMenu extends WatchUi.Menu2 {
         var rows = [] as Array<Option>;
         for (var i = 0; i < options.size(); i++) {
             var key = options[i].key;
-            if ((paws || TRAIL.indexOf(key) < 0) && (screen || !key.equals(PAWS))) {
+            if ((paws || TRAIL.indexOf(key) < 0) && (screen || !key.equals(PAWS))
+                && !(flat && key.equals(INTENSITY))) {
                 rows.add(options[i]);
             }
         }

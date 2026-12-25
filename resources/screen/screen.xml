@@ -3,4 +3,8 @@
          screen's artwork says no, a face narrower than 280 px (tools/make-artwork.py, PAWS_SIDE;
          owner, 19 December 2026, issue #61). -->
     <jsonData id="SecondsPaws">true</jsonData>
+    <!-- Whether this screen's irises are flat colours (Settings.flatIrises): no, but where a
+         screen's artwork says yes, a MIP face, 280 px or narrower (tools/make-artwork.py,
+         FLAT_SIDE; owner, 25 December 2026, issue #71). -->
+    <jsonData id="FlatIrises">false</jsonData>
 </resources>
