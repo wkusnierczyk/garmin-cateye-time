@@ -17,6 +17,19 @@ class HuesTest {
         return hour * 60 + minute;
     }
 
+    // The position is read when its time comes, and at once after the clock is set back: a read set
+    // for 12:05 with the clock put back to 11:00 does not wait 65 minutes (Daylight.due).
+    (:test)
+    static function aClockSetBackDoesNotDelayTheNextRead(logger as Test.Logger) as Boolean {
+        var noon = 1766750400;
+        Test.assertMessage(!Daylight.due(noon, noon + Daylight.RETRY), "not before a retry is due");
+        Test.assertMessage(!Daylight.due(noon, noon + Daylight.READ), "not before an hourly read is due");
+        Test.assertMessage(Daylight.due(noon + Daylight.RETRY, noon + Daylight.RETRY), "when it is due");
+        Test.assertMessage(Daylight.due(noon - 3600, noon + Daylight.RETRY), "after the clock is set back an hour");
+        Test.assertMessage(Daylight.due(0, 0), "the first read, at once");
+        return true;
+    }
+
     // The fallback, 06:00 and 18:00: violet to 05:00, red 05:00 to 07:00, the day from 07:00 to 17:00
     // in seven parts of 85 5/7 minutes, red 17:00 to 19:00, violet from 19:00.
     (:test)

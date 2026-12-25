@@ -60,7 +60,7 @@ class Daylight {
     // Adaptive's hue at the clock's time, in the second `now` (Now.seconds).
     function hueAt(clock as System.ClockTime, now as Number) as Hues.Hue {
         if (!_pinned) {
-            if (now >= _readNext) {
+            if (due(now, _readNext)) {
                 _here = Now.location();
                 _readNext = now + (_here == null ? RETRY : READ);
                 if (_failed) {
@@ -71,6 +71,13 @@ class Daylight {
             update(_here, now, clock.timeZoneOffset);
         }
         return Hues.adaptive(clock.hour * 60 + clock.min, sunrise, daylight);
+    }
+
+    // Whether the position is due to be read, in the second `now`, when the next read was set for
+    // `next`: at or after it, or at once if it lies further ahead than a read ever waits, which
+    // only a clock set back can make (the clock is the watch's, which its user can change).
+    static function due(now as Number, next as Number) as Boolean {
+        return now >= next || next - now > READ;
     }
 
     // For the tests: sunrise and daylight as given, nothing read (left out of a release build).
