@@ -67,7 +67,7 @@ module Options {
                 ([Rez.Strings.LeaderTrail] as Array<ResourceId>).addAll(colours()), 0),
             new Option("irisColour", Rez.Strings.SettingIrisColour, [
                 Rez.Strings.IrisAmber, Rez.Strings.IrisGreen, Rez.Strings.IrisBlue,
-                Rez.Strings.IrisRedRainbow, Rez.Strings.IrisBlueRainbow, Rez.Strings.IrisSplit,
+                Rez.Strings.IrisRedRainbow, Rez.Strings.IrisVioletRainbow, Rez.Strings.IrisSplit,
                 Rez.Strings.IrisAdaptive, Rez.Strings.IrisChanging
             ] as Array<ResourceId>, 1),
             new Option("intensity", Rez.Strings.SettingIntensity, [

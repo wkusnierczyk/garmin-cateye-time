@@ -243,7 +243,7 @@ EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite check-dev-leak \
         check-store test-sideload trial \
-        artwork check-artwork check-always-on check-date check-settings check-licence icons check-icons check-icon-sizes graphics preview \
+        artwork check-artwork check-always-on check-irises check-date check-settings check-licence icons check-icons check-icon-sizes graphics preview \
         check-release test-release \
         clean help check-help
 
@@ -473,6 +473,14 @@ check-always-on:
 	@echo "Checking always-on against the burn-in limits..."
 	@python3 tools/check-always-on.py
 
+# Every rainbow iris on every resolution, laid out under each pupil and openness as the watch draws
+# it: the band against the pupil must be the one its name says, red or violet (design/DESIGN.md §5.5,
+# issue #71). Pure Python, no SDK and no Pillow.
+## Check that each rainbow iris shows its named band against the pupil, every pupil and openness
+check-irises:
+	@echo "Checking the rainbows' bands against the pupil..."
+	@python3 tools/check-irises.py
+
 # Every date the face can write, laid out from the Date font make artwork draws, on every resolution:
 # its ink at least 7 % of the face's side clear of the eyes, the seconds prints and the hour ticks
 # (design/DESIGN.md §4.5). Pure Python, no SDK and no Pillow.
@@ -503,8 +511,8 @@ test-sideload:
 	@python3 tools/test-sideload.py
 
 # Every check that needs no SDK, so it runs on a bare clone.
-## Run the consistency checks: the manifests, the settings, the font's licence in the build, always-on's burn-in limits, the development build's exclusions, the release check, sideload's device log step, and the help
-check: check-manifests check-settings check-licence check-always-on check-date check-dev-leak test-release test-sideload check-help
+## Run the consistency checks: the manifests, the settings, the font's licence in the build, always-on's burn-in limits, the rainbows' bands, the development build's exclusions, the release check, sideload's device log step, and the help
+check: check-manifests check-settings check-licence check-always-on check-irises check-date check-dev-leak test-release test-sideload check-help
 
 # The paws, the eyes and the rest of what the face draws, as fonts and bitmaps in
 # resources-<shape>-<W>x<H>/ (docs/graphics.md). tools/make-artwork.py draws them from the

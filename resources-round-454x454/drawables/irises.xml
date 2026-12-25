@@ -16,18 +16,18 @@
     <bitmap id="IrisPinkSaturated" filename="IrisPinkSaturated.png"/>
     <bitmap id="RainbowRedSlitSoft" filename="RainbowRedSlitSoft.png"/>
     <bitmap id="RainbowRedSlitSaturated" filename="RainbowRedSlitSaturated.png"/>
-    <bitmap id="RainbowBlueSlitSoft" filename="RainbowBlueSlitSoft.png"/>
-    <bitmap id="RainbowBlueSlitSaturated" filename="RainbowBlueSlitSaturated.png"/>
+    <bitmap id="RainbowVioletSlitSoft" filename="RainbowVioletSlitSoft.png"/>
+    <bitmap id="RainbowVioletSlitSaturated" filename="RainbowVioletSlitSaturated.png"/>
     <bitmap id="RainbowRedNarrowSoft" filename="RainbowRedNarrowSoft.png"/>
     <bitmap id="RainbowRedNarrowSaturated" filename="RainbowRedNarrowSaturated.png"/>
-    <bitmap id="RainbowBlueNarrowSoft" filename="RainbowBlueNarrowSoft.png"/>
-    <bitmap id="RainbowBlueNarrowSaturated" filename="RainbowBlueNarrowSaturated.png"/>
+    <bitmap id="RainbowVioletNarrowSoft" filename="RainbowVioletNarrowSoft.png"/>
+    <bitmap id="RainbowVioletNarrowSaturated" filename="RainbowVioletNarrowSaturated.png"/>
     <bitmap id="RainbowRedMediumSoft" filename="RainbowRedMediumSoft.png"/>
     <bitmap id="RainbowRedMediumSaturated" filename="RainbowRedMediumSaturated.png"/>
-    <bitmap id="RainbowBlueMediumSoft" filename="RainbowBlueMediumSoft.png"/>
-    <bitmap id="RainbowBlueMediumSaturated" filename="RainbowBlueMediumSaturated.png"/>
+    <bitmap id="RainbowVioletMediumSoft" filename="RainbowVioletMediumSoft.png"/>
+    <bitmap id="RainbowVioletMediumSaturated" filename="RainbowVioletMediumSaturated.png"/>
     <bitmap id="RainbowRedWideSoft" filename="RainbowRedWideSoft.png"/>
     <bitmap id="RainbowRedWideSaturated" filename="RainbowRedWideSaturated.png"/>
-    <bitmap id="RainbowBlueWideSoft" filename="RainbowBlueWideSoft.png"/>
-    <bitmap id="RainbowBlueWideSaturated" filename="RainbowBlueWideSaturated.png"/>
+    <bitmap id="RainbowVioletWideSoft" filename="RainbowVioletWideSoft.png"/>
+    <bitmap id="RainbowVioletWideSaturated" filename="RainbowVioletWideSaturated.png"/>
 </drawables>

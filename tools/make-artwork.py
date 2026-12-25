@@ -161,12 +161,13 @@ HUES = (('Red', ('#F7C9C0', '#EE8672', '#774339'), ('#FF9B9B', '#FF2020', '#8010
         ('Pink', ('#F5D2E4', '#E99AC2', '#754D61'), ('#FFA8D3', '#FF3D9E', '#801F4F'), '#FF55AA'))
 INTENSITIES = ('Soft', 'Saturated')
 # The rainbows' six bands, red to violet (§5.5): Soft, Saturated, and MIP's flat ones. A rainbow is
-# named by the band against the pupil: Red runs red to violet outward, Blue the other way (violet and
-# blue by the pupil, as mocked and accepted in round 2).
+# named by the band against the pupil: Red runs red to violet outward, Violet the other way, violet to
+# red (the owner's name for it, 25 December 2026, issue #71; tools/check-irises.py holds the pixels
+# against the pupil to the name).
 BANDS = {'Soft': ('#EE8672', '#F5B42E', '#EED64E', '#A9CF3E', '#8EC9E8', '#B093DC'),
          'Saturated': ('#FF2020', '#FF8C00', '#FFE500', '#22C83A', '#1E6CFF', '#9A2EFF'),
          'Flat': ('#FF0000', '#FFAA00', '#FFFF00', '#55FF00', '#00AAFF', '#AA00FF')}
-RAINBOWS = (('Red', False), ('Blue', True))     # name, the bands reversed
+RAINBOWS = (('Red', False), ('Violet', True))     # name, the bands reversed
 PUPILS = ('Slit', 'Narrow', 'Medium', 'Wide')   # the pupil setting's values, for the rainbows' names
 # Samples each way per pixel of a rainbow's colour on AMOLED; on MIP one, for crisp bands.
 RAINBOW_SAMPLES = 3

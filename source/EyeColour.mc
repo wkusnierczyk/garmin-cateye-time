@@ -32,7 +32,7 @@ class EyeColour {
     }
 
     function isRainbow() as Boolean {
-        return iris == Eyes.RED_RAINBOW || iris == Eyes.BLUE_RAINBOW;
+        return iris == Eyes.RED_RAINBOW || iris == Eyes.VIOLET_RAINBOW;
     }
 
     // The hue of each eye, left then right: Split's two, else the one hue (a rainbow's yellow, for

@@ -3,6 +3,7 @@ using Toybox.Position;
 using Toybox.System;
 using Toybox.Time;
 using Toybox.Time.Gregorian;
+using Toybox.Weather;
 
 import Toybox.Lang;
 
@@ -37,8 +38,9 @@ module Now {
 
     // The watch's last known position, latitude and longitude in degrees, or null for none: for
     // Adaptive's sunrise and sunset (Daylight). Position.getInfo's, which a watch face may read but not
-    // ask for (it starts no GPS), else the activity's; either needs the Positioning permission, and
-    // without it, or with no fix yet, null. A watch with no fix gives 180 degrees, or 0 and 0: none.
+    // ask for (it starts no GPS), else the activity's, else the weather's observation location; each
+    // needs the Positioning permission (without it the weather's is null, simulator, 25 December
+    // 2026), and with no fix and no weather yet, null. A watch with no fix gives 180 degrees, or 0 and 0: none.
     (:live)
     function location() as [Float, Float]? {
         try {
@@ -47,6 +49,11 @@ module Now {
             if (where == null) {
                 var activity = Activity.getActivityInfo();
                 where = activity != null ? activity.currentLocation : null;
+            }
+            if (where == null) {
+                // The weather's location, from the phone, which the permission also gives.
+                var weather = Weather.getCurrentConditions();
+                where = weather != null ? weather.observationLocationPosition : null;
             }
             if (where == null) {
                 return null;

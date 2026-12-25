@@ -17,8 +17,9 @@ Matrix Time's (wkusnierczyk/garmin-matrix-time#135).
     Premium's own comes from premium/resources-base/strings/strings.xml, the development
     build's from dev/resources-base/strings/strings.xml;
   - each asks for Positioning, and for nothing else: the face reads the clock, its own settings,
-    and for Adaptive's sunrise and sunset the watch's last known position (issue #71); without the
-    permission, Adaptive takes 06:00 and 18:00.
+    and for Adaptive's sunrise and sunset the watch's last known position (issue #71), accepted at
+    install; with no position yet, Adaptive takes 06:00 and 18:00. The weather's location gives none
+    without it (simulator, 25 December 2026).
 
 manifest.xml is the one to edit first; copy the change across. Pure Python, no SDK.
 """

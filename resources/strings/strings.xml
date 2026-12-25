@@ -38,7 +38,7 @@
     <string id="IrisGreen">Green</string>
     <string id="IrisBlue">Blue</string>
     <string id="IrisRedRainbow">Red pupil rainbow</string>
-    <string id="IrisBlueRainbow">Blue pupil rainbow</string>
+    <string id="IrisVioletRainbow">Violet pupil rainbow</string>
     <string id="IrisSplit">Split</string>
     <string id="IrisAdaptive">Adaptive</string>
     <string id="IrisChanging">Changing</string>
@@ -79,7 +79,7 @@
     <!-- Why the face asks for the Positioning permission (issue #71), which a watch face cannot ask
          for itself: the store lists it at install. -->
     <string id="AboutLocation">Location</string>
-    <string id="AboutLocationNote">Adaptive eyes follow sunrise and sunset from the watch's last known position. Without the Positioning permission, 06:00 and 18:00.</string>
+    <string id="AboutLocationNote">Adaptive eyes follow sunrise and sunset from the watch's last known position (the Positioning permission, accepted at install). Until it has one, 06:00 and 18:00.</string>
     <string id="AboutFont">Font</string>
     <string id="AboutFontName">Fredoka</string>
     <string id="AboutCopyright">Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)</string>

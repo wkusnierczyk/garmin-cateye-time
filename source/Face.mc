@@ -123,7 +123,7 @@ class Face extends WatchUi.WatchFace {
         _hueAt = minute;
         var hue = settings.iris == Eyes.CHANGING
             ? Hues.weekday(today()[0])
-            : _daylight.hueAt(clock.hour * 60 + clock.min, now);
+            : _daylight.hueAt(clock, now);
         return settings.setHue(hue);
     }
 

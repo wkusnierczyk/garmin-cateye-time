@@ -76,42 +76,96 @@ class HuesTest {
         return true;
     }
 
-    // Sunrise and sunset from Weather's moments, on the watch's clock; none of either, polar day in
-    // the hemisphere's summer half and polar night in its winter's.
+    // Days from the epoch, and their noon in UTC.
+    private static const JAN_25 = 20478;
+    private static const FEB_25 = 20509;
+    private static const MAR_10 = 20522;
+    private static const MAR_31 = 20543;
+    private static const SEP_30 = 20726;
+    private static const OSLO = [59.91f, 10.75f];
+
+    private static function at(day as Number, seconds as Number) as Time.Moment {
+        return new Time.Moment(day * Daylight.DAY + seconds);
+    }
+
+    // Sunrise and sunset from Weather's moments, on a clock the given offset from UTC; a day with only
+    // a sunrise runs to midnight, one with only a sunset from midnight.
     (:test)
-    static function daylightReadsTheMomentsAndTellsPolarDayFromNight(logger as Test.Logger) as Boolean {
-        var today = Time.today();
-        var rise = today.add(new Time.Duration(hm(7, 15) * 60));
-        var set = today.add(new Time.Duration(hm(16, 5) * 60));
-        var span = Daylight.spanOf(rise, set, 52.0, 12);
+    static function daylightReadsTheMomentsOnTheClock(logger as Test.Logger) as Boolean {
+        var rise = at(JAN_25, hm(7, 15) * 60);
+        var set = at(JAN_25, hm(16, 5) * 60);
+        var span = Daylight.spanOf(rise, set, 52.0f, JAN_25, 0);
         Test.assertEqual(span[0], hm(7, 15));
         Test.assertEqual(span[1], hm(16, 5) - hm(7, 15));
-        // A sunset the watch's clock puts after midnight.
-        span = Daylight.spanOf(set, rise, 52.0, 12);
-        Test.assertEqual(span[1], Hues.MINUTES - (hm(16, 5) - hm(7, 15)));
-        Test.assertEqual(Daylight.spanOf(null, null, 78.2, 6)[1], Hues.MINUTES);
-        Test.assertEqual(Daylight.spanOf(null, set, 78.2, 12)[1], 0);
-        Test.assertEqual(Daylight.spanOf(rise, null, -75.0, 1)[1], Hues.MINUTES);
-        Test.assertEqual(Daylight.spanOf(null, null, -75.0, 7)[1], 0);
+        span = Daylight.spanOf(rise, set, 52.0f, JAN_25, 3600);
+        Test.assertEqual(span[0], hm(8, 15));
+        Test.assertEqual(span[1], hm(16, 5) - hm(7, 15));
+        // A sunset the clock puts after midnight: 22:05 UTC at 3 hours ahead.
+        span = Daylight.spanOf(rise, at(JAN_25, hm(22, 5) * 60), 52.0f, JAN_25, 3 * 3600);
+        Test.assertEqual(span[0], hm(10, 15));
+        Test.assertEqual(span[1], hm(22, 5) - hm(7, 15));
+        // A clock behind UTC.
+        Test.assertEqual(Daylight.minuteOf(at(JAN_25, hm(2, 0) * 60), -5 * 3600), hm(21, 0));
+        span = Daylight.spanOf(rise, null, 69.0f, JAN_25, 0);
+        Test.assertEqual(span[0], hm(7, 15));
+        Test.assertEqual(span[1], Hues.MINUTES - hm(7, 15));
+        span = Daylight.spanOf(null, set, 69.0f, JAN_25, 0);
+        Test.assertEqual(span[0], 0);
+        Test.assertEqual(span[1], hm(16, 5));
         return true;
     }
 
-    // With no position, 06:00 and 18:00; a place works its own out (Weather), and is kept while the
-    // day and the place stay; a move of a few metres is the same place.
+    // Neither a sunrise nor a sunset: polar day or night by the sun's altitude at noon, not by the
+    // month. Near the poles the seasons turn at the equinoxes: on 31 March 89 degrees north has the sun
+    // all day and 89 south none; on 30 September the other way; on 10 March the north is still dark.
     (:test)
-    static function daylightFallsBackWithoutAPosition(logger as Test.Logger) as Boolean {
+    static function daylightTellsPolarDayFromNightByTheSun(logger as Test.Logger) as Boolean {
+        Test.assertEqual(Daylight.spanOf(null, null, 89.0f, MAR_31, 0)[1], Hues.MINUTES);
+        Test.assertEqual(Daylight.spanOf(null, null, -89.0f, MAR_31, 0)[1], 0);
+        Test.assertEqual(Daylight.spanOf(null, null, 89.0f, SEP_30, 0)[1], 0);
+        Test.assertEqual(Daylight.spanOf(null, null, -89.0f, SEP_30, 0)[1], Hues.MINUTES);
+        Test.assertEqual(Daylight.spanOf(null, null, 89.0f, MAR_10, 0)[1], 0);
+        Test.assert(Daylight.polarDay(78.0f, 20625));
+        Test.assert(!Daylight.polarDay(78.0f, 20808));
+        Test.assert(Daylight.polarDay(-78.0f, 20808));
+        return true;
+    }
+
+    // The watch's clock and Daylight's arithmetic agree on the minute of the day.
+    (:test)
+    static function daylightsMinuteIsTheClocks(logger as Test.Logger) as Boolean {
+        var clock = System.getClockTime();
+        var now = Time.now().value();
+        var minute = Daylight.minuteOf(new Time.Moment(now), clock.timeZoneOffset);
+        var shown = clock.hour * 60 + clock.min;
+        Test.assert(minute == shown || minute == (shown + 1) % Hues.MINUTES);
+        return true;
+    }
+
+    // With no position, 06:00 and 18:00. At one place, a change of the clock's offset (a time zone, a
+    // summer time) moves sunrise on the clock, the daylight kept; and the 25th of February is not the
+    // 25th of January: the date is the whole date.
+    (:test)
+    static function daylightFollowsTheOffsetAndTheDate(logger as Test.Logger) as Boolean {
         var daylight = new Daylight();
-        daylight.update(null, [6, 18, 12]);
+        daylight.update(null, JAN_25 * Daylight.DAY + 43200, 3600);
         Test.assertEqual(daylight.sunrise, Daylight.SUNRISE);
         Test.assertEqual(daylight.daylight, Daylight.DAYLIGHT);
         Test.assert(Daylight.near(null, null));
-        Test.assert(!Daylight.near([59.9f, 10.7f], null));
-        Test.assert(Daylight.near([59.9f, 10.7f], [59.95f, 10.65f]));
-        Test.assert(!Daylight.near([59.9f, 10.7f], [59.9f, 11.0f]));
-        // Oslo in December: a short day, if the watch works it out at all.
-        daylight.update([59.91f, 10.75f], [6, 18, 12]);
-        Test.assert(daylight.daylight >= 0 && daylight.daylight <= Hues.MINUTES);
-        Test.assert(daylight.sunrise >= 0 && daylight.sunrise < Hues.MINUTES);
+        Test.assert(!Daylight.near(OSLO, null));
+        Test.assert(Daylight.near(OSLO, [59.95f, 10.7f]));
+        Test.assert(!Daylight.near(OSLO, [59.91f, 11.0f]));
+        daylight.update(OSLO, JAN_25 * Daylight.DAY + 43200, 3600);
+        var rise = daylight.sunrise;
+        var january = daylight.daylight;
+        // Oslo in late January: sunrise a little before 09:00 on Oslo's winter clock, under 8 hours of day.
+        Test.assert(rise > hm(8, 0) && rise < hm(9, 30));
+        Test.assert(january > hm(6, 30) && january < hm(8, 30));
+        daylight.update(OSLO, JAN_25 * Daylight.DAY + 43200, 3 * 3600);
+        Test.assertEqual(daylight.sunrise, rise + 120);
+        Test.assertEqual(daylight.daylight, january);
+        daylight.update(OSLO, FEB_25 * Daylight.DAY + 43200, 3600);
+        Test.assert(daylight.daylight > january + 120);
         return true;
     }
 

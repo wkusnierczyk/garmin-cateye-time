@@ -8,13 +8,13 @@
     <bitmap id="IrisVioletSoft" filename="IrisVioletSoft.png" dithering="none"/>
     <bitmap id="IrisPinkSoft" filename="IrisPinkSoft.png" dithering="none"/>
     <bitmap id="RainbowRedSlitSoft" filename="RainbowRedSlitSoft.png" dithering="none"/>
-    <bitmap id="RainbowBlueSlitSoft" filename="RainbowBlueSlitSoft.png" dithering="none"/>
+    <bitmap id="RainbowVioletSlitSoft" filename="RainbowVioletSlitSoft.png" dithering="none"/>
     <bitmap id="RainbowRedNarrowSoft" filename="RainbowRedNarrowSoft.png" dithering="none"/>
-    <bitmap id="RainbowBlueNarrowSoft" filename="RainbowBlueNarrowSoft.png" dithering="none"/>
+    <bitmap id="RainbowVioletNarrowSoft" filename="RainbowVioletNarrowSoft.png" dithering="none"/>
     <bitmap id="RainbowRedMediumSoft" filename="RainbowRedMediumSoft.png" dithering="none"/>
-    <bitmap id="RainbowBlueMediumSoft" filename="RainbowBlueMediumSoft.png" dithering="none"/>
+    <bitmap id="RainbowVioletMediumSoft" filename="RainbowVioletMediumSoft.png" dithering="none"/>
     <bitmap id="RainbowRedWideSoft" filename="RainbowRedWideSoft.png" dithering="none"/>
-    <bitmap id="RainbowBlueWideSoft" filename="RainbowBlueWideSoft.png" dithering="none"/>
+    <bitmap id="RainbowVioletWideSoft" filename="RainbowVioletWideSoft.png" dithering="none"/>
     <bitmap id="IrisRedSaturated" filename="None.png" dithering="none"/>
     <bitmap id="IrisAmberSaturated" filename="None.png" dithering="none"/>
     <bitmap id="IrisYellowSaturated" filename="None.png" dithering="none"/>
@@ -23,11 +23,11 @@
     <bitmap id="IrisVioletSaturated" filename="None.png" dithering="none"/>
     <bitmap id="IrisPinkSaturated" filename="None.png" dithering="none"/>
     <bitmap id="RainbowRedSlitSaturated" filename="None.png" dithering="none"/>
-    <bitmap id="RainbowBlueSlitSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="RainbowVioletSlitSaturated" filename="None.png" dithering="none"/>
     <bitmap id="RainbowRedNarrowSaturated" filename="None.png" dithering="none"/>
-    <bitmap id="RainbowBlueNarrowSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="RainbowVioletNarrowSaturated" filename="None.png" dithering="none"/>
     <bitmap id="RainbowRedMediumSaturated" filename="None.png" dithering="none"/>
-    <bitmap id="RainbowBlueMediumSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="RainbowVioletMediumSaturated" filename="None.png" dithering="none"/>
     <bitmap id="RainbowRedWideSaturated" filename="None.png" dithering="none"/>
-    <bitmap id="RainbowBlueWideSaturated" filename="None.png" dithering="none"/>
+    <bitmap id="RainbowVioletWideSaturated" filename="None.png" dithering="none"/>
 </drawables>

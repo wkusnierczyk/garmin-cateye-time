@@ -177,7 +177,7 @@ class AlwaysOnTest {
         // The gap between the eyes, inside the eyes' cell.
         var pair = canvas.getTextWidthInPixels("A", scene.eyes);
         Test.assert(scene.split > scene.eyesX + pair / 4 && scene.split < scene.eyesX + pair / 2);
-        for (var iris = Eyes.RED_RAINBOW; iris <= Eyes.BLUE_RAINBOW; iris++) {
+        for (var iris = Eyes.RED_RAINBOW; iris <= Eyes.VIOLET_RAINBOW; iris++) {
             chosen[6] = iris;
             chosen[7] = 0;
             scene = new AlwaysOnScene(canvas, new Settings(chosen));

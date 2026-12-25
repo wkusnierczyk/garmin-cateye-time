@@ -187,10 +187,10 @@ for intensity in ('Soft', 'Saturated'):
 pupil_names = re.findall(r"'(\w+)'", re.search(r'\nPUPILS = \((.*?)\)', artwork).group(1))
 for intensity in ('Saturated', 'Soft'):
     body = re.search(r'function rainbows\(saturated as Boolean\)(.*?)\n    \}', eyes, re.S).group(1)
-    loaded = re.findall(rf'r\.Rainbow(Red|Blue)(\w+?){intensity}\b', body)
-    ok(loaded == [(band, pupil) for band in ('Red', 'Blue') for pupil in pupil_names]
+    loaded = re.findall(rf'r\.Rainbow(Red|Violet)(\w+?){intensity}\b', body)
+    ok(loaded == [(band, pupil) for band in ('Red', 'Violet') for pupil in pupil_names]
        and pupil_names == shown(values['pupil']),
-       f"{EYES} must load the {intensity} rainbows, Red pupil's then Blue pupil's, in the pupil setting's order")
+       f"{EYES} must load the {intensity} rainbows, Red pupil's then Violet pupil's, in the pupil setting's order")
 ok(shown(values['intensity']) == ['Soft', 'Saturated'], "intensity's values must be Soft, then Saturated")
 table_rows = re.findall(r'\n\| (\w+) \| `(#\w+)` `(#\w+)` `(#\w+)` \| `(#\w+)` `(#\w+)` `(#\w+)` \| `(#\w+)` \|',
                         section('5.5 Iris'))

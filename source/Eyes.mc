@@ -21,7 +21,7 @@ class Eyes {
         GREEN = 1,
         BLUE = 2,
         RED_RAINBOW = 3,
-        BLUE_RAINBOW = 4,
+        VIOLET_RAINBOW = 4,
         SPLIT = 5,
         ADAPTIVE = 6,
         CHANGING = 7
@@ -130,16 +130,16 @@ class Eyes {
             r.IrisBlueSaturated, r.IrisVioletSaturated, r.IrisPinkSaturated] as Array<ResourceId>;
     }
 
-    // The rainbows: Red pupil's for each pupil, Slit to Wide, then Blue pupil's.
+    // The rainbows: Red pupil's for each pupil, Slit to Wide, then Violet pupil's.
     private static function rainbows(saturated as Boolean) as Array<ResourceId> {
         var r = Rez.Drawables;
         if (saturated) {
             return [r.RainbowRedSlitSaturated, r.RainbowRedNarrowSaturated, r.RainbowRedMediumSaturated,
-                r.RainbowRedWideSaturated, r.RainbowBlueSlitSaturated, r.RainbowBlueNarrowSaturated,
-                r.RainbowBlueMediumSaturated, r.RainbowBlueWideSaturated] as Array<ResourceId>;
+                r.RainbowRedWideSaturated, r.RainbowVioletSlitSaturated, r.RainbowVioletNarrowSaturated,
+                r.RainbowVioletMediumSaturated, r.RainbowVioletWideSaturated] as Array<ResourceId>;
         }
         return [r.RainbowRedSlitSoft, r.RainbowRedNarrowSoft, r.RainbowRedMediumSoft, r.RainbowRedWideSoft,
-            r.RainbowBlueSlitSoft, r.RainbowBlueNarrowSoft, r.RainbowBlueMediumSoft, r.RainbowBlueWideSoft
+            r.RainbowVioletSlitSoft, r.RainbowVioletNarrowSoft, r.RainbowVioletMediumSoft, r.RainbowVioletWideSoft
         ] as Array<ResourceId>;
     }
 

@@ -54,7 +54,7 @@
             <listEntry value="1">@Strings.IrisGreen</listEntry>
             <listEntry value="2">@Strings.IrisBlue</listEntry>
             <listEntry value="3">@Strings.IrisRedRainbow</listEntry>
-            <listEntry value="4">@Strings.IrisBlueRainbow</listEntry>
+            <listEntry value="4">@Strings.IrisVioletRainbow</listEntry>
             <listEntry value="5">@Strings.IrisSplit</listEntry>
             <listEntry value="6">@Strings.IrisAdaptive</listEntry>
             <listEntry value="7">@Strings.IrisChanging</listEntry>

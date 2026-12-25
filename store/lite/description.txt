@@ -14,7 +14,7 @@ The watch face is customizable:
 * Time: on or off. With the time off, the time under the nose is gone; the eyes, the date and the rest stay. On an AMOLED screen the always-on time stays.
 * Trail colour: cream, red, coral, amber, rose, pink, mint or sky.
 * Newest print: as the trail, or any of the trail's colours.
-* Eye colour: amber, green, blue, red pupil rainbow, blue pupil rainbow, split (blue and amber), adaptive or changing. The rainbows run red to violet from the pupil out, named by the band against the pupil. Adaptive follows the sun: violet at night, red about sunrise and sunset, orange through yellow and green to blue at midday. Changing has a colour a day, Monday red to Saturday violet, Sunday pink.
+* Eye colour: amber, green, blue, red pupil rainbow, violet pupil rainbow, split (blue and amber), adaptive or changing. The red pupil rainbow runs red to violet from the pupil out, the violet pupil rainbow violet to red. Adaptive follows the sun: violet at night, red about sunrise and sunset, orange through yellow and green to blue at midday. Changing has a colour a day, Monday red to Saturday violet, Sunday pink.
 * Intensity: soft or saturated, for every eye colour. Not on MIP screens, where the eyes are flat colours.
 * Eyes: sleepy, relaxed, alert or wide open.
 * Pupils: slit, narrow, medium or wide.
@@ -24,7 +24,7 @@ The watch face is customizable:
 * Nose: on or off.
 * Date: on or off.
 
-Location: the face asks for the Positioning permission so that Adaptive eyes follow the actual sunrise and sunset where you are. It reads the watch's last known position, never starts the GPS, and sends it nowhere. Without the permission, Adaptive takes sunrise at 06:00 and sunset at 18:00; everything else works the same.
+Location: the face asks for the Positioning permission, which you accept when you install it, so that Adaptive eyes follow the actual sunrise and sunset where you are. It reads the watch's last known position (or the weather's location), never starts the GPS, and sends it nowhere. Until the watch has a position, Adaptive takes sunrise at 06:00 and sunset at 18:00. No other setting uses it.
 
 This version ships on 72 watches with an AMOLED or a MIP screen. On a MIP screen the trail has fewer colours and the eyes are flat colours. The fēnix 7S, 7S Pro, 7, 7 Pro, 8 Solar 47mm and 9 Pro Solar 47mm and the Forerunner 255, 255S and 955 have smaller screens, where the paw prints would be too small: on them the face has no trail. On the rectangular Venu Sq 2 and Venu X1 the face is a circle, with the corners black.
 
