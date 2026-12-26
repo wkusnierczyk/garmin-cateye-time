@@ -216,6 +216,13 @@ with Pillow 11.3.0, in `GRAPHICS_PYTHON`, as the icons do, and the heroes uv's `
 
 Run `make graphics` again whenever what the face draws changes: nothing reports the images stale.
 
+The product page (`docs/index.html`) serves copies from `docs/img/`, outside LFS, which `make graphics`
+does not write: after it, copy the gallery's PNGs and `CateyeTimeCapture.png` there unchanged
+(`cp store/lite/graphics/CateyeTime[1-6].png store/lite/graphics/CateyeTimeCapture.png docs/img/`),
+and make the banner's webp from the small hero,
+`cwebp -q 85 store/lite/graphics/CateyeTimeHero-small.png -o docs/img/CateyeTimeHero-small.webp`.
+Nothing checks the copies either.
+
 ### The hero
 
 The store's hero must be exactly 1440 × 720. A hero shows an odd number of watches, five, never one

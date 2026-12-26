@@ -29,14 +29,15 @@ real simulator. That makes the captures deterministic: the same face draws the s
                                        the size the store takes, by ghg
     CateyeTimeHero-small.png           the same, made by ghg at 900x450: the README's banner
 
-A hero always shows an odd number of watches, five by default, never one per gallery frame
-(owner, 18 December 2026, PR #48): five of the six gallery scenes, the rainbow among them and
-Split left out (issue #80), fill ghg's layout HERO_LAYOUT; a hero frame alone (Shot.gallery) would
-join them only if the gallery had too few scenes. ghg places nothing at random, and it is pinned
-with the Pillow and numpy its warp runs on (GHG, GHG_WITH; playbook, reference/graphics.md, Store
-imagery), so the same captures give the same heroes, byte for byte: nothing to roll or adopt. It runs through uv's uvx,
-which fetches it on a first run. The heroes carry no name and no icon: the cover carries the eye,
-and tools/launcher_icon.py draws it, through make icons; this script leaves it alone.
+A hero always shows an odd number of watches, five by default, never one per gallery frame (owner,
+18 December 2026, PR #48): five of the six gallery scenes, the rainbow among them and Split left
+out (issue #80), fill ghg's layout HERO_LAYOUT; a hero frame alone (Shot.gallery) would join them
+only if the gallery had too few scenes. ghg places nothing at random, and it is pinned with the
+Pillow and numpy its warp runs on (GHG, GHG_WITH; playbook, reference/graphics.md, Store imagery),
+so the same captures give the same heroes, byte for byte: nothing to roll or adopt. It runs
+through uv's uvx, which fetches it on a first run. The heroes carry no name and no icon: the cover
+carries the eye, and tools/launcher_icon.py draws it, through make icons; this script leaves it
+alone.
 
 --preview DIR writes no store image. It captures the same frames, keeps each watch render at
 full size, and lays them out on DIR/contact-sheet.png for review.
