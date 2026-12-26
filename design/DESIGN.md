@@ -1,6 +1,6 @@
 # Cateye Time. Design
 
-Status: 0.2.0 released 25 December 2026; 0.3.0 (the always-on row, rainbow eyes and new eye colours) being released  
+Status: 0.3.0 (the always-on row, rainbow eyes and new eye colours) released 26 December 2026; 0.3.1 (pictures and the product page) being released  
 Version: 0.3  
 Date: 2026-12-26  
 Owner: Wacek  

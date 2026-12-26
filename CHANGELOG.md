@@ -2,15 +2,26 @@
 
 Everything in Cateye Time that a user could notice, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
-[semantic versioning](https://semver.org/spec/v2.0.0.html). A section is a code release, tagged `vX.Y.Z`.
-Only Lite, the free edition, is released; its version is the one in `manifest.xml`. A Premium edition
-(`manifest-premium.xml`) is built but not released.
+[semantic versioning](https://semver.org/spec/v2.0.0.html). A section is a release, tagged `vX.Y.Z`.
+Only Lite, the free edition, is released; its version is the one in `manifest.xml` at the tag, which a
+release that changes only the pictures or the documentation carries over (0.3.1 carries 0.3.0's). A
+Premium edition (`manifest-premium.xml`) is built but not released.
 
 Each section is headed `## X.Y.Z -- YYYY-MM-DD`, two hyphens and the date the tag is pushed.
 
 Issue numbers in parentheses point at
 [the tracker](https://github.com/wkusnierczyk/garmin-cateye-time/issues), where the reasoning behind
 each change is recorded in full.
+
+## 0.3.1 -- 2026-12-26
+
+Pictures and the product page; the watch face is 0.3.0's, unchanged.
+
+### Changed
+
+* The gallery shows the rainbow eyes and Split, and the hero a rainbow watch among its five. (#80)
+* The product page says the AMOLED always-on screen keeps the eyes and the time, and that the
+  always-on performance figure was measured on 0.1.0's stacked layout. (#80)
 
 ## 0.3.0 -- 2026-12-26
 

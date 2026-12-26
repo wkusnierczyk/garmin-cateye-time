@@ -141,8 +141,9 @@ The store and README images are generated: [`docs/graphics.md`](docs/graphics.md
 
 ## Status
 
-0.3.0 is the latest release, of Lite alone ([Editions](#editions)), in the Connect IQ store as
-[Cateye Time](https://apps.garmin.com/apps/eb0e8421-f5c3-4ca6-82d7-1973d870cd5e).
+0.3.1 is the latest release, of Lite alone ([Editions](#editions)); it changes only the pictures and
+the product page, so the watch face in the Connect IQ store as
+[Cateye Time](https://apps.garmin.com/apps/eb0e8421-f5c3-4ca6-82d7-1973d870cd5e) stays 0.3.0.
 What changes between releases is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Editions
