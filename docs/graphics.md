@@ -228,8 +228,9 @@ Nothing checks the copies either.
 The store's hero must be exactly 1440 × 720. A hero shows an odd number of watches, five, never one
 per gallery frame (the owner, 2026-12-14, in `garmin-hero-generator`'s
 [design](https://github.com/wkusnierczyk/garmin-hero-generator/blob/main/docs/design.md), *How many
-watches*; PR #48): five screens of the six gallery scenes, on five epix Pro watches: the face as it
-comes in the largest slot, the rainbow beside it, amber, blue and always-on; *Split* is left out, its
+watches*; PR #48): five screens of the six gallery scenes, on five epix Pro watches, left to right
+amber, blue, the face as it comes in the centre and largest, the rainbow and always-on, so that a
+colourful screen stands on each side (the owner, 26 December 2026, PR #81); *Split* is left out, its
 two colours already in the amber and the blue eyes (issue #80). `tools/make-graphics.py` can add a
 frame for the hero alone (`gallery=False`) should the gallery ever have too few scenes; until 0.3.1
 the fifth was one, green eyes, sleepy, with a mint trail.

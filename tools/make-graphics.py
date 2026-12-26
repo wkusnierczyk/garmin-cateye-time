@@ -181,13 +181,14 @@ GHG_WITH = ("pillow==13.0.0", "numpy==2.5.5")
 HERO_LAYOUT = "5d-black"
 # Which shot fills each slot, left to right, by index into SHOTS, per arrangement (a white layout
 # and its black twin share one; ghg show <layout> lists the slots and their sizes): the defaults in
-# the largest slot, the rainbow beside them, the others round them; Split, the sixth, is left out,
-# its two colours already in the amber and the blue eyes (issue #80).
+# the largest slot, the others round them; Split, the sixth, is left out, its two colours already
+# in the amber and the blue eyes (issue #80). In 5d, the owner's balance (26 December 2026, PR #81):
+# amber and blue on the left, the rainbow and always-on on the right, a colourful screen each side.
 HERO_ORDERS = {
     "5a": (1, 4, 0, 2, 3),  # arc: 73, 83, 100, 82, 74 %
     "5b": (3, 0, 4, 1, 2),  # two near: 67, 100, 63, 87, 60 %
     "5c": (0, 4, 1, 2, 3),  # cascade from the largest: 100, 97, 90, 87, 79 %
-    "5d": (1, 4, 0, 2, 3),  # row, centre largest: 58, 73, 100, 73, 58 %
+    "5d": (1, 2, 0, 4, 3),  # row, centre largest: 58, 73, 100, 73, 58 %
 }
 
 
