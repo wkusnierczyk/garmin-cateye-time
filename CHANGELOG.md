@@ -2,9 +2,10 @@
 
 Everything in Cateye Time that a user could notice, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
-[semantic versioning](https://semver.org/spec/v2.0.0.html). A section is a code release, tagged `vX.Y.Z`.
-Only Lite, the free edition, is released; its version is the one in `manifest.xml`. A Premium edition
-(`manifest-premium.xml`) is built but not released.
+[semantic versioning](https://semver.org/spec/v2.0.0.html). A section is a release, tagged `vX.Y.Z`.
+Only Lite, the free edition, is released; its version is the one in `manifest.xml` at the tag, which a
+release that changes only the pictures or the documentation carries over (0.3.1 carries 0.3.0's). A
+Premium edition (`manifest-premium.xml`) is built but not released.
 
 Each section is headed `## X.Y.Z -- YYYY-MM-DD`, two hyphens and the date the tag is pushed.
 

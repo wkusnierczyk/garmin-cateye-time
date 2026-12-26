@@ -11,7 +11,7 @@ The watch face is customizable:
 * Seconds paws: on or off. With the paws off, the face has no trail. Not on the watches with the smallest screens (below).
 * Trail length: 15, 30, 45 or 60 seconds.
 * Time colour: the colour of the eyes, or light grey.
-* Time: on or off. With the time off, the time under the nose is gone; the eyes, the date and the rest stay. On an AMOLED screen the always-on time stays.
+* Time: on or off. With the time off, the time under the nose is gone; the eyes, the date and the rest stay. On an AMOLED screen the always-on eyes and time stay.
 * Trail colour: cream, red, coral, amber, rose, pink, mint or sky.
 * Newest print: as the trail, or any of the trail's colours.
 * Eye colour: amber, green, blue, red pupil rainbow, violet pupil rainbow, split (blue and amber), adaptive or changing. The red pupil rainbow runs red to violet from the pupil out, the violet pupil rainbow violet to red. Adaptive follows the sun: violet at night, red about sunrise and sunset, orange through yellow and green to blue in the middle of the day. Changing has a colour a day, Monday red to Saturday violet, Sunday pink. With Time colour set to the eyes, the time is yellow for the rainbows and amber for split.

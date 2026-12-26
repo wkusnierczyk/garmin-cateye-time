@@ -189,7 +189,8 @@ A `v*` tag on `main` starts [`release.yml`](../.github/workflows/release.yml), w
 of each released edition and drafts a GitHub release with them. The released editions are `RELEASED` in
 `tools/release-notes.py`: Lite alone, so Premium gets no bundle, version or store text (issue #7). It
 refuses a tag unless the released manifests, a dated section in `CHANGELOG.md` and the store texts
-(`store/<edition>/description.txt` and `whats-new-<version>.txt`) are in place;
+(`store/<edition>/description.txt`, and `whats-new-<version>.txt` for an edition with a new version
+at the tag) are in place;
 `make check-release VERSION=x.y.z` says beforehand what is missing.
 
 The key is the `DEVELOPER_KEY` secret of the `release` environment, the DER file in base64, and only a
