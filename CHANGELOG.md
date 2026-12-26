@@ -12,6 +12,16 @@ Issue numbers in parentheses point at
 [the tracker](https://github.com/wkusnierczyk/garmin-cateye-time/issues), where the reasoning behind
 each change is recorded in full.
 
+## 0.3.1 -- 2026-12-26
+
+Pictures and the product page; the watch face is 0.3.0's, unchanged.
+
+### Changed
+
+* The gallery shows the rainbow eyes and Split, and the hero a rainbow watch among its five. (#80)
+* The product page says the AMOLED always-on screen keeps the eyes and the time, and that the
+  always-on performance figure was measured on 0.1.0's stacked layout. (#80)
+
 ## 0.3.0 -- 2026-12-26
 
 Rainbow eyes, more eye colours, and a new always-on screen. Lite alone.
