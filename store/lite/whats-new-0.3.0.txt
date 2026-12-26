@@ -1,0 +1,4 @@
+- Rainbow eyes, and more eye colours: split, adaptive (follows the sun) and changing (a colour a day).
+- A Saturated intensity for more vivid eyes.
+- A new always-on screen: the eyes and the time on one row.
+- The face now asks for your position, for Adaptive's sunrise and sunset. It starts no GPS.
