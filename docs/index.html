@@ -264,7 +264,7 @@ h2 {
   display: grid; gap: 18px 12px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-@media (min-width: 640px) { .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 640px) { .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .gallery figure { margin: 0; }
 .gallery img { width: 100%; max-width: 200px; margin: 0 auto; }
 .gallery figcaption { text-align: center; font: 400 13px/1.35 var(--mono); color: var(--paper-muted); margin-top: 6px; }
@@ -355,7 +355,7 @@ footer a:hover { color: var(--rain); }
     <div class="editions">
 
       <article class="edition" id="lite" aria-labelledby="lite-h">
-        <figure class="photo"><img src="img/CateyeTimeHero-small.webp" width="900" height="450" alt="Five Garmin watches showing Cateye Time: green, amber and blue cat eyes with trails of paw prints, and one in always-on showing the eyes beside 10:08"></figure>
+        <figure class="photo"><img src="img/CateyeTimeHero-small.webp" width="900" height="450" alt="Five Garmin watches showing Cateye Time: green, amber, blue and rainbow cat eyes with trails of paw prints, and one in always-on showing the eyes beside 10:08"></figure>
         <div class="body">
           <h3 id="lite-h">Cateye Time <span class="price">Free</span></h3>
           <p>The watch face is customizable:</p>
@@ -363,7 +363,7 @@ footer a:hover { color: var(--rain); }
             <li><b>Seconds paws</b><span>on or off. With the paws off, the face has no trail. Not on the watches with the smallest screens (Devices, below).</span></li>
             <li><b>Trail length</b><span>15, 30, 45 or 60 seconds.</span></li>
             <li><b>Time colour</b><span>the colour of the eyes, or light grey.</span></li>
-            <li><b>Time</b><span>on or off. With the time off, the time under the nose is gone; the eyes, the date and the rest stay. On an AMOLED screen the always-on time stays.</span></li>
+            <li><b>Time</b><span>on or off. With the time off, the time under the nose is gone; the eyes, the date and the rest stay. On an AMOLED screen the always-on eyes and time stay.</span></li>
             <li><b>Trail colour</b><span><i class="sw" style="background:var(--c-cream)"></i> <i class="sw" style="background:var(--c-red)"></i> <i class="sw" style="background:var(--c-coral)"></i> <i class="sw" style="background:var(--c-amber)"></i> <i class="sw" style="background:var(--c-rose)"></i> <i class="sw" style="background:var(--c-pink)"></i> <i class="sw" style="background:var(--c-mint)"></i> <i class="sw" style="background:var(--c-sky)"></i> cream, red, coral, amber, rose, pink, mint or sky.</span></li>
             <li><b>Newest print</b><span>as the trail, or any of the trail's colours.</span></li>
             <li><b>Eye colour</b><span><i class="sw" style="background:var(--c-amber)"></i> <i class="sw" style="background:var(--c-green)"></i> <i class="sw" style="background:var(--c-blue)"></i> <i class="sw" style="background:var(--c-rainbow)"></i> <i class="sw" style="background:var(--c-split)"></i> amber, green, blue, red pupil rainbow, violet pupil rainbow, split (blue and amber), adaptive or changing. Adaptive follows the sun: violet at night, red about sunrise and sunset, blue in the middle of the day. Changing has a colour a day, Monday red to Sunday pink.</span></li>
@@ -390,12 +390,14 @@ footer a:hover { color: var(--rain); }
 <section id="wrist" class="shelf" aria-labelledby="wrist-h">
   <div class="wrap">
     <p class="kicker">On the wrist</p>
-    <h2 id="wrist-h">Three looks, and always-on</h2>
+    <h2 id="wrist-h">Five looks, and always-on</h2>
     <p class="section-lede">Screenshots from the store.</p>
     <ul class="gallery">
       <li><figure><img src="img/CateyeTime1.png" width="200" height="275" loading="lazy" alt="Cateye Time at 10:08, as it comes: green eyes, wide open, the date above them, and a cream trail of paw prints round the rim"><figcaption><b>As it comes</b>Green eyes, cream paws</figcaption></figure></li>
       <li><figure><img src="img/CateyeTime2.png" width="200" height="275" loading="lazy" alt="Amber eyes, alert, with slit pupils, and a coral trail whose newest print is amber"><figcaption><b>Amber</b>Alert, slit pupils</figcaption></figure></li>
       <li><figure><img src="img/CateyeTime3.png" width="200" height="275" loading="lazy" alt="Blue eyes and wide pupils, a sky trail, and the time in light grey"><figcaption><b>Blue</b>Wide pupils, grey time</figcaption></figure></li>
+      <li><figure><img src="img/CateyeTime5.png" width="200" height="275" loading="lazy" alt="Red pupil rainbow eyes, saturated: red, orange, yellow, green, blue and violet bands from the pupil out, with a pink trail whose newest print is red"><figcaption><b>Rainbow</b>Red pupil, saturated</figcaption></figure></li>
+      <li><figure><img src="img/CateyeTime6.png" width="200" height="275" loading="lazy" alt="Split eyes, blue on the left and amber on the right, with narrow pupils, and a sky trail whose newest print is amber"><figcaption><b>Split</b>Odd eyes, blue and amber</figcaption></figure></li>
       <li><figure><img src="img/CateyeTime4.png" width="200" height="275" loading="lazy" alt="Always-on at 10:08: the cat's two eyes on the left, the time beside them"><figcaption><b>Always-on</b>The eyes and the time</figcaption></figure></li>
     </ul>
   </div>
@@ -416,7 +418,7 @@ footer a:hover { color: var(--rain); }
   <div class="wrap">
     <p class="kicker">Performance</p>
     <h2 id="performance-h">Measured on the watch</h2>
-    <p class="perf">On an epix Pro (Gen 2) 47 mm, an update takes 8 ms at the median awake and 3 ms in always-on, and the face does no background work. The battery is not measured yet. <a href="https://github.com/wkusnierczyk/garmin-cateye-time/blob/main/docs/performance.md">The figures</a></p>
+    <p class="perf">On an epix Pro (Gen 2) 47 mm, an update takes 8 ms at the median awake and 3 ms in always-on (measured on 0.1.0's stacked always-on layout, which drew more), and the face does no background work. The battery is not measured yet. <a href="https://github.com/wkusnierczyk/garmin-cateye-time/blob/main/docs/performance.md">The figures</a></p>
   </div>
 </section>
 
