@@ -1,8 +1,8 @@
 # Cateye Time. Design
 
-Status: 0.2.0 released 25 December 2026; 0.3.0 (the always-on row, rainbow eyes and new eye colours) in progress  
+Status: 0.2.0 released 25 December 2026; 0.3.0 (the always-on row, rainbow eyes and new eye colours) being released  
 Version: 0.3  
-Date: 2026-12-25  
+Date: 2026-12-26  
 Owner: Wacek  
 Platform: Garmin Connect IQ watch face, Monkey C  
 Repository: https://github.com/wkusnierczyk/garmin-cateye-time

@@ -97,7 +97,7 @@ orange, yellow, green, blue and violet, each named by the band against the pupil
 runs red to violet from the pupil out, *violet pupil rainbow* violet to red.
 *Split* is odd eyes, blue on the left and amber on the right. *Adaptive* changes with the sun: violet
 at night, red for the hour either side of sunrise and of sunset, and through the day orange, yellow,
-green, blue at midday, and back. *Changing* has a colour a day: Monday red, Tuesday orange, Wednesday
+green, blue in the middle of the day, and back. *Changing* has a colour a day: Monday red, Tuesday orange, Wednesday
 yellow, Thursday green, Friday blue, Saturday violet, Sunday pink.
 
 *Intensity* is how vivid the eyes are, for every eye colour: *soft*, as the face always had them, or
@@ -139,7 +139,7 @@ The store and README images are generated: [`docs/graphics.md`](docs/graphics.md
 
 ## Status
 
-0.2.0 is the latest release, of Lite alone ([Editions](#editions)), in the Connect IQ store as
+0.3.0 is the latest release, of Lite alone ([Editions](#editions)), in the Connect IQ store as
 [Cateye Time](https://apps.garmin.com/apps/eb0e8421-f5c3-4ca6-82d7-1973d870cd5e).
 What changes between releases is in [`CHANGELOG.md`](CHANGELOG.md).
 

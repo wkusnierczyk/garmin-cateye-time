@@ -12,6 +12,33 @@ Issue numbers in parentheses point at
 [the tracker](https://github.com/wkusnierczyk/garmin-cateye-time/issues), where the reasoning behind
 each change is recorded in full.
 
+## 0.3.0 -- 2026-12-26
+
+Rainbow eyes, more eye colours, and a new always-on screen. Lite alone.
+
+### Added
+
+* Five eye colours: Red pupil rainbow and Violet pupil rainbow, the rainbow's six colours in bands
+  out from the pupil, with the time and the date in yellow; Split, one eye blue and one amber, with
+  the time in amber; Adaptive, a colour that follows the day (violet at night, red at sunrise and
+  sunset, blue in the middle of the day) from the actual sunrise and sunset where the watch is; and
+  Changing, a colour for each day of the week. With *Time colour: Eyes*, the time and the date take
+  Adaptive's and Changing's colour of the moment. (#71)
+* On AMOLED screens, an *Intensity* setting: Soft, the colours so far, or Saturated, more vivid, for
+  every eye colour, the always-on eyes included. (#71)
+* *About* explains the Positioning permission. (#71)
+
+### Changed
+
+* AMOLED always-on: the eyes on the left and the time beside them on one row, `H:MM` as awake, in
+  place of the hour over the minutes; under 4 % of the screen lit. The rainbows' always-on eyes are
+  yellow; Split's keep their two colours. (#69, #71)
+* MIP screens: the eyes are flat colours, without the fibres and the shadow, in place of the AMOLED
+  shading snapped to the screen's 64 colours. (#71)
+* The face asks for the *Positioning* permission, at install or when updating: Adaptive uses it for
+  the sunrise and sunset. It starts no GPS; until the watch has a position, Adaptive uses 06:00 and
+  18:00. (#71)
+
 ## 0.2.0 -- 2026-12-25
 
 MIP watches, a date, a blink on wrist raise and a setting to turn the time off. Lite alone, now for
