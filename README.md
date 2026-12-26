@@ -133,6 +133,8 @@ licence's full text. Up and down, or a swipe, scroll.
 <p>
 <img src="store/lite/graphics/CateyeTime2.png" width="200" alt="Cateye Time with amber eyes, alert, with slit pupils, and a coral trail whose newest print is amber">
 <img src="store/lite/graphics/CateyeTime3.png" width="200" alt="Cateye Time with blue eyes and wide pupils, a sky trail, and the time in light grey">
+<img src="store/lite/graphics/CateyeTime5.png" width="200" alt="Cateye Time with red pupil rainbow eyes, saturated: red, orange, yellow, green, blue and violet bands from the pupil out, with a pink trail whose newest print is red">
+<img src="store/lite/graphics/CateyeTime6.png" width="200" alt="Cateye Time with split eyes, blue on the left and amber on the right, with narrow pupils, and a sky trail whose newest print is amber">
 </p>
 
 The store and README images are generated: [`docs/graphics.md`](docs/graphics.md#store-and-readme-images).
@@ -165,8 +167,8 @@ on an epix Pro (Gen 2) 47 mm. The list, and why other screens are left out, is i
 ## Performance
 
 On an epix Pro (Gen 2) 47 mm, an update takes 8 ms at the median awake and 3 ms in always-on (measured on
-0.1.0's stacked always-on layout, which drew more), and the face does no background work. The battery is not measured yet. The figures:
-[`docs/performance.md`](docs/performance.md).
+0.1.0's stacked always-on layout, which drew more), and the face does no background work. The battery
+is not measured yet. The figures: [`docs/performance.md`](docs/performance.md).
 
 ## Build, test, deploy
 

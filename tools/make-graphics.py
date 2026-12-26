@@ -23,22 +23,23 @@ real simulator. That makes the captures deterministic: the same face draws the s
 
   store/lite/graphics/
     CateyeTimeCapture.png              the first frame's raw screen, nothing composited
-    CateyeTime1.png .. 4.png           watch renders at 200px, for the store gallery and the
+    CateyeTime1.png .. 6.png           watch renders at 200px, for the store gallery and the
                                        README
     CateyeTimeHero.png                 five screens on five epix Pro watches (5d-black), 1440x720,
                                        the size the store takes, by ghg
     CateyeTimeHero-small.png           the same, made by ghg at 900x450: the README's banner
 
 A hero always shows an odd number of watches, five by default, never one per gallery frame
-(owner, 18 December 2026, PR #48): the four gallery scenes and a fifth, a hero frame alone, fill
-ghg's layout HERO_LAYOUT. ghg places nothing at random, and it is pinned with the Pillow and numpy
-its warp runs on (GHG, GHG_WITH; playbook, reference/graphics.md, Store imagery), so the same
-captures give the same heroes, byte for byte: nothing to roll or adopt. It runs through uv's uvx,
+(owner, 18 December 2026, PR #48): five of the six gallery scenes, the rainbow among them and
+Split left out (issue #80), fill ghg's layout HERO_LAYOUT; a hero frame alone (Shot.gallery) would
+join them only if the gallery had too few scenes. ghg places nothing at random, and it is pinned
+with the Pillow and numpy its warp runs on (GHG, GHG_WITH; playbook, reference/graphics.md, Store
+imagery), so the same captures give the same heroes, byte for byte: nothing to roll or adopt. It runs through uv's uvx,
 which fetches it on a first run. The heroes carry no name and no icon: the cover carries the eye,
 and tools/launcher_icon.py draws it, through make icons; this script leaves it alone.
 
---preview DIR writes no store image. It captures the same frames, the hero's fifth among them,
-keeps each watch render at full size, and lays them out on DIR/contact-sheet.png for review.
+--preview DIR writes no store image. It captures the same frames, keeps each watch render at
+full size, and lays them out on DIR/contact-sheet.png for review.
 
 Usage:
   tools/make-graphics.py                       regenerate the images in store/lite/graphics
@@ -120,13 +121,15 @@ class Shot(NamedTuple):
 
 
 # The gallery, in the order the files are numbered: the face as it comes, two others of its
-# looks, and always-on. A list setting's value is its index in source/Options.mc (the colours:
-# 0 cream, 1 red, 2 coral, 3 amber, 4 rose, 5 pink, 6 mint, 7 sky; Newest print 0 is "as the
-# trail", then the colours from 1). Casual blink is off in every frame: the frozen clock never
+# looks, always-on, and two looks 0.3.0 brought (issue #80): a rainbow, Saturated, and Split. They
+# come after always-on so that the first four files, already in the store, keep their numbers.
+# A list setting's value is its index in source/Options.mc (the colours: 0 cream, 1 red, 2 coral,
+# 3 amber, 4 rose, 5 pink, 6 mint, 7 sky; Newest print 0 is "as the trail", then the colours from
+# 1; Eye colour 0 amber, 1 green, 2 blue, 3 red pupil rainbow, 4 violet pupil rainbow, 5 split;
+# Intensity 0 soft, 1 saturated). Casual blink is off in every frame: the frozen clock never
 # blinks anyway (capture/Now.mc), and off says so. 10:08, the hands' pose of a watch
 # advertisement, reads the same on 12 and 24 hours, so the images do not depend on the
-# simulator's setting. The gallery's four come first, in the order the files are numbered; then
-# the hero's fifth, a look none of them shows: sleepy eyes and a mint trail.
+# simulator's setting.
 SHOTS = (
     Shot("The defaults", 10, 8, 42, {"casualBlink": "0"}),
     Shot(
@@ -143,10 +146,16 @@ SHOTS = (
     ),
     Shot("Always-on", 10, 8, 42, {"casualBlink": "0"}, always_on=True),
     Shot(
-        "Green eyes, sleepy; a mint trail",
+        "Red pupil rainbow eyes, saturated; a pink trail, the newest print red",
         10, 8, 34,
-        {"casualBlink": "0", "eyeOpenness": "0", "trailColour": "6"},
-        gallery=False,
+        {"casualBlink": "0", "irisColour": "3", "intensity": "1", "trailColour": "5",
+         "leaderColour": "2"},
+    ),
+    Shot(
+        "Split eyes, blue and amber, narrow pupils; a sky trail, the newest print amber",
+        10, 8, 19,
+        {"casualBlink": "0", "irisColour": "5", "pupil": "1", "trailColour": "7",
+         "leaderColour": "4"},
     ),
 )
 
@@ -171,12 +180,13 @@ GHG_WITH = ("pillow==13.0.0", "numpy==2.5.5")
 HERO_LAYOUT = "5d-black"
 # Which shot fills each slot, left to right, by index into SHOTS, per arrangement (a white layout
 # and its black twin share one; ghg show <layout> lists the slots and their sizes): the defaults in
-# the largest slot, the others round it so that the green eyes do not stand side by side.
+# the largest slot, the rainbow beside them, the others round them; Split, the sixth, is left out,
+# its two colours already in the amber and the blue eyes (issue #80).
 HERO_ORDERS = {
-    "5a": (4, 1, 0, 2, 3),  # arc: 73, 83, 100, 82, 74 %
-    "5b": (3, 0, 2, 1, 4),  # two near: 67, 100, 63, 87, 60 %; the greens at either end
-    "5c": (0, 1, 4, 2, 3),  # cascade from the largest: 100, 97, 90, 87, 79 %
-    "5d": (4, 1, 0, 2, 3),  # row, centre largest: 58, 73, 100, 73, 58 %
+    "5a": (1, 4, 0, 2, 3),  # arc: 73, 83, 100, 82, 74 %
+    "5b": (3, 0, 4, 1, 2),  # two near: 67, 100, 63, 87, 60 %
+    "5c": (0, 4, 1, 2, 3),  # cascade from the largest: 100, 97, 90, 87, 79 %
+    "5d": (1, 4, 0, 2, 3),  # row, centre largest: 58, 73, 100, 73, 58 %
 }
 
 
@@ -436,7 +446,7 @@ def write_preview(tools, shots, frames, arguments, work: str):
     )
     plan = variants.Plan("cases", (), tuple({} for _ in labels), rows)
     path = sheet.compose(
-        [sheet.Block("The gallery, and the hero's fifth (make graphics)", plan, images)],
+        [sheet.Block("The gallery (make graphics)", plan, images)],
         os.path.join(directory, SHEET_NAME),
         title=f"Cateye Time on {arguments.device}",
     )

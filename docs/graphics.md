@@ -181,14 +181,13 @@ Each supported product is mapped to the icon its device asks for:
 ## Store and README images
 
 `make graphics` captures the store gallery and the README's pictures, and makes the hero, into
-`store/lite/graphics/`, on the epix Pro (Gen 2) 47 mm; `make preview` captures the same frames, the
-hero's fifth among them, at full size onto a labelled contact sheet,
-`.dev/scratchpad/preview/contact-sheet.png`, for review.
+`store/lite/graphics/`, on the epix Pro (Gen 2) 47 mm; `make preview` captures the same frames at
+full size onto a labelled contact sheet, `.dev/scratchpad/preview/contact-sheet.png`, for review.
 
 | File | What |
 |:--|:--|
 | `CateyeTimeCapture.png` | the first frame's screen, 416 × 416, nothing around it |
-| `CateyeTime1.png` to `CateyeTime4.png` | the gallery, and the README's: the watch around the face, 200 px wide |
+| `CateyeTime1.png` to `CateyeTime6.png` | the gallery, and the README's: the watch around the face, 200 px wide |
 | `CateyeTimeHero.png`, `CateyeTimeHero-small.png` | the store's hero, 1440 × 720, and the README's banner, 900 × 450: five watches ([*The hero*](#the-hero)) |
 | `CateyeTimeCover.png` | the store cover, from `make icons` ([*The launcher icon*](#the-launcher-icon)), the left eye, smaller and flat |
 
@@ -196,8 +195,10 @@ Each image is a moment and a set of settings, listed in
 [`tools/make-graphics.py`](../tools/make-graphics.py), every one on Friday 18 December 2026, so that the
 date is `Fri 18 Dec` in all of them: the face as it comes, at 10:08:42; amber eyes,
 alert, with slit pupils, and a coral trail whose newest print is amber; blue eyes with wide pupils, a
-sky trail and the time in light grey; always-on; and, for the hero alone, green eyes, sleepy, with a
-mint trail. Each frame is a build of its own through
+sky trail and the time in light grey; always-on; red pupil rainbow eyes, saturated, with a pink
+trail whose newest print is red; and *Split*'s odd eyes, blue and amber, with narrow pupils and a sky
+trail whose newest print is amber. The rainbow and *Split* come after always-on (issue #80), so that
+the first four files keep the numbers they have in the store. Each frame is a build of its own through
 `graphics.jungle`, with its settings as the properties' defaults: the capture build puts `capture/` on
 the source path, whose `Now.mc` answers the clock, the date, the casual blink's seconds and the
 display mode from the frame's moment, in place of [`source/Now.mc`](../source/Now.mc)'s (`(:live)`, which it
@@ -220,8 +221,11 @@ Run `make graphics` again whenever what the face draws changes: nothing reports 
 The store's hero must be exactly 1440 × 720. A hero shows an odd number of watches, five, never one
 per gallery frame (the owner, 2026-12-14, in `garmin-hero-generator`'s
 [design](https://github.com/wkusnierczyk/garmin-hero-generator/blob/main/docs/design.md), *How many
-watches*; PR #48): five screens, the four gallery scenes and one for the hero alone (green eyes,
-sleepy, with a mint trail), on five epix Pro watches.
+watches*; PR #48): five screens of the six gallery scenes, on five epix Pro watches: the face as it
+comes in the largest slot, the rainbow beside it, amber, blue and always-on; *Split* is left out, its
+two colours already in the amber and the blue eyes (issue #80). `tools/make-graphics.py` can add a
+frame for the hero alone (`gallery=False`) should the gallery ever have too few scenes; until 0.3.1
+the fifth was one, green eyes, sleepy, with a mint trail.
 
 `make graphics` makes both heroes with the family's hero generator,
 [`ghg`](https://github.com/wkusnierczyk/garmin-hero-generator), as Ferrata Time does, in one of its
