@@ -1,4 +1,4 @@
 - Rainbow eyes, and more eye colours: split, adaptive (follows the sun) and changing (a colour a day).
-- A Saturated intensity for more vivid eyes.
-- A new always-on screen: the eyes and the time on one row.
+- On AMOLED screens: a Saturated intensity for more vivid eyes, and a new always-on screen with the eyes and the time on one row.
+- On MIP screens: the eyes in flat, clean colours.
 - The face now asks for your position, for Adaptive's sunrise and sunset. It starts no GPS.
